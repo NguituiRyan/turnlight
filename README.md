@@ -23,21 +23,32 @@ Built for the [IRIS 5 Hackathon by Sign-Speak](https://www.sign-speak.com/hackat
 | Moment | What Turnlight does | What it uses |
 | - | - | - |
 | You start signing | Says "Sam is signing" after a quarter of a second of signing, so a stray movement doesn't interrupt anyone | Sign Activity Detection, `/audio/speech` |
-| You keep signing | Speaks each phrase once IRIS 5 has locked it, after a 1.2 second pause in which you can stop it | Continuous recognition |
+| The words are ready | Speaks each phrase once IRIS 5 has locked it, after a pause in which you can stop it (1.2 or 4 seconds). With the careful model that is often just after your hands stop: in the two good practice meetings with `iris.5.view`, 3 of 4 turns got no locked phrase before the end | Continuous recognition |
 | Your hands stop | Holds the turn while the last words are read. If someone talks over you for 1.5 seconds, it asks them to wait, at most twice a turn | `slr.transcript.done` |
 | Everything is said | Plays two soft notes. The floor is open | |
 
-**You decide what is said in your name.** You can hold the voice, stop a phrase, fix its words, or take back one the meeting already
-heard; Turnlight then corrects it out loud. In "Ask me first" mode nothing is said without your yes. You see every word it says.
+**You decide what is said in your name.**
+- **Hold the voice**, with a button or the Escape key: nothing is said, not even that you are signing. "Not for the meeting" then drops what you signed.
+- **Stop or fix a phrase** before it is said. While you fix one, nothing else goes out.
+- **Take back** a phrase the meeting already heard. Turnlight corrects it out loud, and names it if it wasn't the last thing said.
+- **Ask me first**: none of your words are said without your yes. The meeting is only told that you are signing.
+- **Read two ways:** if IRIS 5's last draft and its locked words disagree about a "not", a day or a number, you see both and are asked, in every mode.
+- **Type** a name, a number or a whole sentence, and the same voice says it.
+
+You see every word it says. Turnlight's own announcements are said in the other of Sign-Speak's two voices, so nobody takes them for yours.
 
 ## What the real API showed us
-- **It notices signing fast.** In five live readings of one clip, signing was noticed 0.8 to 1.6 seconds after the clip started. In the saved run the meeting heard
-  "Sam is signing" 0.3 seconds after that. The first translated phrase came after 8.7 seconds: 6.2 until the avatar's hands were down, 0.3 for the final text, and 2.2 for
+- **It notices signing fast.** In five live readings of one clip, signing was noticed 0.8 to 1.6 seconds after the clip started; the slowest in any run took 2.9. In the saved run the meeting heard
+  "Sam is signing" 0.3 seconds after that. The first translated phrase came after 8.7 seconds, and after 11.0 in the other good run with this model. The 8.7 were: 6.2 until the avatar's hands were down, 0.3 for the final text, and 2.2 for
   the pause and the voice.
 - **It can lose a "not", and then the sentence says the opposite.** The avatar signed "We don't need to change the date" in 19 live readings. In 5 of them IRIS 5
   read "we need to" or "we had to", and 2 more came out as something else. It happened with both models, `iris.5.glance` and the more careful `iris.5.view`. View is
   still the default, because Sign-Speak's own benchmark rates it higher; our counts are too small to compare them. The sample signer now says something that doesn't hang
-  on a "not".
+  on a "not". That new line has been read live only four times. One reading kept both sentences. The other three came from an overloaded laptop: two got only the first sentence right,
+  and one was wrong.
+- **A second look catches some of that.** IRIS 5's own confidence doesn't: it was 0.997 on a sentence that had turned around. But its last draft often said something
+  else. In the 16 readings we have with every event, asking the signer when draft and final disagree about a "not", a day or a number would have stopped 2 of the 4 whose meaning
+  changed, and 1 that was right. We chose the rule after seeing these runs, so expect less from it elsewhere.
 - **Live video from a busy computer reads worse.** The same clips, sent as files, kept the point in all 18 readings. Live, from a laptop at its limit, they often didn't, while
   only 11 to 23 pictures a second went out instead of 30. We haven't proved the cause. Turnlight now counts its own pictures and warns the signer when too few go out.
 - **So the practice meeting listens too.** It only changes its plan if the words it heard really say so. If they don't, it asks again, and the page
@@ -88,7 +99,7 @@ Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 | The WebRTC call in the tests | Real, but its other end is the mock |
 | Reading of signing in Test mode | **Scripted.** The mock never looks at the video |
 | Turnlight's voice in Test mode | Lines recorded with Kokoro, a local voice. With a key it is Sign-Speak's `/audio/speech` |
-| Ben and Chloe | Recorded with Kokoro. They stop talking once your tile has been lit for 0.6 seconds: that is scripted |
+| Ben and Chloe | Recorded with Kokoro. They stop talking once your tile has been lit for 0.6 seconds: that is scripted, and the page says so |
 | The active-speaker light | Real rule on the real sound levels, written for the practice meeting. Real apps have their own rules |
 | The sample signer | Sign-Speak's own avatar, not a person. Its two clips were made with `/sign/generations`, from lines we chose after trying nineteen wordings. With a key, IRIS 5 reads them live |
 | "Watch a saved run" | Real events and Sign-Speak's voice, saved from the real API on 22 December 2026. The one in `tests/fixtures/` came from the mock and says so |
@@ -98,12 +109,12 @@ Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 GitHub runs all of these against our mock on [every push](https://github.com/NguituiRyan/turnlight/actions/workflows/tests.yml), except the live one.
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
-npm test            # 53 tests: turn engine, server, and both sides against those contracts
+npm test            # 70 tests: turn engine, server, and both sides against those contracts
 npm run test:e2e    # seven browser runs, about eight minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
 npm run check:live  # with a real key: plays the practice meeting and saves every event in runs/
 ```
 The browser runs check, among other things, that the signer never gets the light without Turnlight and does with it; that in "Ask me
-first" the meeting hears exactly the approved phrases; that a phrase nobody heard is never shown as said; that a wrong reading never counts as the
+first" the meeting hears exactly the approved phrases; that Fix, Escape and "Not for the meeting" really keep the voice silent; that a phrase nobody heard is never shown as said; that a wrong reading never counts as the
 right answer; that the signer is told when too few pictures go out; and that with the add-on on, the far end of the call hears Turnlight and not the signer's own microphone.
 `node tests/e2e/reading.ts` plays a clip to the real API several times, to see how steady the readings are. `node tests/e2e/site.ts` plays the meeting on the public page.
 
@@ -113,7 +124,9 @@ right answer; that the signer is told when too few pictures go out; and that wit
 - Sign-Speak's terms rule out medical emergencies and diagnosis, contact with police, and loan decisions. You must be 13 or over.
 - Your camera video goes to Sign-Speak, whose [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve
   their models. Turnlight asks before sending it, and its own server keeps no video, sound or text.
-- No Deaf person has tested it yet.
+- No Deaf person has tested it yet. That is the first thing to do next, and it may change how the turn is announced.
+- An announcement interrupts. People who tried Jod (below) found its notifications useful, but wanted fewer interruptions. So Turnlight announces a turn once and speaks up at
+  most twice, and Hold silences it.
 
 ## Earlier work this builds on
 - Mittal et al., [Jod (ASSETS '23)](https://doi.org/10.1145/3597638.3608382), on how hard it is for Deaf and hard of hearing people to get a word in on
@@ -122,8 +135,11 @@ right answer; that the signer is told when too few pictures go out; and that wit
   an inaudible tone makes a signer the active speaker. It moves the highlight but says nothing.
 - Microsoft Teams' [Sign Language Mode](https://support.microsoft.com/en-au/accessibility/teams/use-sign-language-mode-in-microsoft-teams-meetings), which
   can raise a signer to active speaker, inside Teams.
+- [SignSync](https://devpost.com/software/sign-sync), a hackathon project that reads signs from a webcam and sends a synthesized voice to a virtual microphone.
+- [Zip Speech](https://chromewebstore.google.com/detail/zip-speech/abmneamgapjekkemjihkhokdgpdeejff), an add-on that puts typed speech into Google Meet's microphone.
 
-Turnlight works at the microphone, says what was signed, holds the turn through the delay, and leaves the signer in charge of the words.
+So a voice in the microphone is not new, and neither is moving the highlight. What we haven't found elsewhere is the turn itself: announcing the signer before any words exist,
+holding the floor through the delay, and correcting out loud what was read wrongly.
 
 ## Who made it
 Ryan Nguitui Kamau, Nairobi. An AI agent (Claude Code) wrote the code and the text under Ryan's direction.

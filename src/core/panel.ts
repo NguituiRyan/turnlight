@@ -194,7 +194,8 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     }
 
     const live = turnlight.status === "live";
-    typing.hidden = !live || Boolean(turnlight.saved); // a saved run has no voice for new words
+    // One box for words at a time. A saved run has no voice for new ones.
+    typing.hidden = !live || Boolean(turnlight.saved) || editing !== null;
     const turn = live && engine.phase !== "idle";
     const key = JSON.stringify([turnlight.status, engine.held, turn, turnlight.settings.mode, turnlight.settings.trigger, turnlight.signingByHand]);
     if (key !== controlsShown) {

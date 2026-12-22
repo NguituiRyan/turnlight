@@ -343,8 +343,8 @@ function Tile({ person, active, label, wide, children }: { person: Person; activ
 
 function Initial({ letter, className }: { letter: string; className: string }) {
   return (
-    <div className="grid size-full place-items-center pb-8 sm:pb-4" aria-hidden="true">
-      <span className={`grid size-14 place-items-center rounded-full text-2xl font-bold text-white sm:size-20 sm:text-3xl ${className}`}>{letter}</span>
+    <div className="grid size-full place-items-center max-sm:place-items-start max-sm:justify-items-end max-sm:p-2.5 sm:pb-4" aria-hidden="true">
+      <span className={`grid size-10 place-items-center rounded-full text-xl font-bold text-white sm:size-20 sm:text-3xl ${className}`}>{letter}</span>
     </div>
   );
 }
@@ -454,7 +454,7 @@ function SavedRun({ recording, onWatch, main }: { recording: Recording; onWatch:
 function Panel({ turnlight }: { turnlight: Turnlight }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => mountPanel(host.current!, turnlight), [turnlight]);
-  return <div ref={host} className="h-[500px] lg:h-[580px]" data-testid="panel" />;
+  return <div ref={host} className="h-[580px]" data-testid="panel" />;
 }
 
 function Order() {

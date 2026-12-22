@@ -9,7 +9,7 @@ File names use UTC.
 | `2026-12-22-wordings.json` | The wordings we tried for the sample signer, and what IRIS 5 read from each clip as a file |
 | `...T08-00-33-hands-free.json` | First practice meeting. The first line was read with the **opposite meaning** |
 | `...T08-13-22-hands-free-stuck.json` | The avatar's clip ended with its hands in the air. "Signing" never stopped, and neither did the turn |
-| `...T08-16-11-hands-free.json` | Second wording. "Friday" was read as "Wednesday" |
+| `...T08-16-11-hands-free.json` | Second wording. "Friday" was read as "Wednesday", and the first line began with "Thank you for watching!", which nobody signed |
 | `...T08-24-57-hands-up-between-clips.json` | The same clips before the avatar got a resting picture. Nothing was read |
 | `...T08-27-06-new-wording.json` | Third wording, both clips, three readings each, `iris.5.glance` |
 | `...T08-30-31-hands-free.json` | Practice meeting with the third wording, `iris.5.glance` |
@@ -26,3 +26,10 @@ File names use UTC.
 
 **The line that taught us most: "We don't need to change the date."** In 19 live readings of that clip, 12 kept the meaning, 5 said the opposite and 2 were
 something else. As a file it was right every time. We picked our lines because they were read well at first, so these counts say nothing about signing in general.
+
+**The line the page uses now: "They arrived this morning. I have them here."** Four live readings so far: "They arrived this morning and I had them here." (`T10-35-13`), and from the
+overloaded laptop (`T09-41-36`) "They arrived this morning.", "They arrived this morning and we were here." and "This morning I ate here."
+
+**Would a second look have helped?** Sixteen readings in these files have every event, drafts included. In four of them the locked words had changed the meaning. The rule in
+`src/core/doubt.ts` (ask the signer when the last draft and the locked words disagree about a "not", a day or a number) stops two of those four, and one of the other twelve.
+`tests/turn.test.ts` replays them. The rule was written after these runs, so this is not a fair test of it.
