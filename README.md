@@ -31,7 +31,7 @@ Built for the [IRIS 5 Hackathon by Sign-Speak](https://www.sign-speak.com/hackat
 **You decide what is said in your name.**
 - **Hold the voice**, with a button or the Escape key: whatever is being said stops, and nothing you sign is said, not even that you are signing. "Not for the meeting" then drops what you signed. Words that come so late that they might belong to it are only said with your yes.
 - **Stop or fix a phrase** before it is said. While you fix one, none of your other words go out.
-- **Take back** a phrase the meeting already heard. Turnlight corrects it out loud, and names it if it wasn't the last thing said. On hold, the correction waits.
+- **Take back** a phrase the meeting already heard. Turnlight corrects it out loud, and names it if it wasn't the last thing said. If you cut it off, the rest of it is never read out. On hold, the correction waits.
 - **Ask me first**: none of your words are said without your yes, given for each phrase. The meeting is only told that you are signing.
 - **Read two ways:** if a late draft of a phrase and its locked words disagree about a "not", a day or a number, you see both and are asked, in every mode.
 - **Type** a name, a number or a whole sentence, and the same voice says it.
@@ -114,7 +114,7 @@ Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 GitHub runs all of these against our mock on [every push to main](https://github.com/NguituiRyan/turnlight/actions/workflows/tests.yml), except the live one.
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
-npm test            # 87 tests: turn engine, server, and both sides against those contracts
+npm test            # 92 tests: turn engine, server, and both sides against those contracts
 npm run test:e2e    # seven browser runs, about nine minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
 npm run check:live  # with a real key: plays the practice meeting and saves every event in runs/
 ```

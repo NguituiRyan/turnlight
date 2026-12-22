@@ -14,8 +14,8 @@ export interface SampleLine {
 
 /** Readings that say the opposite of the point: the posters aren't here, or the date has to move. */
 const OPPOSITE = /(?<!n.t |not |no )\b(need|have|had|ought) to (change|move)|\b(must|should) (change|move)|(n.t|not|never)( \w+)? (arrived?|come|came|here|have|stay|keep)\b|\b(missing|lost|delayed|cancell?ed)\b/i;
-/** "I don't need help" has the word in it, and isn't a request. */
-const NO_HELP = /(\bno|n.t|\bnot|\bnever|\bnobody|\bwithout)\b[^.?!]*\bhelp\b/i;
+/** "I don't need help" has the word in it, and isn't a request. "I can't do it alone, can you help?" is one. */
+const NO_HELP = /(\bno|\bwithout|n.t|\bnot|\bnever|\bnobody)( (really|even))?( (need|needs|want|wants|have to|has to))?( (any|your|more|to))* help\b/i;
 
 // Chosen after trying nineteen wordings with the real API (runs/). It read "posters" wrongly, and it sometimes lost a
 // "not", which turned the sentence around. So the first line carries its point without one.

@@ -368,7 +368,7 @@ export class Turnlight {
           // A saved run has only the words it was saved with.
           if (this.saved) this.sayCue("correction", effect.key);
           else
-            this.voice.say(this.own(`Correction. ${this.name} did not say: ${effect.text}`), {
+            this.voice.say(this.own(effect.text === null ? "Correction. Please ignore the sentence that was cut off." : `Correction. ${this.name} did not say: ${effect.text}`), {
               onEnd: (ok) => this.engine.corrected(effect.key, ok),
             });
           break;

@@ -36,8 +36,8 @@ describe("what the practice meeting takes from the words it heard", () => {
   });
 
   it("takes the second line as a request for help, and nothing else", () => {
-    for (const text of [second!.text, "I'll bring them tomorrow. Can anybody help me?"]) expect(second!.gotAcross(text), text).toBe(true);
-    for (const text of ["I don't need help tomorrow.", "No help, please.", "Nobody has to help.", "I can bring them tomorrow."]) expect(second!.gotAcross(text), text).toBe(false);
+    for (const text of [second!.text, "I'll bring them tomorrow. Can anybody help me?", "I can't put them up alone, can you help tomorrow?"]) expect(second!.gotAcross(text), text).toBe(true);
+    for (const text of ["I don't need help tomorrow.", "I do not want any help.", "We can do it without your help.", "No help, please.", "Nobody has to help.", "I can bring them tomorrow."]) expect(second!.gotAcross(text), text).toBe(false);
   });
 
   it("is right about every reading saved from the real API", () => {

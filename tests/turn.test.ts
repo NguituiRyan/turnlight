@@ -477,10 +477,70 @@ describe("what the signer stopped stays stopped", () => {
     r.send(done([seg("a", "Not now, dear.", 0)], "late"));
     r.send(delta([seg("b", "I agree.", 0, "final")], "next"));
     r.wait(5000);
-    expect(r.engine.turn!.phrases.map((p) => [p.text, p.doubt])).toEqual([["Not now, dear.", ""], ["I agree.", null]]);
+    expect(r.engine.turn!.phrases.map((p) => [p.text, p.doubt])).toEqual([["Not now, dear.", ""], ["I agree.", ""]]);
     r.take(r.engine.pull(r.key("Not now, dear."), r.now));
+    r.engine.approve(r.key("I agree."), r.now);
     r.wait(300);
     expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:I agree."]);
+  });
+
+  it("the same, when the newer words come first", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(true, r.now));
+    r.wait(500);
+    r.engine.drop(r.now);
+    r.send(activity("idle"));
+    r.wait(300);
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(false, r.now));
+    r.wait(500);
+    r.send(delta([seg("b", "I agree.", 0, "final")], "next"));
+    r.engine.approve(r.key("I agree."), r.now);
+    r.send(done([seg("a", "Not now, dear.", 0)], "late"));
+    r.wait(5000);
+    expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:I agree."]);
+  });
+
+  it("the correction of a sentence that was cut off never repeats it", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "I like it, but don't tell Ben.", 0, "final")]));
+    r.wait(1400); // it is being said
+    r.take(r.engine.setHeld(true, r.now));
+    r.take(r.engine.pull(r.key("I like it, but don't tell Ben."), r.now));
+    r.engine.typed(); // so "that last part" would now mean something else
+    expect(r.engine.setHeld(false, r.now).at(-1)).toEqual({ do: "take-back", key: "item_1:a", text: null });
+  });
+
+  it("fixing a sentence that was cut off tells the meeting so", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "We should cancel the open day.", 0, "final")]));
+    r.wait(1400);
+    r.take(r.engine.setHeld(true, r.now));
+    expect(r.engine.canCorrect("item_1:a")).toBe(false); // the correction couldn't be heard
+    r.take(r.engine.setHeld(false, r.now));
+    r.take(r.engine.correct("item_1:a", "We should keep it.", r.now));
+    expect(r.log.slice(-2)).toEqual(["cue:correction", "speak:We should keep it."]);
+  });
+
+  it("a dropped signing doesn't block the same saved run the next time", () => {
+    const r = new Rig();
+    const play = () => {
+      r.send(activity("signing"));
+      r.wait(500);
+      r.send(delta([seg("a", "One.", 0, "final")]));
+    };
+    play();
+    r.engine.drop(r.now);
+    r.take(r.engine.end());
+    r.engine.history = [];
+    play();
+    r.wait(1500);
+    expect(r.log.at(-1)).toBe("speak:One.");
   });
 
   it("a phrase cut off by hold and then dropped isn't shown as taken back, and can be", () => {
@@ -513,6 +573,14 @@ describe("what the signer stopped stays stopped", () => {
 
   it("the end of a session stops everything, between turns too", () => {
     expect(new TurnEngine().end()).toEqual([{ do: "stop", key: null }]);
+  });
+
+  it("a phrase cut off by the end of a session isn't shown as said", () => {
+    const engine = dispatched();
+    engine.started("item_1:a");
+    engine.end();
+    const [phrase] = engine.history[0]!.phrases;
+    expect([phrase!.voice, phrase!.heard, phrase!.cut]).toEqual(["failed", true, true]);
   });
 });
 

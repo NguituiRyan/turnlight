@@ -286,6 +286,6 @@ function stateLabel(phrase: Phrase, { engine }: Turnlight): string {
       if (phrase.correction === null) return "Cut off: part was heard";
       return { waiting: "Taken back after the hold", saying: "Taking it back", said: "Taken back", failed: "The correction wasn't heard" }[phrase.correction];
     case "failed":
-      return "Couldn't be said";
+      return phrase.heard ? "Cut off: part was heard" : "Couldn't be said";
   }
 }

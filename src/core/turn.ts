@@ -19,6 +19,8 @@ export interface Phrase {
   locked: boolean;
   /** The meeting heard at least part of it. */
   heard: boolean;
+  /** It was stopped while it sounded, and hasn't been said in full since. The rest of it is nobody's business. */
+  cut: boolean;
   voice: VoiceState;
   /** When a waiting phrase will be spoken by itself. Null in "ask" mode, while the voice is held, or when it is in doubt. */
   speakAt: number | null;
@@ -74,8 +76,8 @@ export type Effect =
   /** Stop one phrase, or everything (null). */
   | { do: "stop"; key: string | null }
   | { do: "finish" }
-  /** Tell the meeting that something it heard earlier was wrong. */
-  | { do: "take-back"; key: string; text: string }
+  /** Tell the meeting that something it heard earlier was wrong. No text: it was cut off, and must not be repeated in full. */
+  | { do: "take-back"; key: string; text: string | null }
   /** `quiet`: the meeting was never told about this turn, so it isn't told about the end either. */
   | { do: "release"; quiet: boolean };
 
@@ -212,7 +214,8 @@ export class TurnEngine {
     const phrase = this.find(key);
     if (phrase?.voice === "speaking") {
       phrase.voice = ok ? "spoken" : "failed";
-      if (!ok) phrase.heard = false;
+      if (ok) phrase.cut = false;
+      else phrase.heard = phrase.cut; // nothing sounded now, but part of it may have before
     }
     if (this.speaking === key) this.speaking = null;
     this.sounding = null;
@@ -267,7 +270,10 @@ export class TurnEngine {
     phrase.voice = "pulled";
     phrase.speakAt = null;
     this.quietSince = now;
-    if (wasSpeaking) this.speaking = null;
+    if (wasSpeaking) {
+      phrase.cut ||= this.sounding === key;
+      this.speaking = this.sounding = null;
+    }
     const stop: Effect[] = wasSpeaking ? [{ do: "stop", key }] : [];
     if (!phrase.heard) return stop;
     if (this.quiet) {
@@ -280,7 +286,7 @@ export class TurnEngine {
   private takeBack(phrase: Phrase): Effect {
     phrase.correction = "saying";
     // "That last part" is only clear for the last thing said. Anything earlier is named.
-    return phrase.key === this.lastSaid ? { do: "cue", cue: "correction", key: phrase.key } : { do: "take-back", key: phrase.key, text: phrase.text };
+    return phrase.key === this.lastSaid ? { do: "cue", cue: "correction", key: phrase.key } : { do: "take-back", key: phrase.key, text: phrase.cut ? null : phrase.text };
   }
 
   /** The spoken correction is over, or it couldn't be said. */
@@ -292,7 +298,7 @@ export class TurnEngine {
   /** Whether these words can be replaced now. What the meeting heard is corrected out loud, and that can't be done on hold. */
   canCorrect(key: string): boolean {
     const phrase = this.find(key);
-    return Boolean(phrase && phrase.voice !== "forming" && (phrase.voice === "waiting" || !this.quiet));
+    return Boolean(phrase && phrase.voice !== "forming" && (!this.quiet || (phrase.voice === "waiting" && !phrase.heard)));
   }
 
   /** Replace a phrase with the signer's own words. */
@@ -302,7 +308,10 @@ export class TurnEngine {
     const phrase = this.find(key);
     if (!phrase || !this.canCorrect(key)) return [];
     this.edit(null, now);
-    const out = phrase.voice === "waiting" ? [] : this.pull(key, now);
+    // Unheard words change without a sound. The same words again after a cut are no correction.
+    const silent = !phrase.heard && phrase.voice === "waiting";
+    const again = phrase.voice === "failed" && words === phrase.text;
+    const out = silent || again ? [] : this.pull(key, now);
     phrase.original ??= phrase.text;
     phrase.text = words;
     phrase.doubt = null;
@@ -311,7 +320,7 @@ export class TurnEngine {
       return [];
     }
     phrase.voice = "speaking";
-    phrase.heard = false; // the new words haven't been
+    phrase.heard = phrase.cut = false; // the new words haven't been
     this.sounding = null;
     this.speaking = phrase.key;
     out.push({ do: "speak", key: phrase.key, text: words, fix: true });
@@ -362,7 +371,7 @@ export class TurnEngine {
       // Everything stops, whatever it is. What was cut off is shown as not said, with a way to say it again.
       if (this.phase !== "idle") this.unannounced = true;
       out.push({ do: "stop", key: null });
-      this.sounding = null;
+      this.cutOff();
       for (const p of this.phrases()) if (p.correction === "saying") p.correction = "failed";
       const past = this.turn?.phrases.some((p) => p.key === this.speaking) ? undefined : this.find(this.speaking ?? "");
       if (past) past.voice = "failed";
@@ -391,10 +400,22 @@ export class TurnEngine {
     this.signingSince = null;
     this.awaitingFinal = this.unread = this.lost = false;
     this.editing = null;
-    const cut = this.find(this.speaking ?? "");
-    if (cut) this.spoken(cut.key, 0, cut.heard); // cut off, but the meeting may have heard some of it
+    this.cutOff();
+    this.spoken(this.speaking ?? "", 0, false);
     for (const p of this.phrases()) if (p.correction === "saying" || p.correction === "waiting") p.correction = "failed";
-    return [{ do: "stop", key: null }, ...(this.phase === "idle" ? [] : this.release())];
+    const out: Effect[] = [{ do: "stop", key: null }, ...(this.phase === "idle" ? [] : this.release())];
+    // The next session may use the same ids, a saved run always does.
+    for (const ids of [this.droppedItems, this.unsure, this.seen]) ids.clear();
+    this.lastItem = this.lastSaid = "";
+    this.drafts = [];
+    return out;
+  }
+
+  /** What is sounding stops now, so the meeting has only heard a part of it. */
+  private cutOff(): void {
+    const phrase = this.find(this.sounding ?? "");
+    if (phrase?.voice === "speaking") phrase.cut = true;
+    this.sounding = null;
   }
 
   // ---- internals ----
@@ -449,6 +470,7 @@ export class TurnEngine {
     for (const p of this.turn?.phrases ?? []) if (p.voice === "waiting" || p.voice === "forming") this.discard(p);
     if (this.turn && this.turn.phrases.length > 0) this.history.push(this.turn);
     const quiet = this.unannounced;
+    if (!this.dropped) this.lost = false; // a whole turn has passed since
     this.unannounced = this.dropped = false;
     this.turn = null;
     this.phase = "idle";
@@ -462,9 +484,10 @@ export class TurnEngine {
       this.unread = false;
       if (this.lost && !this.dropped) {
         // The words of the dropped signing, or of what came after it? If nothing came after it, they are the dropped ones.
+        // Otherwise nothing tells them apart, so everything in this turn needs a yes.
         (this.phase === "idle" && !this.signing ? this.droppedItems : this.unsure).add(itemId);
       }
-      this.lost = false;
+      if (this.dropped) this.lost = false;
     }
     if (this.droppedItems.has(itemId) && !this.dropped) return []; // the rest of something that wasn't for the meeting
     const out: Effect[] = [];
@@ -521,6 +544,7 @@ export class TurnEngine {
           original: null,
           locked,
           heard: false,
+          cut: false,
           voice: "forming",
           speakAt: null,
           doubt: null,
