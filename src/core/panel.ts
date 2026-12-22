@@ -28,7 +28,7 @@ export interface PanelOptions {
 
 const tooFew = (rate: number | null) =>
   `Only ${rate ?? 0} pictures a second reach Sign-Speak, instead of 30. The reading may be worse. Close other apps, or add light if you use your camera.`;
-const STALLED = "Nothing new was signed for a while, so your turn has ended. Lower your hands, then sign again.";
+const STALLED = "IRIS 5 read nothing new for a while, so your turn has ended. That can be its fault, not yours. Lower your hands, then sign again.";
 
 export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: PanelOptions = {}): () => void {
   const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
@@ -50,8 +50,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
       class: "typing",
       onSubmit: (event: Event) => {
         event.preventDefault();
-        turnlight.sayTyped(typed.value);
-        typed.value = "";
+        if (turnlight.sayTyped(typed.value)) typed.value = ""; // while muted, the words stay
       },
     },
     typed,
@@ -83,7 +82,9 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     if (editing === phrase.key) {
       if (editRow) return editRow;
       editRow = row;
-      const input = h("input", { type: "text", value: phrase.text, "aria-label": "What you meant", maxlength: 600 });
+      // A saved run can only say sentences it has the sound for, so the box starts with what was really signed.
+      const meant = phrase.doubt ? turnlight.saved?.signed?.[0]?.text : null;
+      const input = h("input", { type: "text", value: meant ?? phrase.text, "aria-label": "What you meant", maxlength: 600, readonly: meant ? true : null });
       const share = h("input", { type: "checkbox" });
       const close = () => {
         editing = editRow = null;
@@ -102,7 +103,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
             },
           },
           input,
-          h("label", { class: "share" }, share, "Also send this fix to Sign-Speak, to improve their model"),
+          !turnlight.saved && h("label", { class: "share" }, share, "Also send this fix to Sign-Speak, to improve their model"),
           h(
             "span",
             { class: "actions" },
@@ -157,8 +158,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
 
   const render = (): void => {
     const { engine, voice } = turnlight;
-    const look = turnlight.status !== "live" ? "off" : engine.held ? "held" : engine.phase;
-    section.dataset.look = look;
+    section.dataset.look = turnlight.look;
     const [title, line] = headline(turnlight);
     if (status.textContent !== title) status.textContent = title;
     if (hint.textContent !== line) hint.textContent = line;
@@ -241,9 +241,10 @@ function headline(t: Turnlight): [string, string] {
   if (t.status === "off") return ["Turnlight is off", t.detail || "Your camera is not being sent anywhere."];
   if (t.status === "connecting") return ["Connecting", "This takes a few seconds."];
   if (t.status === "waiting") return ["Almost ready", t.detail || "Waiting for a free place at Sign-Speak."];
-  if (t.engine.held) return ["Voice on hold", "Nothing is said, not even that you are signing. Press Hold the voice again to let it speak."];
+  if (t.engine.muted) return ["Muted in your meeting", "Nobody can hear Turnlight. Your phrases wait until you unmute."];
+  if (t.engine.held) return ["Voice on hold", "Your signing isn't said, not even that you are signing. Press Hold the voice again to let it speak."];
   const next = t.engine.turn?.phrases.find((p) => p.voice === "waiting");
-  if (next?.speakAt === null && !t.engine.muted) return ["Waiting for your yes", next.doubt ? "This phrase was read two ways. Is it what you signed?" : "Nothing more is said until you choose."];
+  if (next?.speakAt === null) return ["Waiting for your yes", next.doubt ? "This phrase was read two ways. Is it what you signed?" : "Nothing more is said until you choose."];
   switch (t.engine.phase) {
     case "signing":
       return ["You have the floor", "Keep signing. Your words are on their way."];

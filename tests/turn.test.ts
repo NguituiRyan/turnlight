@@ -51,6 +51,25 @@ class Rig {
   }
 }
 
+describe("time to read a phrase before it is said", () => {
+  it("grows with the length of the phrase", () => {
+    const r = new Rig({ graceMs: 1200, perWordMs: 250 });
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "Yes.", 0, "final")]));
+    r.wait(1400);
+    expect(r.log.at(-1)).toBe("cue:claim-first");
+    r.wait(200);
+    expect(r.log.at(-1)).toBe("speak:Yes.");
+    r.wait(3000);
+    r.send(delta([seg("a", "Yes.", 0, "final"), seg("b", "They arrived this morning and I had them here.", 1, "final")]));
+    r.wait(3300);
+    expect(r.log.at(-1)).toBe("speak:Yes.");
+    r.wait(300);
+    expect(r.log.at(-1)).toBe("speak:They arrived this morning and I had them here.");
+  });
+});
+
 describe("hands left in the air", () => {
   it("ends the turn when nothing new is read, and starts again on new signing", () => {
     const r = new Rig();

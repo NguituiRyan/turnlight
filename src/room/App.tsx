@@ -53,13 +53,13 @@ function Practice() {
   const [camera, setCamera] = useState<Camera>("sample");
   const [mode, setMode] = useState<"idle" | "mock" | "live" | "off">("idle");
   const [codeNeeded, setCodeNeeded] = useState(false);
-  const { settings, change, room, running, outcome, error, recording } = p;
+  const { settings, change, room, running, outcome, error, recording, mistake } = p;
   const saved = running === "with" || outcome === "heard" ? (room?.turnlight.saved ?? null) : null;
   // Someone who came without a code can still see a real run at once.
   const savedFirst = Boolean(recording) && camera === "sample" && (mode === "off" || (mode === "live" && codeNeeded && !settings.code));
-  const watch = () => {
+  const watch = (run: Recording | null) => {
     setCamera("sample");
-    void p.start("with", "sample", recording);
+    void p.start("with", "sample", run);
   };
   const stage = useRef<HTMLDivElement>(null);
   const alert = useRef<HTMLDivElement>(null);
@@ -107,7 +107,12 @@ function Practice() {
           )}
         </div>
       </div>
-      {recording && !running && <SavedRun recording={recording} onWatch={watch} main={savedFirst} />}
+      {recording && !running && <SavedRun recording={recording} onWatch={() => watch(recording)} main={savedFirst} />}
+      {mistake && !running && (
+        <Watch title="Watch it catch a mistake" onWatch={() => watch(mistake)}>
+          Another run from that day. IRIS 5 lost a "not", and you decide what the meeting hears.
+        </Watch>
+      )}
 
       {mode === "mock" && (
         <Note>
@@ -131,7 +136,7 @@ function Practice() {
       {running === "with" && room?.turnlight.status === "waiting" && recording && (
         <Note>
           <strong>Turnlight is full at the moment.</strong> Two people can use it at once. While you wait, you can watch a run that was saved.
-          <SavedRun recording={recording} onWatch={watch} />
+          <SavedRun recording={recording} onWatch={() => watch(recording)} />
         </Note>
       )}
       {saved && (
@@ -139,7 +144,9 @@ function Practice() {
           <strong>{saved.source === "mock" ? "Scripted test recording." : `Saved run from ${day(saved.when)}.`}</strong>{" "}
           {saved.source === "mock"
             ? "Nothing here was read by the real API."
-            : "IRIS 5 read the signing that day, not now. The phrases and their timing are as they came. The buttons work; only new words can't be spoken."}
+            : saved.signed
+              ? `IRIS 5 read the signing that day, not now. Sam signs: "${saved.signed[0]?.text}" In the real run the wrong sentence was spoken. Turnlight now compares IRIS 5's last draft with its final words, and asks you.`
+              : "IRIS 5 read the signing that day, not now. The phrases came as you see them. The buttons work; only new words can't be spoken."}
         </Note>
       )}
 
@@ -231,8 +238,8 @@ function Setup({
             value={String(settings.pause)}
             onChange={(pause) => change({ pause: Number(pause) })}
             options={[
-              ["1200", "1.2 seconds", "The meeting hears you sooner"],
-              ["4000", "4 seconds", "Time to put your hands down first"],
+              ["1200", "Time to read it", "A longer phrase waits longer"],
+              ["4000", "3 seconds more", "Time to put your hands down first"],
             ]}
           />
           <Choice
@@ -308,7 +315,7 @@ function Tiles({ meeting, stream, name, camera }: { meeting: PracticeMeeting | n
   const active = meeting?.active ?? null;
   const you = name.trim() || "You";
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_30%] sm:grid-rows-2">
       <Tile person="You" active={active} label={camera === "sample" ? `${you} (avatar)` : `${you} (you)`} wide>
         <video ref={video} autoPlay muted playsInline className={`size-full object-cover ${stream ? "" : "invisible"} ${camera === "mine" ? "-scale-x-100" : ""}`} />
         {!stream && camera === "sample" && <img src="/samples/rest.jpg" alt="" className="absolute inset-0 size-full object-cover" />}
@@ -330,7 +337,10 @@ function Tile({ person, active, label, wide, children }: { person: Person; activ
     <figure
       data-active={lit}
       data-person={person}
-      className={`tile relative overflow-hidden rounded-xl bg-[#253242] ${wide ? "col-span-2 aspect-video" : "aspect-[16/10] sm:aspect-[2/1]"}`}
+      className={`tile relative overflow-hidden rounded-xl bg-[#253242] ${
+        // 4:3 like the camera picture, so no hand is cut off
+        wide ? "col-span-2 aspect-[4/3] sm:col-span-1 sm:row-span-2" : "aspect-[2/1] sm:aspect-auto"
+      }`}
     >
       {children}
       <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 text-[0.95rem] leading-tight text-white">
@@ -410,8 +420,8 @@ function Result({ outcome, camera, turnlight, mock, told }: { outcome: Outcome; 
       {outcome === "heard" && (
         <>
           <p>
-            <strong className="text-lg">The open day stays in February.</strong> The light moved, and the answer was heard. Ben and Chloe are recordings: they stop
-            when the light has been on {turnlight?.settings.name.trim() || "you"} for a moment.
+            <strong className="text-lg">The open day stays in February.</strong> The light moved, and the answer was heard. Ben and Chloe are recordings. Chloe is
+            scripted to go on talking once, and they stop when the light has been on {turnlight?.settings.name.trim() || "you"} for a moment.
           </p>
           {first && !turnlight?.saved && (
             <p className="mt-2">
@@ -442,11 +452,19 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
 
 function SavedRun({ recording, onWatch, main }: { recording: Recording; onWatch: () => void; main?: boolean }) {
   return (
+    <Watch title="Watch a saved run" onWatch={onWatch} main={main}>
+      The same meeting, as {recording.source === "mock" ? "scripted for tests" : `IRIS 5 read it on ${day(recording.when)}`}. No code, camera or sound needed.
+    </Watch>
+  );
+}
+
+function Watch({ title, onWatch, main, children }: { title: string; onWatch: () => void; main?: boolean; children: ReactNode }) {
+  return (
     <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
       <button type="button" onClick={onWatch} className={`min-h-12 cursor-pointer rounded-lg border-[1.5px] px-5 py-2.5 font-bold ${main ? "border-deep bg-deep text-white hover:bg-[#0b474d]" : "border-[#8495a3] bg-paper text-ink hover:bg-ground"}`}>
-        Watch a saved run
+        {title}
       </button>
-      <span>The same meeting, as {recording.source === "mock" ? "scripted for tests" : `IRIS 5 read it on ${day(recording.when)}`}. No code, camera or sound needed.</span>
+      <span>{children}</span>
     </span>
   );
 }
@@ -459,9 +477,9 @@ function Panel({ turnlight }: { turnlight: Turnlight }) {
 
 function Order() {
   const steps: [string, string, string][] = [
-    ["At once", "The meeting hears your name", "Turnlight says \u201cSam is signing\u201d into your microphone before any words are read. That sound is what moves the light."],
+    ["In the first seconds", "The meeting hears your name", "Turnlight says \u201cSam is signing\u201d into your microphone before any words are read. That sound is what moves the light."],
     ["As the words are ready", "Your phrases are spoken one by one", "IRIS 5 writes drafts, then locks the words: sometimes while you are still signing, often just after. Turnlight only speaks locked words. If the last draft said something else about a \u201cnot\u201d, a day or a number, it shows you both and asks first."],
-    ["When your hands stop", "Your turn is held", "Reading takes longer than signing. In our saved run the first words were spoken 8.7 seconds after the signing was noticed. If someone starts talking in that gap, Turnlight asks them to wait."],
+    ["When your hands stop", "Your turn is held", "Reading takes longer than signing. In our saved run the first words were ready 6.5 seconds after the signing was noticed, and then you get time to read them. If someone talks into that gap, Turnlight asks them to wait, up to twice in a turn. With \u201cAsk me first\u201d you press a button for it."],
     ["When you are done", "Two soft notes", "The meeting knows the floor is open again."],
   ];
   return (
@@ -497,7 +515,8 @@ function RealMeeting() {
       <h2 id="real-title" className="text-3xl font-bold tracking-tight">Use it in a real meeting</h2>
       <p className="mt-2 max-w-[44em]">
         The Turnlight add-on for Chrome puts the same panel inside Google Meet. It works at your microphone, so the other people install nothing and Meet needs no
-        change. So far it has been tested on a stand-in for Meet, with a real call between two ends.
+        change. So far it has been tested on a stand-in for Meet, with a real call between two ends. It needs an access code, because every minute of reading costs
+        money. The contest's judges have one. Anyone else can <a href={`${REPO}#run-it`}>run their own copy</a> with their own Sign-Speak key.
       </p>
       <ol className="mt-5 max-w-[44em] list-decimal space-y-2 pl-6">
         <li>
@@ -519,7 +538,14 @@ function Limits() {
         <li><strong>It reads American Sign Language only.</strong> Other sign languages, such as Kenyan Sign Language, are different languages and are not supported.</li>
         <li><strong>It is not an interpreter.</strong> The translation is made by a machine and can be wrong. When a meeting matters, ask for a human interpreter.</li>
         <li><strong>Don't use it</strong> for medical emergencies or diagnosis, with the police, or for loan decisions. Sign-Speak's terms rule these out.</li>
-        <li><strong>Only your camera is sent.</strong> Nobody else's video or sound leaves the meeting. Turnlight's own server keeps no video, sound or text.</li>
+        <li>
+          <strong>Only your side is sent.</strong> Your camera picture goes to Sign-Speak to be read. Your name, your phrases and what you type go there to be
+          spoken. Nobody else's video or sound does. Turnlight's own server keeps none of it.
+        </li>
+        <li>
+          <strong>No Deaf person has tested it yet.</strong> We know no ASL signer, so Sign-Speak's avatar did all the signing in our tests. Expect worse reading
+          with real people until that is tried.
+        </li>
       </ul>
     </section>
   );

@@ -4,8 +4,9 @@
 .open { right: 0; top: 38%; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 14px; font-weight: 700; background: #fff; border: 1.5px solid #14202e; border-right: 0; border-radius: 10px 0 0 10px; cursor: pointer; }
 .open i { width: 24px; height: 18px; border: 4px solid #8495a3; border-radius: 4px; }
 .open[data-look="idle"] i { border-color: #0f5c63; }
-.open[data-look="signing"], .open[data-look="finishing"] { background: #ffb81c; }
-.open[data-look="signing"] i, .open[data-look="finishing"] i { border-color: #14202e; }
+.open[data-look="signing"], .open[data-look="finishing"], .open[data-look="ask"] { background: #ffb81c; }
+.open[data-look="held"], .open[data-look="muted"] { background: #14202e; color: #fff; }
+.open[data-look="signing"] i, .open[data-look="finishing"] i, .open[data-look="ask"] i { border-color: #14202e; }
 .drawer { right: 12px; top: 12px; width: min(380px, calc(100vw - 24px)); height: min(640px, calc(100vh - 110px)); }
 .drawer[hidden], .setup[hidden], .live[hidden] { display: none; }
 .drawer:not([hidden]) { display: block; }

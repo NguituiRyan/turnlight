@@ -12,7 +12,7 @@ const byThemselves = async () => {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(app.url);
   await page.getByText("More settings").click();
-  await page.getByText("4 seconds", { exact: true }).click();
+  await page.getByText("3 seconds more", { exact: true }).click();
   await page.getByRole("button", { name: "With Turnlight" }).click();
   const panel = page.getByTestId("panel");
   const row = (text: string) => panel.locator(".phrase", { hasText: text });

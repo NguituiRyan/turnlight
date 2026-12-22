@@ -30,6 +30,7 @@ export class PracticeMeeting {
   private source: AudioBufferSourceNode | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private activeSince = 0;
+  private next = 0;
   private run = 0;
 
   /** `you` is the signer's microphone, exactly as the meeting would get it. */
@@ -57,8 +58,9 @@ export class PracticeMeeting {
   /** Ben and Chloe talk until they reach the end, or until they notice the signer. Resolves to whether they noticed. */
   async discuss(onLine?: (line: MeetingLine) => void): Promise<"finished" | "noticed" | "stopped"> {
     const run = this.begin();
-    for (const line of talk) {
+    for (const [i, line] of talk.entries()) {
       onLine?.(line);
+      this.next = i + 1;
       await this.speak(line, () => run === this.run && !this.noticed());
       if (run !== this.run) return "stopped";
       if (this.noticed()) return "noticed";
@@ -67,6 +69,15 @@ export class PracticeMeeting {
       if (this.noticed()) return "noticed";
     }
     return "finished";
+  }
+
+  /** Someone goes on talking while the signer's words are still being read. Stops once the light has come back to the signer. */
+  async cutIn(): Promise<void> {
+    const line = talk[Math.min(this.next, talk.length - 1)]!;
+    const run = this.begin();
+    const from = performance.now();
+    const back = () => this.active === "You" && this.activeSince > from && performance.now() - this.activeSince > NOTICE_MS;
+    await this.speak(line, () => run === this.run && !back());
   }
 
   async reply(index: number): Promise<void> {
@@ -107,7 +118,7 @@ export class PracticeMeeting {
     return this.active === "You" && performance.now() - this.activeSince > NOTICE_MS;
   }
 
-  /** Active speaker: the loudest person above the noise floor, held briefly so tiles don't flicker. */
+  /** Active speaker: the loudest person above the noise floor. The light stays on them until someone else makes sound, as in speaker view. */
   private listen(): void {
     const now = performance.now();
     let loudest: Person | null = null;
@@ -125,7 +136,6 @@ export class PracticeMeeting {
     }
     let next = this.active;
     if (loudest && loudest !== this.active && (!this.active || now - this.people[this.active].heardAt > HOLD_MS || loudest === "You")) next = loudest;
-    if (!loudest && this.active && now - this.people[this.active].heardAt > HOLD_MS * 2) next = null;
     if (next !== this.active) {
       this.active = next;
       this.activeSince = now;
@@ -147,7 +157,8 @@ export class PracticeMeeting {
   private async speak(line: MeetingLine, goOn: () => boolean): Promise<void> {
     const buffer = await this.clip(line.id);
     if (!goOn()) return;
-    this.hear({ who: line.who, text: line.text });
+    const caption: Caption = { who: line.who, text: line.text };
+    this.hear(caption);
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     source.connect(this.people[line.who].analyser);
@@ -155,11 +166,20 @@ export class PracticeMeeting {
     const watch = setInterval(() => {
       if (!goOn()) source.stop();
     }, 60);
+    const from = this.context.currentTime;
     await new Promise<void>((resolve) => {
       source.onended = () => resolve();
       source.start();
     });
     clearInterval(watch);
+    const said = (this.context.currentTime - from) / buffer.duration;
+    if (said < 0.95) {
+      // Cut off, so the caption must not claim the whole line was said.
+      const words = line.text.split(" ");
+      const cut = { ...caption, text: `${words.slice(0, Math.max(1, Math.round(said * words.length))).join(" ")} \u2026` };
+      this.captions = this.captions.map((c) => (c === caption ? cut : c));
+      this.onChange();
+    }
     source.disconnect();
   }
 }

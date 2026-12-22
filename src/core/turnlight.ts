@@ -3,7 +3,7 @@
 import { cueText } from "./script.ts";
 import { SavedSession, type Recording } from "./recording.ts";
 import { SignSession, type Session, type SessionHandlers, type SessionStatus } from "./session.ts";
-import { TurnEngine, type Cue, type Effect, type Phrase } from "./turn.ts";
+import { TurnEngine, type Cue, type Effect, type Phase, type Phrase } from "./turn.ts";
 import type { Pace, SessionGrant, Trigger, Voice } from "./types.ts";
 import { CHIME, VoiceQueue } from "./voice.ts";
 
@@ -45,6 +45,9 @@ export interface TurnTiming {
 export type Status = "off" | SessionStatus;
 
 const GRACE_AT_END_MS = 60_000;
+/** People read English silently at about 240 words a minute (Brysbaert 2019). The fixed part of the pause comes on top. */
+const READING_MS_PER_WORD = 250;
+const DISCLOSE_AGAIN_MS = 5 * 60_000;
 const PICTURES_EVERY_MS = 2000;
 const FEW_PICTURES = 24;
 
@@ -81,6 +84,7 @@ export class Turnlight {
   private pictures: { count: number; at: number } | null = null;
   private picturesDue = 0;
   private slowChecks = 0;
+  private disclosedAt = 0;
 
   constructor(api: Api, context: AudioContext, settings: Partial<Settings> = {}) {
     this.api = api;
@@ -103,6 +107,15 @@ export class Turnlight {
     return () => this.listeners.delete(listener);
   }
 
+  /** The signer's state in one word, for the panel and for the add-on's button. */
+  get look(): "off" | "muted" | "held" | "ask" | Phase {
+    const { engine } = this;
+    if (this.status !== "live") return "off";
+    if (engine.muted) return "muted";
+    if (engine.held) return "held";
+    return engine.turn?.phrases.find((p) => p.voice === "waiting")?.speakAt === null ? "ask" : engine.phase;
+  }
+
   /** Live readings got worse in our runs when fewer pictures went out, so the signer is told. */
   get tooFewPictures(): boolean {
     return this.slowChecks >= 2;
@@ -122,6 +135,7 @@ export class Turnlight {
     const run = ++this.run;
     this.engine.options.mode = this.settings.mode;
     this.engine.options.graceMs = this.settings.pause;
+    this.engine.options.perWordMs = READING_MS_PER_WORD;
     this.saved = saved;
     this.voiceProblem = "";
     this.pictures = this.pictureRate = null;
@@ -189,8 +203,8 @@ export class Turnlight {
   }
 
   /** Saved runs only: the sample signer starts this line now. */
-  replay(line: number): void {
-    if (this.session instanceof SavedSession) this.session.play(line);
+  replay(line: number, again = false): void {
+    if (this.session instanceof SavedSession) this.session.play(line, again);
   }
 
   hold(held: boolean): void {
@@ -236,13 +250,14 @@ export class Turnlight {
     this.apply(this.engine.setMuted(muted, performance.now()));
   }
 
-  /** Words the signer typed: for a name, a number, or a sentence that was read wrong. */
-  sayTyped(text: string): void {
+  /** Words the signer typed: for a name, a number, or a sentence that was read wrong. False if they can't be said now. */
+  sayTyped(text: string): boolean {
     const words = text.trim();
-    if (!words || this.status !== "live" || this.engine.muted) return;
+    if (!words || this.status !== "live" || this.engine.muted) return false;
     this.engine.typed();
     this.typedLines.push(words);
     this.voice.say(words);
+    return true;
   }
 
   correct(phrase: Phrase, words: string, tellSignSpeak: boolean): void {
@@ -290,6 +305,8 @@ export class Turnlight {
 
   private tick(): void {
     const now = performance.now();
+    // People join late, so "you will hear an AI translation" is said again after a while.
+    if (this.engine.phase === "idle" && now - this.disclosedAt > DISCLOSE_AGAIN_MS) this.engine.disclosed = false;
     this.apply(this.engine.tick(now));
     // Fetch each phrase during the pause before it is spoken, so the meeting doesn't wait for the network as well.
     for (const phrase of this.engine.turn?.phrases ?? []) {
@@ -364,7 +381,9 @@ export class Turnlight {
       key: cue === "correction" ? undefined : "cue",
       onStart: claim ? this.stamp("floorMs") : undefined,
       onEnd: (ok) => {
-        if (cue === "claim-first" && ok) this.engine.disclosed = true;
+        if (cue !== "claim-first" || !ok) return;
+        this.engine.disclosed = true;
+        this.disclosedAt = performance.now();
       },
     });
   }

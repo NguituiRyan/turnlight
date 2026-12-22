@@ -42,22 +42,23 @@ export class SampleCamera {
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null)) as SampleManifest | null;
     if (manifest?.source !== "sign-speak") return;
-    await Promise.all(
-      manifest.clips.map(async ({ id, file }) => {
-        const video = Object.assign(document.createElement("video"), { src: `/samples/${file}`, muted: true, playsInline: true, preload: "auto" });
-        await new Promise((resolve, reject) => {
-          video.onloadeddata = resolve;
-          video.onerror = reject;
-        });
-        this.videos.set(id, video);
-      }),
-    );
+    await Promise.all(manifest.clips.map(({ id, file }) => this.add(id, `/samples/${file}`)));
     if (manifest.rest) {
       const rest = Object.assign(new Image(), { src: `/samples/${manifest.rest}` });
       await rest.decode();
       this.rest = rest;
     }
     this.manifest = manifest;
+  }
+
+  async add(id: string, src: string): Promise<void> {
+    if (this.videos.has(id)) return;
+    const video = Object.assign(document.createElement("video"), { src, muted: true, playsInline: true, preload: "auto" });
+    await new Promise((resolve, reject) => {
+      video.onloadeddata = resolve;
+      video.onerror = reject;
+    });
+    this.videos.set(id, video);
   }
 
   /** Sign one sample line. Resolves when the hands stop. */

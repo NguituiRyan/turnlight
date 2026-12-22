@@ -61,7 +61,7 @@ export async function handle(request: Request, env: Env, clientAddress = "local"
 async function startSession(body: Record<string, unknown>, config: SignSpeakConfig, env: Env, client: string): Promise<Response> {
   if (env.ACCESS_CODE && !same(String(body.code ?? ""), env.ACCESS_CODE)) {
     if (!allow(`code:${client}`, WRONG_CODES, WINDOW_MS)) return fail(429, "too_many_tries", "Too many tries from here. Wait ten minutes and try again.");
-    return fail(403, "code_needed", "That access code isn't right. Judges: it is in the submission form.");
+    return fail(403, "code_needed", "That access code isn't right. The contest's judges have it in the submission form. Everyone else can watch the saved runs.");
   }
   if (!allow(`session:${client}`, SESSIONS_PER_WINDOW, WINDOW_MS)) return fail(429, "too_many_sessions", "Too many sessions from here. Wait ten minutes and try again.");
   if (await dayIsSpent(config, env)) return fail(429, "daily_limit", "Turnlight has used up its Sign-Speak credit for today. It starts again at midnight UTC.");

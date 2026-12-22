@@ -11,10 +11,10 @@
 .status { font-size: 25px; font-weight: 750; line-height: 1.15; letter-spacing: -.01em; }
 .hint { margin-top: 4px; color: var(--soft); }
 .panel[data-look="signing"] .light { background: var(--light); }
-.panel[data-look="finishing"] .light { background: #ffe3a3; }
-.panel[data-look="signing"] .hint, .panel[data-look="finishing"] .hint { color: #3c2c00; }
-.panel[data-look="held"] .light { background: var(--ink); color: #fff; }
-.panel[data-look="held"] .hint { color: #d5dde4; }
+.panel[data-look="finishing"] .light, .panel[data-look="ask"] .light { background: #ffe3a3; }
+.panel[data-look="signing"] .hint, .panel[data-look="finishing"] .hint, .panel[data-look="ask"] .hint { color: #3c2c00; }
+.panel[data-look="held"] .light, .panel[data-look="muted"] .light { background: var(--ink); color: #fff; }
+.panel[data-look="held"] .hint, .panel[data-look="muted"] .hint { color: #d5dde4; }
 .warning:not(:empty) { padding: 10px 18px; background: #8c1d18; color: #fff; }
 .voice { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); }
 .label { font-size: 15px; color: var(--soft); }

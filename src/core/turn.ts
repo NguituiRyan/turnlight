@@ -37,6 +37,8 @@ export interface TurnOptions {
   mode: "flow" | "ask";
   /** How long the signer has to pull a phrase back before it is spoken. */
   graceMs: number;
+  /** Added to that pause for every word, so a long phrase can be read before it is said. */
+  perWordMs: number;
   /** Signing must last this long before the floor is taken, so a stray movement doesn't interrupt the meeting. */
   claimAfterMs: number;
   /** Quiet time after the last phrase before the floor is given back. */
@@ -54,6 +56,7 @@ export interface TurnOptions {
 export const defaultOptions: TurnOptions = {
   mode: "flow",
   graceMs: 1200,
+  perWordMs: 0,
   claimAfterMs: 250,
   releaseAfterMs: 1800,
   finalTimeoutMs: 9000,
@@ -275,7 +278,7 @@ export class TurnEngine {
     if (key) return;
     // Back to where things were, with a fresh moment to stop each phrase.
     for (const p of this.turn?.phrases ?? []) {
-      if (p.voice === "waiting" && p.speakAt !== null) p.speakAt = Math.max(p.speakAt, now + this.options.graceMs);
+      if (p.voice === "waiting" && p.speakAt !== null) p.speakAt = Math.max(p.speakAt, now + this.readingTime(p));
     }
   }
 
@@ -470,7 +473,11 @@ export class TurnEngine {
   }
 
   private dueAt(phrase: Phrase, now: number): number | null {
-    return this.quiet || phrase.doubt !== null || this.options.mode === "ask" ? null : now + this.options.graceMs;
+    return this.quiet || phrase.doubt !== null || this.options.mode === "ask" ? null : now + this.readingTime(phrase);
+  }
+
+  private readingTime(phrase: Phrase): number {
+    return this.options.graceMs + this.options.perWordMs * phrase.text.trim().split(/\s+/).length;
   }
 
   /** Phrases are spoken strictly in order, one at a time. */

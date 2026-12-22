@@ -1,0 +1,511 @@
+{
+ "source": "sign-speak",
+ "when": "2026-12-22T08:32:19.006Z",
+ "name": "Sam",
+ "signed": [
+  {
+   "id": "posters-not",
+   "text": "They arrived this morning. We don't need to change the date.",
+   "clip": "/mistake/posters.mp4"
+  }
+ ],
+ "lines": [
+  [
+   {
+    "at": 0,
+    "event": {
+     "client_event_id": "5ee846ed-0b4d-4ff2-99b3-61a8f983a507",
+     "event_id": "evt_8b218926bea14b57a26bb6c3cdce1bf3",
+     "type": "slr.started"
+    }
+   },
+   {
+    "at": 2895,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_a1b3cd2ccb6d41bdaf4073a3384c8b54",
+     "item_id": "item_90ead6b5dc5c4684abc142b1f432acaa",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 2.6,
+       "id": "seg_fa5e25e738ee484a8592b9f5d329a6ec",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning."
+      }
+     ],
+     "text": "They arrived this morning.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3224,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_a5f6a993a8f14d9d89924095195b0e25",
+     "item_id": "item_90ead6b5dc5c4684abc142b1f432acaa",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 2.967,
+       "id": "seg_8cde41dd1ca84afdaa9ebe3342acd8e6",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning."
+      }
+     ],
+     "text": "They arrived this morning.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3651,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_971a6379866149f9965037a5165de77f",
+     "item_id": "item_90ead6b5dc5c4684abc142b1f432acaa",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.267,
+       "id": "seg_ee10f791ae7e49c2b5217decb358582d",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning."
+      }
+     ],
+     "text": "They arrived this morning.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3930,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_47078fbecc6344b2b0019276820964c5",
+     "item_id": "item_90ead6b5dc5c4684abc142b1f432acaa",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.6,
+       "id": "seg_1ef0321c5d4b41a2a87cbe3e27f665f6",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning."
+      }
+     ],
+     "text": "They arrived this morning.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 4256,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_8fa881eac3bd43219f6eeff9965e2efa",
+     "item_id": "item_90ead6b5dc5c4684abc142b1f432acaa",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.967,
+       "id": "seg_a0e8180a187448bd938ea9acc7218b87",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning, and we didn't have to."
+      }
+     ],
+     "text": "They arrived this morning, and we didn't have to.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 4323,
+    "event": {
+     "client_event_id": "9dfd77df-5bad-4e81-8009-73012d58acbc",
+     "event_id": "evt_8a7fba4c7ce74236904b587faf3f7ca2",
+     "type": "slr.stopped"
+    }
+   },
+   {
+    "at": 5363,
+    "event": {
+     "client_event_id": null,
+     "confidence": 0.997004495503373,
+     "event_id": "evt_313c0477187840c09c5dd0642048b477",
+     "item_id": "item_90ead6b5dc5c4684abc142b1f432acaa",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 4.333,
+       "id": "seg_f83195dffdf24d938f1d78420846353e",
+       "start": 0,
+       "status": "final",
+       "text": "They arrived this morning, so we need to change the date."
+      }
+     ],
+     "text": "They arrived this morning, so we need to change the date.",
+     "type": "slr.transcript.done"
+    }
+   },
+   {
+    "at": 5392,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_bac86ecb5bf04fecb5ee7a4c60e1427f",
+     "type": "usage.update",
+     "usage": {
+      "input_seconds": 4.333
+     }
+    }
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "event": {
+     "client_event_id": "4681b5c8-b0a1-47e2-b267-ae0d5af58992",
+     "event_id": "evt_086c24c10ce1463e9477199ea5181c0c",
+     "type": "slr.started"
+    }
+   },
+   {
+    "at": 3001,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_41781b5369904980985f2e1768a2047f",
+     "item_id": "item_57c68e1d797c47bca6404f37c16df1bc",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 2.467,
+       "id": "seg_4f6d40826d21406d9da690dbe38716c7",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them."
+      }
+     ],
+     "text": "I can bring them.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3663,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_eeaa90186bbe42b69c5986e956dca8a5",
+     "item_id": "item_57c68e1d797c47bca6404f37c16df1bc",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 2.8,
+       "id": "seg_1b7a9be0d242400194d4ec3f4934ceaf",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3895,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_4ca4abafa80940748b69ffc48e1000ff",
+     "item_id": "item_57c68e1d797c47bca6404f37c16df1bc",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.3,
+       "id": "seg_4ace1862753247d685f746c3b1aeaab1",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 4385,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_06524ad190c94c8c90be72538265968c",
+     "item_id": "item_57c68e1d797c47bca6404f37c16df1bc",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.6,
+       "id": "seg_f9db19527630491da29ecc40d9758c6a",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 4631,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_da36fe64423a4d6d8d42d77924fe0435",
+     "item_id": "item_57c68e1d797c47bca6404f37c16df1bc",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.967,
+       "id": "seg_c8f39d7329994c638639f0e9881ba06d",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 5061,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_ec669e15a96f42c3ac29f64f1b98edcb",
+     "item_id": "item_57c68e1d797c47bca6404f37c16df1bc",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 1.467,
+       "id": "seg_390aaa287085442f9aa6e3c1a802348f",
+       "start": 0,
+       "status": "final",
+       "text": "I can bring"
+      },
+      {
+       "end": 4.267,
+       "id": "seg_75de3b1639ca48feac563a422ee58b3a",
+       "start": 1.467,
+       "status": "tentative",
+       "text": "them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 5246,
+    "event": {
+     "client_event_id": "2757d499-cee2-4a41-bf6a-cce072aefc43",
+     "event_id": "evt_b351de24c3d641d290e624f0da4c77b0",
+     "type": "slr.stopped"
+    }
+   },
+   {
+    "at": 6671,
+    "event": {
+     "client_event_id": null,
+     "confidence": 0.9980019986673331,
+     "event_id": "evt_3a94c8f327ee4abb8d6cd072c21e54a4",
+     "item_id": "item_57c68e1d797c47bca6404f37c16df1bc",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 1.467,
+       "id": "seg_390aaa287085442f9aa6e3c1a802348f",
+       "start": 0,
+       "status": "final",
+       "text": "I can bring"
+      },
+      {
+       "end": 5.2,
+       "id": "seg_a8abe626b9464c849b0fe37754a78de0",
+       "start": 1.467,
+       "status": "final",
+       "text": "them tomorrow. Who's free to help me put them up?"
+      }
+     ],
+     "text": "I can bring them tomorrow. Who's free to help me put them up?",
+     "type": "slr.transcript.done"
+    }
+   },
+   {
+    "at": 6710,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_700084b2b82d4065a89f56701de09c23",
+     "type": "usage.update",
+     "usage": {
+      "input_seconds": 13.833
+     }
+    }
+   }
+  ]
+ ],
+ "again": [
+  [
+   {
+    "at": 0,
+    "event": {
+     "client_event_id": "6f3559a7-267e-405e-9813-63313512747e",
+     "event_id": "evt_f61ec70fc47f4dc6be605171a82f5960",
+     "type": "slr.started"
+    }
+   },
+   {
+    "at": 2860,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_a4371eb93aa1447d8282e58ffe3225bd",
+     "item_id": "item_9a95d082217c493d9a167d37e17fc9ab",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 2.6,
+       "id": "seg_935ea494f9f34d7886363efc2c75f0f6",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning."
+      }
+     ],
+     "text": "They arrived this morning.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3195,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_7bcfc3d5c15a42f7b6f7e36fa848cf31",
+     "item_id": "item_9a95d082217c493d9a167d37e17fc9ab",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 2.933,
+       "id": "seg_3022c231f63d401ca82d5e9fd198a6d2",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning."
+      }
+     ],
+     "text": "They arrived this morning.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3606,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_03ffb3851e6f48a0ab6110685c3e3055",
+     "item_id": "item_9a95d082217c493d9a167d37e17fc9ab",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.267,
+       "id": "seg_cda147589f144be284bb394b87df39b6",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning, and"
+      }
+     ],
+     "text": "They arrived this morning, and",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 3891,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_2d789b7d0d5843aeaed9d7256b5087fc",
+     "item_id": "item_9a95d082217c493d9a167d37e17fc9ab",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.6,
+       "id": "seg_23a282ad4bfb49058f8835fd30956b62",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning, and"
+      }
+     ],
+     "text": "They arrived this morning, and",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 4212,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_a951d30387de4308a280cdb1577c2201",
+     "item_id": "item_9a95d082217c493d9a167d37e17fc9ab",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 3.967,
+       "id": "seg_cee0e45af7eb48b29a4f3ff212ab79ed",
+       "start": 0,
+       "status": "tentative",
+       "text": "They arrived this morning, and we didn't have to."
+      }
+     ],
+     "text": "They arrived this morning, and we didn't have to.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 4265,
+    "event": {
+     "client_event_id": "3f8f1a7a-4d71-440f-8c3c-938f04abf253",
+     "event_id": "evt_450caa938be14c139955dc11c52ec627",
+     "type": "slr.stopped"
+    }
+   },
+   {
+    "at": 5364,
+    "event": {
+     "client_event_id": null,
+     "confidence": 0.9960079893439915,
+     "event_id": "evt_0adc8e3660874a33acb366266f794f86",
+     "item_id": "item_9a95d082217c493d9a167d37e17fc9ab",
+     "model": "iris.5.glance",
+     "segments": [
+      {
+       "end": 4.3,
+       "id": "seg_e66c53482f054aefad367b69d4345e5e",
+       "start": 0,
+       "status": "final",
+       "text": "They arrived this morning, and we don't need to change the date."
+      }
+     ],
+     "text": "They arrived this morning, and we don't need to change the date.",
+     "type": "slr.transcript.done"
+    }
+   },
+   {
+    "at": 5386,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_c7c9818153f24474910d16fbd79278fe",
+     "type": "usage.update",
+     "usage": {
+      "input_seconds": 8.633
+     }
+    }
+   }
+  ]
+ ],
+ "speech": {
+  "Sam is signing.": "/recording/1.mp3",
+  "Correction. Please ignore that last part.": "/recording/2.mp3",
+  "Sam is signing. You will hear an AI translation. It can make mistakes.": "/recording/3.mp3",
+  "One moment, please. Sam hasn't finished.": "/recording/4.mp3",
+  "I can bring": "/recording/6.mp3",
+  "them tomorrow. Who's free to help me put them up?": "/recording/7.mp3",
+  "They arrived this morning, so we need to change the date.": "/mistake/1.mp3",
+  "They arrived this morning, and we don't need to change the date.": "/mistake/2.mp3",
+  "They arrived this morning. We don't need to change the date.": "/mistake/3.mp3"
+ }
+}

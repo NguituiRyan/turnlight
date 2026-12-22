@@ -40,6 +40,7 @@ export function usePractice() {
   const [error, setError] = useState("");
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
+  const [mistake, setMistake] = useState<Recording | null>(null);
   const [told, setTold] = useState<Told[]>([]);
   const [, repaint] = useState(0);
   const run = useRef(0);
@@ -47,10 +48,12 @@ export function usePractice() {
 
   // A saved run may exist for when there is no credit. Without one the page works as before.
   useEffect(() => {
-    fetch("/recording/run.json")
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setRecording)
-      .catch(() => {});
+    for (const [file, set] of [["/recording/run.json", setRecording], ["/mistake/run.json", setMistake]] as const) {
+      fetch(file)
+        .then((r) => (r.ok ? r.json() : null))
+        .then(set)
+        .catch(() => {});
+    }
   }, []);
 
   const change = useCallback((patch: Partial<Settings>) => {
@@ -98,6 +101,8 @@ export function usePractice() {
       try {
         at = room ?? (await build());
         const { turnlight, meeting, sample } = at;
+        const script = sampleLines.map((line, i) => ({ ...line, ...saved?.signed?.[i] }));
+        for (const line of saved?.signed ?? []) await sample.add(line.id, line.clip);
         await turnlight.voice.context.resume();
         meeting.reset();
         turnlight.configure(saved ? { ...settings, name: saved.name, trigger: "hands-free" } : settings);
@@ -130,14 +135,14 @@ export function usePractice() {
         };
         let typedBefore = 0;
         const byButton = mode === "with" && !saved && settings.trigger === "manual";
-        const sign = async (index: number) => {
-          const line = sampleLines[index];
+        const sign = async (index: number, again = false) => {
+          const line = script[index];
           if (!line || !still()) return;
           performance.mark(`signing-${index}`); // read by tests/e2e/live.ts
           meeting.hear({ who: "You", text: line.text, signed: true });
           typedBefore = turnlight.typedLines.length;
           if (byButton) turnlight.toggleSigning();
-          else if (mode === "with" && saved) turnlight.replay(index);
+          else if (mode === "with" && saved) turnlight.replay(index, again);
           else if (mode === "with" && turnlight.mockOrigin) {
             await fetch(`${turnlight.mockOrigin}/__mock/play`, { method: "POST", body: JSON.stringify({ call_id: turnlight.callId, line: index }) });
           }
@@ -162,7 +167,7 @@ export function usePractice() {
 
         /** What the meeting made of the last turn. It asks once more if the point didn't come through. */
         const gotAcross = async (index: number): Promise<boolean> => {
-          const line = sampleLines[index]!;
+          const line = script[index]!;
           for (let again = 0; ; again++) {
             const spoken = (turnlight.engine.history.at(-1)?.phrases ?? []).filter((p) => p.voice === "spoken").map((p) => p.text);
             const heard = [...spoken, ...turnlight.typedLines.slice(typedBefore)];
@@ -172,8 +177,18 @@ export function usePractice() {
             await meeting.reply(3);
             await wait(900);
             const before = turnlight.engine.history.length;
-            await sign(index);
+            await sign(index, true);
             if (!(await turnOver(before)) || !still()) return false;
+          }
+        };
+        /** Once in a run, in the silence between the announcement and the first words, Chloe goes on. It shows how the turn is kept. */
+        const cutIn = async () => {
+          let quietSince = Infinity; // until the announcement was heard
+          while (still() && turnlight.status === "live" && turnlight.engine.phase !== "idle") {
+            if (turnlight.engine.turn?.phrases.some((p) => p.voice === "speaking" || p.voice === "spoken")) return;
+            if (turnlight.voice.current) quietSince = performance.now();
+            if (performance.now() - quietSince > 700) return meeting.cutIn();
+            await wait(50);
           }
         };
         const finish = (how: Outcome) => {
@@ -193,7 +208,9 @@ export function usePractice() {
           if (mode === "without" || source === "sample") stop();
           return;
         }
+        const interruption = source === "sample" ? cutIn() : null;
         await turnOver(0);
+        await interruption;
         if (!still()) return;
         if (source === "mine") {
           await meeting.reply(2);
@@ -231,8 +248,8 @@ export function usePractice() {
   }, [room]);
 
   return useMemo(
-    () => ({ settings, change, room, running, outcome, error, stream, recording, told, start, stop }),
-    [settings, change, room, running, outcome, error, stream, recording, told, start, stop],
+    () => ({ settings, change, room, running, outcome, error, stream, recording, mistake, told, start, stop }),
+    [settings, change, room, running, outcome, error, stream, recording, mistake, told, start, stop],
   );
 }
 

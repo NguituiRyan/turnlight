@@ -46,7 +46,7 @@ async function main(): Promise<void> {
         <label>Voice<select name="voice"><option value="default-female">Female</option><option value="default-male">Male</option></select></label>
         <label>Start and stop<select name="trigger"><option value="hands-free">When I sign</option><option value="manual">With a button</option></select></label>
         </div>
-        <label>Time to stop a phrase before it is said<select name="pause"><option value="1200">1.2 seconds</option><option value="4000">4 seconds</option></select></label>
+        <label>Time to stop a phrase before it is said<select name="pause"><option value="1200">Long enough to read it</option><option value="4000">About 3 seconds more</option></select></label>
         <label>Access code, if you have one<input name="code" autocomplete="off"></label>
         <label class="tick"><input type="checkbox" name="ownMic">Also send my own microphone</label>
         <label class="tick"><input type="checkbox" name="agreed" required><span>I agree that my camera video goes to Sign-Speak to be read.
@@ -65,6 +65,7 @@ async function main(): Promise<void> {
 
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const open = find<HTMLButtonElement>(".open");
+  const caption = find(".open span");
   const drawer = find(".drawer");
   const setup = find<HTMLFormElement>(".setup");
   const live = find(".live");
@@ -100,7 +101,10 @@ async function main(): Promise<void> {
     made.subscribe(() => {
       made.setOthersTalking(link.others);
       made.setMuted(link.muted);
-      open.dataset.look = made.status === "live" ? made.engine.phase : "off";
+      // The panel may be closed, so the button itself says when something needs the signer.
+      const label = made.voiceProblem ? "Not heard" : { muted: "Muted", held: "On hold", ask: "Needs your yes" }[made.look as string] ?? "Turnlight";
+      if (open.dataset.look !== made.look) open.dataset.look = made.look;
+      if (caption.textContent !== label) caption.textContent = label;
       if (made.settings.mode !== saved.mode) {
         saved.mode = made.settings.mode; // changed with the panel's own buttons
         save();
