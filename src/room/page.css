@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", "Segoe UI", system-ui, sans-serif;
+  --color-ink: #14202e;
+  --color-soft: #47566a;
+  --color-line: #c3ced6;
+  --color-ground: #e8edf0;
+  --color-paper: #ffffff;
+  --color-light: #ffb81c;
+  --color-deep: #0f5c63;
+}
+
+body { background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); font-size: 18px; line-height: 1.5; }
+a { color: var(--color-deep); text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #1b6fd1; outline-offset: 2px; }
+
+/* One light in the room. It sits on whoever has the floor. */
+.tile { border: 5px solid transparent; transition: border-color .12s linear; }
+.tile[data-active="true"] { border-color: var(--color-light); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

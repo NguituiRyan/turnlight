@@ -1,0 +1,57 @@
+/* The amber light means one thing only: the floor is yours. */
+:host { all: initial; display: block; height: 100%; }
+* { box-sizing: border-box; margin: 0; }
+.panel {
+  --ink: #14202e; --soft: #51606f; --line: #c9d2da; --paper: #ffffff; --wash: #f1f4f6; --light: #ffb81c; --deep: #0f5c63;
+  display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px;
+  font: 400 17px/1.4 "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+.light { padding: 16px 18px 14px; background: var(--wash); border-bottom: 1px solid var(--line); transition: background-color .15s linear; }
+.status { font-size: 25px; font-weight: 750; line-height: 1.15; letter-spacing: -.01em; }
+.hint { margin-top: 4px; color: var(--soft); }
+.panel[data-look="signing"] .light { background: var(--light); }
+.panel[data-look="finishing"] .light { background: #ffe3a3; }
+.panel[data-look="signing"] .hint, .panel[data-look="finishing"] .hint { color: #3c2c00; }
+.panel[data-look="held"] .light { background: var(--ink); color: #fff; }
+.panel[data-look="held"] .hint { color: #d5dde4; }
+.warning:not(:empty) { padding: 10px 18px; background: #8c1d18; color: #fff; }
+.voice { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.label { font-size: 15px; color: var(--soft); }
+.meter { display: flex; gap: 3px; align-items: center; }
+.meter i { width: 6px; height: 14px; border-radius: 2px; background: #dbe2e7; }
+.meter i.on { background: var(--deep); }
+.hears { grid-column: 1 / -1; min-height: 1.4em; font-weight: 650; }
+.hears.quiet { font-weight: 400; color: var(--soft); }
+.phrases { flex: 1 1 auto; min-height: 96px; overflow-y: auto; padding: 6px 18px 12px; list-style: none; overscroll-behavior: contain; }
+.phrases:empty::after { content: "Your phrases appear here before they are spoken."; display: block; padding: 14px 0; color: var(--soft); }
+.phrase { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid #e4e9ed; }
+.phrase:last-child { border-bottom: 0; }
+.words { font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+.state { font-size: 15px; color: var(--soft); white-space: nowrap; padding-top: 3px; }
+.was { grid-column: 1 / -1; font-size: 15px; color: var(--soft); }
+.phrase.forming .words { color: var(--soft); font-style: italic; }
+.phrase.waiting .state { color: #7a4b00; font-weight: 650; }
+.phrase.speaking .words { font-weight: 700; }
+.phrase.speaking .state { color: var(--deep); font-weight: 700; }
+.phrase.pulled .words { text-decoration: line-through; color: var(--soft); }
+.phrase.past:not(:focus-within):not(:hover) { opacity: .78; }
+.actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+form { grid-column: 1 / -1; display: grid; gap: 10px; }
+input[type="text"] { width: 100%; padding: 10px 12px; font: inherit; color: inherit; background: #fff; border: 2px solid var(--ink); border-radius: 8px; }
+.share { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; color: var(--soft); }
+.share input { width: 20px; height: 20px; flex: none; accent-color: var(--deep); }
+button { min-height: 44px; padding: 8px 14px; font: inherit; font-weight: 650; color: var(--ink); background: #fff; border: 1.5px solid #8495a3; border-radius: 8px; cursor: pointer; }
+button:hover { background: var(--wash); }
+button:focus-visible, input:focus-visible { outline: 3px solid #1b6fd1; outline-offset: 2px; }
+button.main { background: var(--deep); border-color: var(--deep); color: #fff; }
+button.main:hover { background: #0b474d; }
+button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.controls { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+.controls:empty { display: none; }
+.wide { flex: 1 1 140px; }
+.modes { flex: 1 1 100%; display: flex; }
+.modes button { flex: 1; border-radius: 0; }
+.modes button:first-child { border-radius: 8px 0 0 8px; }
+.modes button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

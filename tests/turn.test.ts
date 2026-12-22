@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+import { TurnEngine, type Effect, type TurnOptions } from "../src/core/turn.ts";
+import type { Segment, SegmentStatus, ServerEvent } from "../src/core/types.ts";
+
+const seg = (id: string, text: string, start: number, status?: SegmentStatus): Segment => ({ id, text, start, end: start + 1, ...(status ? { status } : {}) });
+const delta = (segments: Segment[], item = "item_1"): ServerEvent => ({ event_id: "e", type: "slr.transcript.delta", item_id: item, text: "", segments });
+const done = (segments: Segment[], item = "item_1"): ServerEvent => ({ event_id: "e", type: "slr.transcript.done", item_id: item, text: "", segments });
+const activity = (state: "signing" | "idle"): ServerEvent => ({ event_id: "e", type: "sign_activity_detection.activity", state });
+
+/** Runs the engine on a fake clock. Each spoken line takes one second. */
+class Rig {
+  now = 0;
+  log: string[] = [];
+  engine: TurnEngine;
+  private endsAt: { key: string; at: number } | null = null;
+  constructor(options: Partial<TurnOptions> = {}) {
+    this.engine = new TurnEngine(options);
+  }
+  take(effects: Effect[]): void {
+    for (const e of effects) {
+      this.log.push(e.do === "cue" ? `cue:${e.cue}` : e.do === "speak" || e.do === "say" ? `${e.do}:${e.text}` : e.do);
+      if (e.do === "speak") this.endsAt = { key: e.key, at: this.now + 1000 };
+      if (e.do === "stop") this.endsAt = null;
+    }
+  }
+  send(event: ServerEvent): void {
+    this.take(this.engine.onEvent(event, this.now));
+  }
+  wait(ms: number): void {
+    for (let t = 0; t < ms; t += 100) {
+      this.now += 100;
+      if (this.endsAt && this.now >= this.endsAt.at) {
+        this.engine.spoken(this.endsAt.key, this.now);
+        this.endsAt = null;
+      }
+      this.take(this.engine.tick(this.now));
+    }
+  }
+  key(text: string): string {
+    const all = [...(this.engine.turn?.phrases ?? []), ...this.engine.history.flatMap((t) => t.phrases)];
+    return all.find((p) => p.text === text)!.key;
+  }
+}
+
+describe("taking the floor", () => {
+  it("announces the signer a quarter of a second after signing starts, before any text exists", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(200);
+    expect(r.log).toEqual([]);
+    r.wait(100);
+    expect(r.log).toEqual(["cue:claim-first"]);
+  });
+
+  it("ignores a movement shorter than the claim time", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(100);
+    r.send(activity("idle"));
+    r.wait(5000);
+    expect(r.log).toEqual([]);
+  });
+
+  it("takes the floor on text alone if the activity event never came", () => {
+    const r = new Rig();
+    r.send(delta([seg("a", "Hello", 0, "tentative")]));
+    expect(r.log).toEqual(["cue:claim-first"]);
+    r.send(done([seg("a", "Hello", 0)]));
+    r.wait(6000);
+    expect(r.log).toEqual(["cue:claim-first", "speak:Hello", "release"]);
+  });
+
+  it("uses the short announcement after the first turn", () => {
+    const r = new Rig();
+    for (const item of ["item_1", "item_2"]) {
+      r.send(activity("signing"));
+      r.wait(1000);
+      r.send(activity("idle"));
+      r.send(done([seg(item, "Hi", 0)], item));
+      r.wait(6000);
+    }
+    expect(r.log).toEqual(["cue:claim-first", "speak:Hi", "release", "cue:claim", "speak:Hi", "release"]);
+  });
+});
+
+describe("speaking phrases", () => {
+  it("never speaks a phrase that can still change", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "The poster", 0, "tentative")]));
+    r.wait(3000);
+    r.send(delta([seg("b", "The posters arrived", 0, "finalizing")]));
+    r.wait(3000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+    r.send(delta([seg("b", "The posters arrived", 0, "final")]));
+    r.wait(1500);
+    expect(r.log.at(-1)).toBe("speak:The posters arrived");
+  });
+
+  it("speaks each phrase once, in order, one at a time, while signing goes on", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One", 0, "final"), seg("b", "Two", 1, "final"), seg("x", "Thr", 2, "tentative")]));
+    r.wait(1300);
+    expect(r.log).toEqual(["cue:claim-first", "speak:One"]);
+    r.send(delta([seg("a", "One", 0, "final"), seg("b", "Two", 1, "final"), seg("c", "Three", 2, "final")]));
+    r.wait(4000);
+    r.send(activity("idle"));
+    r.send(done([seg("a", "One", 0), seg("b", "Two", 1), seg("c", "Three", 2)]));
+    r.wait(5000);
+    expect(r.log).toEqual(["cue:claim-first", "speak:One", "speak:Two", "speak:Three", "release"]);
+  });
+
+  it("doesn't repeat a locked phrase if the final result gives it a new id", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One", 0, "final")]));
+    r.wait(3000);
+    r.send(activity("idle"));
+    r.send(done([seg("z", "One", 0)]));
+    r.wait(5000);
+    expect(r.log.filter((l) => l === "speak:One")).toHaveLength(1);
+  });
+
+  it("waits for approval in ask mode, and approving one phrase approves the ones before it", () => {
+    const r = new Rig({ mode: "ask" });
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(activity("idle"));
+    r.send(done([seg("a", "One", 0), seg("b", "Two", 1), seg("c", "Three", 2)]));
+    r.wait(20000);
+    expect(r.log.filter((l) => l.startsWith("speak") || l === "release")).toEqual([]);
+    r.engine.approve(r.key("Two"), r.now);
+    r.wait(4000);
+    expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:One", "speak:Two"]);
+  });
+
+  it("says nothing while the voice is held, then carries on", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.take(r.engine.setHeld(true, r.now));
+    r.send(delta([seg("a", "One", 0, "final")]));
+    r.wait(5000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+    r.take(r.engine.setHeld(false, r.now));
+    r.wait(1300);
+    expect(r.log.at(-1)).toBe("speak:One");
+  });
+});
+
+describe("holding and releasing the floor", () => {
+  it("keeps the floor through the translation delay after the hands stop", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(1000);
+    r.send(activity("idle"));
+    r.wait(4000);
+    expect(r.engine.phase).toBe("finishing");
+    r.send(done([seg("a", "Late words", 0)]));
+    r.wait(6000);
+    expect(r.log).toEqual(["cue:claim-first", "speak:Late words", "release"]);
+  });
+
+  it("treats a pause as the same turn, with no second announcement", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(1000);
+    r.send(activity("idle"));
+    r.wait(800);
+    r.send(activity("signing"));
+    r.wait(1000);
+    r.send(activity("idle"));
+    r.send(done([seg("a", "One", 0)]));
+    r.wait(6000);
+    expect(r.log).toEqual(["cue:claim-first", "speak:One", "release"]);
+  });
+
+  it("gives the floor back if the final text never comes", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(1000);
+    r.send(activity("idle"));
+    r.wait(9500);
+    expect(r.log).toEqual(["cue:claim-first", "release"]);
+  });
+
+  it("speaks up at most twice when someone talks over the signer", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.engine.setOthersTalking(true);
+    r.wait(1000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+    r.wait(60000);
+    expect(r.log.filter((l) => l === "cue:still")).toHaveLength(2);
+  });
+
+  it("goes quiet and lets go when the connection ends mid-turn", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.take(r.engine.end());
+    r.wait(3000);
+    expect(r.log).toEqual(["cue:claim-first", "stop", "release"]);
+  });
+});
+
+describe("taking words back", () => {
+  const spokenOne = () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One", 0, "final")]));
+    return r;
+  };
+
+  it("drops a phrase silently before it is spoken", () => {
+    const r = spokenOne();
+    r.wait(500);
+    r.take(r.engine.pull(r.key("One"), r.now));
+    r.wait(3000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+  });
+
+  it("stops mid-phrase and says so", () => {
+    const r = spokenOne();
+    r.wait(1300);
+    r.take(r.engine.pull(r.key("One"), r.now));
+    expect(r.log).toEqual(["cue:claim-first", "speak:One", "stop", "cue:correction"]);
+  });
+
+  it("replaces a phrase the meeting already heard, even after the turn", () => {
+    const r = spokenOne();
+    r.send(activity("idle"));
+    r.send(done([seg("a", "One", 0)]));
+    r.wait(8000);
+    expect(r.engine.phase).toBe("idle");
+    r.take(r.engine.correct(r.key("One"), "  Won  ", r.now));
+    expect(r.log.slice(-2)).toEqual(["cue:correction", "say:Won"]);
+    const phrase = r.engine.history[0]!.phrases[0]!;
+    expect([phrase.original, phrase.text, phrase.segmentId]).toEqual(["One", "Won", "a"]);
+  });
+
+  it("speaks the signer's own words when they edit in time, and later updates don't undo it", () => {
+    const r = spokenOne();
+    r.take(r.engine.correct(r.key("One"), "Won", r.now));
+    r.send(delta([seg("a", "One", 0, "final"), seg("b", "Two", 1, "tentative")]));
+    r.wait(1000);
+    expect(r.log).toEqual(["cue:claim-first", "speak:Won"]);
+  });
+
+  it("won't pull or edit a phrase that is still forming", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "On", 0, "tentative")]));
+    expect(r.engine.pull(r.key("On"), r.now)).toEqual([]);
+    expect(r.engine.correct(r.key("On"), "Off", r.now)).toEqual([]);
+    expect(r.engine.turn!.phrases[0]!.text).toBe("On");
+  });
+});

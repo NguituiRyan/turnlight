@@ -1,0 +1,265 @@
+// Ties the pieces together: Sign-Speak session -> turn engine -> voice in the meeting's microphone.
+
+import { cueText } from "./script.ts";
+import { SignSession, type SessionStatus } from "./session.ts";
+import { TurnEngine, type Cue, type Effect, type Phrase } from "./turn.ts";
+import type { Pace, SessionGrant, Trigger, Voice } from "./types.ts";
+import { VoiceQueue } from "./voice.ts";
+
+/** How requests reach Turnlight's server. The web page uses fetch; the add-on goes through its background worker. */
+export interface Api {
+  json<T>(path: string, body: unknown): Promise<T>;
+  audio(path: string, body: unknown): Promise<ArrayBuffer>;
+}
+
+export interface Settings {
+  name: string;
+  voice: Voice;
+  trigger: Trigger;
+  pace: Pace;
+  mode: "flow" | "ask";
+  code: string;
+}
+
+export const defaultSettings: Settings = {
+  name: "Sam",
+  voice: "default-female",
+  trigger: "hands-free",
+  pace: "faster",
+  mode: "flow",
+  code: "",
+};
+
+export interface TurnTiming {
+  turn: number;
+  /** From Sign-Speak's "signing" event to the first sound in the meeting. */
+  floorMs: number | null;
+  /** From the same moment to the first translated phrase being spoken. */
+  firstPhraseMs: number | null;
+}
+
+export type Status = "off" | SessionStatus;
+
+export class Turnlight {
+  readonly engine = new TurnEngine();
+  readonly voice: VoiceQueue;
+  settings: Settings;
+  status: Status = "off";
+  detail = "";
+  mock = false;
+  /** Seconds of signing billed so far, as Sign-Speak reports it. */
+  billedSeconds = 0;
+  timings: TurnTiming[] = [];
+  signingByHand = false;
+
+  private readonly api: Api;
+  private readonly listeners = new Set<() => void>();
+  private grant: SessionGrant | null = null;
+  private session: SignSession | null = null;
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private endsAt = Infinity;
+  private signedAt: number | null = null;
+  private run = 0;
+
+  constructor(api: Api, context: AudioContext, settings: Partial<Settings> = {}) {
+    this.api = api;
+    this.settings = { ...defaultSettings, ...settings };
+    this.engine.options.mode = this.settings.mode;
+    this.voice = new VoiceQueue(context, (text) => this.fetchSpeech(text));
+    this.voice.onError = (message) => {
+      this.detail = `The voice failed: ${message}`;
+      this.changed();
+    };
+  }
+
+  /** Runs when anything the signer can see has changed. */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  get callId(): string | null {
+    return this.session?.callId ?? null;
+  }
+
+  get mockOrigin(): string | null {
+    return this.grant?.mock ? new URL(this.grant.apiBase).origin : null;
+  }
+
+  async start(camera: MediaStreamTrack): Promise<void> {
+    this.stop();
+    const run = ++this.run;
+    this.setStatus("connecting");
+    try {
+      const { trigger, pace, code } = this.settings;
+      const grant = await this.api.json<SessionGrant>("/api/session", { trigger, pace, code });
+      if (run !== this.run) return;
+      this.grant = grant;
+      this.mock = grant.mock;
+      this.voice.forget();
+      // Fetch the announcements now, so taking the floor never waits for the network.
+      for (const cue of ["claim-first", "claim", "still", "correction"] as const) void this.voice.prepare(this.cue(cue));
+      const session = await SignSession.open(grant, camera, {
+        onEvent: (event) => {
+          if (run !== this.run) return;
+          if (event.type === "usage.update") this.billedSeconds = event.usage.input_seconds;
+          if (event.type === "error" && !event.fatal) this.detail = event.error.message;
+          const signing = event.type === "slr.started" || (event.type === "sign_activity_detection.activity" && event.state === "signing");
+          if (signing && this.engine.phase === "idle") this.signedAt = performance.now();
+          this.apply(this.engine.onEvent(event, performance.now()));
+          this.changed();
+        },
+        onStatus: (status, detail) => {
+          if (run !== this.run) return;
+          if (status === "live") this.endsAt = performance.now() + grant.maxMinutes * 60_000;
+          if (status === "ended") this.finish(detail ?? "");
+          else this.setStatus(status, detail);
+        },
+      });
+      if (run !== this.run) return session.close();
+      this.session = session;
+      this.timer = setInterval(() => this.tick(), 100);
+    } catch (error) {
+      if (run !== this.run) return;
+      this.finish(error instanceof Error ? error.message : String(error));
+      throw error;
+    }
+  }
+
+  stop(reason = ""): void {
+    this.run += 1;
+    this.session?.close();
+    if (this.status !== "off") this.finish(reason);
+  }
+
+  // ---- what the signer can do ----
+
+  /** Manual mode: press when you start signing, press again when you are done. */
+  toggleSigning(): void {
+    if (this.status !== "live") return;
+    this.signingByHand = !this.signingByHand;
+    if (this.signingByHand) this.session?.startSigning();
+    else this.session?.stopSigning();
+    this.changed();
+  }
+
+  hold(held: boolean): void {
+    this.apply(this.engine.setHeld(held, performance.now()));
+    this.changed();
+  }
+
+  setMode(mode: Settings["mode"]): void {
+    this.settings.mode = mode;
+    this.engine.setMode(mode, performance.now());
+    this.changed();
+  }
+
+  approve(key: string): void {
+    this.engine.approve(key, performance.now());
+    this.changed();
+  }
+
+  pull(key: string): void {
+    this.apply(this.engine.pull(key, performance.now()));
+    this.changed();
+  }
+
+  correct(phrase: Phrase, words: string, tellSignSpeak: boolean): void {
+    const effects = this.engine.correct(phrase.key, words, performance.now());
+    this.apply(effects);
+    this.changed();
+    if (tellSignSpeak && this.grant && words.trim()) {
+      void this.api
+        .json("/api/feedback", { segment_id: phrase.segmentId, rating: "bad", correction: words.trim(), pass: this.grant.pass })
+        .catch(() => {});
+    }
+  }
+
+  // ---- internals ----
+
+  private cue(cue: Cue): string {
+    return cueText(cue, this.settings.name.trim() || "Someone");
+  }
+
+  private fetchSpeech(text: string): Promise<ArrayBuffer> {
+    return this.api.audio("/api/speech", { text, voice: this.settings.voice, pass: this.grant?.pass });
+  }
+
+  private tick(): void {
+    const now = performance.now();
+    this.apply(this.engine.tick(now));
+    this.voice.readLevel();
+    if (now > this.endsAt && this.engine.phase === "idle") {
+      this.stop(`Paused after ${this.grant?.maxMinutes} minutes to save credit. Start again to go on.`);
+      return;
+    }
+    this.changed();
+  }
+
+  private apply(effects: Effect[]): void {
+    for (const effect of effects) {
+      switch (effect.do) {
+        case "cue":
+          this.voice.say(this.cue(effect.cue), undefined, effect.cue.startsWith("claim") ? this.stamp("floorMs") : undefined);
+          break;
+        case "speak":
+          this.voice.say(effect.text, () => this.engine.spoken(effect.key, performance.now()), this.stamp("firstPhraseMs"));
+          break;
+        case "say":
+          this.voice.say(effect.text);
+          break;
+        case "stop":
+          this.voice.stop();
+          break;
+        case "release":
+          this.voice.chime();
+          this.signedAt = null;
+          break;
+      }
+    }
+  }
+
+  private stamp(field: "floorMs" | "firstPhraseMs"): () => void {
+    const from = this.signedAt;
+    const turn = this.engine.turn?.id ?? 0;
+    return () => {
+      let timing = this.timings.find((t) => t.turn === turn);
+      if (!timing) this.timings.push((timing = { turn, floorMs: null, firstPhraseMs: null }));
+      if (from !== null) timing[field] ??= Math.round(performance.now() - from);
+    };
+  }
+
+  private finish(detail: string): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    this.session = null;
+    this.signingByHand = false;
+    this.endsAt = Infinity;
+    this.apply(this.engine.end());
+    this.setStatus("off", detail);
+  }
+
+  private setStatus(status: Status, detail = ""): void {
+    this.status = status;
+    this.detail = detail;
+    this.changed();
+  }
+
+  private changed(): void {
+    for (const listener of this.listeners) listener();
+  }
+}
+
+/** Requests straight from a web page. */
+export function webApi(origin = ""): Api {
+  const post = async (path: string, body: unknown) => {
+    const response = await fetch(origin + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (response.ok) return response;
+    const payload = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+    throw new Error(payload?.error?.message ?? `The server answered ${response.status}.`);
+  };
+  return {
+    json: async <T>(path: string, body: unknown) => (await post(path, body)).json() as Promise<T>,
+    audio: async (path, body) => (await post(path, body)).arrayBuffer(),
+  };
+}

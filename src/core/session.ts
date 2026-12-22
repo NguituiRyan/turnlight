@@ -1,0 +1,155 @@
+// One live recognition call to Sign-Speak over WebRTC, following
+// https://docs.sign-speak.com/guides/realtime step by step. Only the signer's camera is sent: no microphone, and
+// nobody else's video or sound.
+
+import type { ServerEvent, SessionGrant } from "./types.ts";
+
+export type SessionStatus = "connecting" | "waiting" | "live" | "ended";
+
+export interface SessionHandlers {
+  onEvent(event: ServerEvent): void;
+  onStatus(status: SessionStatus, detail?: string): void;
+}
+
+export class SignSession {
+  status: SessionStatus = "connecting";
+  private readonly pc: RTCPeerConnection;
+  private readonly channel: RTCDataChannel;
+  private readonly secret: string;
+  private readonly handlers: SessionHandlers;
+  private readonly pending: (RTCIceCandidate | null)[] = [];
+  private callUrl: URL | null = null;
+
+  private constructor(grant: SessionGrant, handlers: SessionHandlers) {
+    this.secret = grant.secret.client_secret.value;
+    this.handlers = handlers;
+    this.pc = new RTCPeerConnection({ iceServers: grant.secret.ice_servers });
+    this.channel = this.pc.createDataChannel("sign-speak-events");
+    this.channel.onmessage = (message) => this.receive(String(message.data));
+    this.pc.onconnectionstatechange = () => {
+      if (this.pc.connectionState === "failed") this.finish("The connection to Sign-Speak was lost.");
+    };
+  }
+
+  static async open(grant: SessionGrant, camera: MediaStreamTrack, handlers: SessionHandlers): Promise<SignSession> {
+    const session = new SignSession(grant, handlers);
+    try {
+      await session.connect(grant.apiBase, camera);
+    } catch (error) {
+      session.pc.close();
+      throw error;
+    }
+    return session;
+  }
+
+  /** The call's id, from its address: /v1/realtime/calls/{call_id}. */
+  get callId(): string | null {
+    return this.callUrl?.pathname.split("/").pop() ?? null;
+  }
+
+  /** Manual mode: the signer says when an utterance starts and ends. */
+  startSigning(): void {
+    this.send({ type: "slr.start" });
+  }
+
+  stopSigning(): void {
+    this.send({ type: "slr.stop" });
+  }
+
+  close(): void {
+    if (this.status === "ended") return;
+    if (this.callUrl) {
+      // keepalive: the hang-up still goes out when the page is closing, so the call stops billing.
+      void fetch(this.callUrl, { method: "DELETE", headers: { Authorization: `Bearer ${this.secret}` }, keepalive: true }).catch(() => {});
+    }
+    this.finish();
+  }
+
+  private async connect(apiBase: string, camera: MediaStreamTrack): Promise<void> {
+    // Audio section first, then video: the server reads them in that order. No microphone is attached.
+    this.pc.addTransceiver("audio");
+    this.pc.addTrack(camera, new MediaStream([camera]));
+    this.pc.onicecandidate = ({ candidate }) => {
+      this.pending.push(candidate);
+      if (this.callUrl) this.trickle();
+    };
+    await this.pc.setLocalDescription(await this.pc.createOffer());
+
+    const response = await fetch(`${apiBase}/realtime/calls`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${this.secret}`, "Content-Type": "application/sdp" },
+      body: this.pc.localDescription?.sdp ?? "",
+    });
+    if (response.status !== 201) throw new Error(await errorMessage(response));
+    const location = response.headers.get("Location");
+    if (!location) throw new Error("Sign-Speak didn't return the call's address.");
+    this.callUrl = new URL(location, apiBase);
+    await this.pc.setRemoteDescription({ type: "answer", sdp: await response.text() });
+    this.trickle();
+  }
+
+  /** Send the ICE candidates gathered so far as an SDP fragment (RFC 8840). */
+  private trickle(): void {
+    if (!this.pending.length || !this.callUrl) return;
+    const byMid = new Map<string, string[]>();
+    let done = false;
+    for (const c of this.pending.splice(0)) {
+      if (!c?.candidate) {
+        done = true;
+        continue;
+      }
+      const mid = c.sdpMid ?? "0";
+      byMid.set(mid, [...(byMid.get(mid) ?? []), `a=${c.candidate}`]);
+    }
+    const lines: string[] = [];
+    for (const [mid, candidates] of byMid) {
+      const kind = this.pc.getTransceivers().find((t) => t.mid === mid)?.receiver.track.kind ?? "audio";
+      lines.push(`m=${kind} 9 UDP/TLS/RTP/SAVPF 0`, `a=mid:${mid}`, ...candidates);
+    }
+    if (done) lines.push("a=end-of-candidates");
+    void fetch(this.callUrl, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${this.secret}`, "Content-Type": "application/trickle-ice-sdpfrag" },
+      body: `${lines.join("\r\n")}\r\n`,
+    }).catch(() => {});
+  }
+
+  private send(event: { type: string }): void {
+    if (this.channel.readyState === "open") this.channel.send(JSON.stringify({ event_id: crypto.randomUUID(), ...event }));
+  }
+
+  private receive(raw: string): void {
+    let event: ServerEvent;
+    try {
+      event = JSON.parse(raw) as ServerEvent;
+    } catch {
+      return;
+    }
+    if (event.type === "session.created") {
+      this.setStatus("waiting");
+    } else if (event.type === "session.waiting") {
+      this.setStatus("waiting", event.queue_position ? `Number ${event.queue_position} in line` : undefined);
+    } else if (event.type === "session.admitted") {
+      this.setStatus("live");
+    }
+    this.handlers.onEvent(event);
+    if (event.type === "error" && event.fatal) this.finish(event.error.message);
+    if (event.type === "session.ended") this.finish();
+  }
+
+  private setStatus(status: SessionStatus, detail?: string): void {
+    this.status = status;
+    this.handlers.onStatus(status, detail);
+  }
+
+  private finish(reason?: string): void {
+    if (this.status === "ended") return;
+    this.pc.close();
+    this.setStatus("ended", reason);
+  }
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+  return body?.error?.message ?? `Sign-Speak answered ${response.status}.`;
+}
