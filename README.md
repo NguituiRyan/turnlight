@@ -74,7 +74,7 @@ Detection starting and stopping it. "More careful" swaps in `iris.5.view`.
 | Turnlight's voice in Test mode | Lines recorded with Kokoro, a local voice. With a key it is Sign-Speak's `/audio/speech` |
 | Ben and Chloe | Recorded with Kokoro. They stop talking once your tile has been lit for 0.6 seconds: that is scripted |
 | The active-speaker light | Real rule on the real sound levels, written for the practice meeting. Real apps have their own rules |
-| The sample signer | Will be Sign-Speak's own avatar. Until those clips exist, a card says "Placeholder signer" |
+| The sample signer | Will be Sign-Speak's own avatar, not a person. It can show the whole path working, but not how well real people are read. Until those clips exist, a card says "Placeholder signer" |
 | "Watch a saved run" | Not there yet. It will play events saved from the real API. The one in `tests/fixtures/` came from the mock and says so |
 | Google Meet | Not tested yet. The add-on is tested on a stand-in page with a real call between two ends |
 
