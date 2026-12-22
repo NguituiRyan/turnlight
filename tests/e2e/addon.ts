@@ -1,6 +1,6 @@
 // Loads the add-on in Chromium on a stand-in meeting page: two people on a real WebRTC call, under page rules as strict
 // as Google Meet's (no inline styles or scripts, trusted types). What "the others" hear is measured at their end of the
-// call. It is not Google Meet itself: that needs a signed-in browser. Takes about 40 seconds.
+// call. It is not Google Meet itself: that needs a signed-in browser. Takes about 80 seconds.
 import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -54,6 +54,7 @@ setInterval(() => {
 }, 40);
 window.mute = (on) => { mic.enabled = !on; };
 window.ben = (on) => { ben.gain.value = on ? 0.3 : 0; };
+window.leave = () => mic.stop();
 window.micLabel = mic.label;
 document.title = "in the meeting";
 `;
@@ -86,7 +87,7 @@ try {
   await page.goto(PAGE);
   await page.waitForFunction(() => document.title === "in the meeting", null, { timeout: 15_000 });
 
-  type Meeting = { heard: [number, number][]; mute(on: boolean): void; ben(on: boolean): void; micLabel: string };
+  type Meeting = { heard: [number, number][]; mute(on: boolean): void; ben(on: boolean): void; leave(): void; micLabel: string };
   const now = () => page.evaluate(() => performance.now());
   /** The loudest moment the others heard since `from`. */
   const loudest = (from: number) =>
@@ -146,6 +147,33 @@ try {
   const after = await during(2500);
   check("stopped: the signer's own microphone is back", after > 0.01, near(after));
   check("stopped: the call was hung up", app.mock.calls.size === 0);
+  check("stopped: the signer is told that their microphone is live", await panel.getByText("Your own microphone is on in this meeting again.").isVisible());
+
+  // The session ends without the signer. They must not be live without knowing it.
+  const start = async () => {
+    await panel.getByRole("button", { name: "Start Turnlight" }).click();
+    await panel.getByText("Look at the camera and sign.").waitFor({ timeout: 20_000 });
+  };
+  await start();
+  await page.getByRole("button", { name: "Turnlight", exact: true }).click(); // the panel is closed when it happens
+  const [id, running] = [...app.mock.calls][0]!;
+  running.end("worker_error");
+  app.mock.calls.delete(id);
+  await panel.getByText("nobody hears you").waitFor({ timeout: 5000 });
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/addon-stopped.png` });
+  await page.waitForTimeout(300);
+  const ended = await during(2500);
+  check("ended by itself: the microphone stays silent, and the panel opens to say so", ended < 0.002, near(ended));
+  await panel.getByRole("button", { name: "Use my own microphone" }).click();
+  await page.waitForTimeout(300);
+  const chosen = await during(2500);
+  check("the signer chooses their own microphone: it is back", chosen > 0.01, near(chosen));
+
+  await start();
+  await page.evaluate(() => (window as unknown as Meeting).leave());
+  await panel.getByText("your camera is off too").waitFor({ timeout: 25_000 });
+  await page.waitForTimeout(300);
+  check("the meeting is left: the camera stops being sent", app.mock.calls.size === 0);
   check("no page errors", errors.length === 0, errors.join(" / "));
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/addon-setup.png` });
 } catch (error) {

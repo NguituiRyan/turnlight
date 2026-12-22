@@ -43,6 +43,7 @@ describe("what the practice meeting takes from the words it heard", () => {
     const aboutTheDate = readings.filter((t) => /change the date|move to an open day/i.test(t));
     expect(aboutTheDate.length).toBeGreaterThan(15);
     for (const text of aboutTheDate) expect(first!.gotAcross(text), text).toBe(/(don.?t|not) need/i.test(text));
-    for (const text of readings.filter((t) => /bring them/i.test(t))) expect(second!.gotAcross(text), text).toBe(true);
+    // The first wordings signed "Friday". The line says "tomorrow" now, so a reading that names any other day is wrong.
+    for (const text of readings.filter((t) => /bring them/i.test(t))) expect(second!.gotAcross(text), text).toBe(!/friday|wednesday/i.test(text));
   });
 });

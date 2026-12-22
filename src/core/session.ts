@@ -150,9 +150,7 @@ export class SignSession implements Session {
     } catch {
       return;
     }
-    if (event.type === "session.created") {
-      this.setStatus("waiting");
-    } else if (event.type === "session.waiting") {
+    if (event.type === "session.waiting") {
       this.setStatus("waiting", event.queue_position ? `Number ${event.queue_position} in line` : undefined);
     } else if (event.type === "session.admitted") {
       this.setStatus("live");

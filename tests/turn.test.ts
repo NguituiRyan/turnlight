@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { disagree } from "../src/core/doubt.ts";
+import { disagree, partOf } from "../src/core/doubt.ts";
 import { TurnEngine, type Effect, type TurnOptions } from "../src/core/turn.ts";
 import type { Segment, SegmentStatus, ServerEvent } from "../src/core/types.ts";
 
@@ -23,7 +23,7 @@ class Rig {
       if (e.do === "cue") this.log.push(`cue:${e.cue}`);
       else if (e.do === "speak" || e.do === "take-back") this.log.push(`${e.do}:${e.text}`);
       else if (e.do === "release") this.log.push(e.quiet ? "release quietly" : "release");
-      else if (e.do !== "stop" || e.key !== "cue") this.log.push(e.do);
+      else if (e.do !== "stop" || this.endsAt) this.log.push(e.do); // a stop only matters if something sounds
       if (e.do === "cue" && e.cue === "claim-first") this.engine.disclosed = true;
       if (e.do === "speak") {
         this.endsAt = { key: e.key, at: this.now + 1000 };
@@ -386,6 +386,88 @@ describe("when the draft and the locked words disagree", () => {
   });
 });
 
+describe("checking phrase by phrase", () => {
+  it("lines a draft up with the phrases it became", () => {
+    const phrases = ["They arrived this morning.", "We don't need to change the date."];
+    const draft = "They arrived this morning, and we didn't have to change it";
+    expect(partOf(draft, phrases, 0)).toBe("They arrived this morning,");
+    expect(partOf(draft, phrases, 1)).toBe("and we didn't have to change it");
+    expect(partOf("They arrived", phrases, 1)).toBe("");
+  });
+
+  it("asks about the phrase that lost its \"not\", not the one before it", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "They arrived this morning. We don't need to change it", 0, "tentative")]));
+    r.send(delta([seg("b", "They arrived this morning.", 0, "final"), seg("c", "We need to change it", 2, "tentative")]));
+    r.send(done([seg("b", "They arrived this morning.", 0), seg("c", "We need to change it.", 2)]));
+    expect(r.engine.turn!.phrases.map((p) => p.doubt)).toEqual([null, "We don't need to change it"]);
+    r.wait(5000);
+    expect(r.log).toEqual(["cue:claim-first", "speak:They arrived this morning."]);
+  });
+
+  it("notices a lost \"not\" beside another one", () => {
+    expect(disagree("No problem. We don't need to change it.", "No problem. We need to change it.")).toBe(true);
+  });
+});
+
+describe("nothing gets stuck, and nothing is shown that isn't so", () => {
+  it("puts an utterance that was never finished to the signer, and goes on after it", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "The posters are", 0, "tentative")], "item_1"));
+    r.send(delta([seg("b", "I can bring them.", 0, "final")], "item_2"));
+    r.wait(5000);
+    expect(r.engine.turn!.phrases.map((p) => [p.text, p.voice, p.doubt])).toEqual([["The posters are", "waiting", ""], ["I can bring them.", "waiting", null]]);
+    r.take(r.engine.pull(r.key("The posters are"), r.now));
+    r.wait(300);
+    expect(r.log.at(-1)).toBe("speak:I can bring them.");
+  });
+
+  it("shows phrases as not said when the connection drops", () => {
+    const r = new Rig({ mode: "ask" });
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One.", 0, "final"), seg("b", "Two", 1, "tentative")]));
+    r.take(r.engine.end());
+    expect(r.engine.history[0]!.phrases.map((p) => [p.voice, p.heard])).toEqual([["pulled", false], ["pulled", false]]);
+  });
+
+  it("says when a correction wasn't heard, and can say it again", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One.", 0, "final")]));
+    r.wait(2500);
+    const key = r.key("One.");
+    r.take(r.engine.pull(key, r.now));
+    expect(r.engine.turn!.phrases[0]!.correction).toBe("saying");
+    r.take(r.engine.setHeld(true, r.now)); // everything stops, the correction too
+    expect(r.engine.turn!.phrases[0]!.correction).toBe("failed");
+    r.take(r.engine.setHeld(false, r.now));
+    r.take(r.engine.pull(key, r.now));
+    r.engine.corrected(key, true);
+    expect([r.log.at(-1), r.engine.turn!.phrases[0]!.correction]).toEqual(["cue:correction", "said"]);
+    r.take(r.engine.pull(key, r.now));
+    expect(r.log.filter((l) => l === "cue:correction")).toHaveLength(2);
+  });
+
+  it("stops the fix of an earlier phrase on hold, and offers it again", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(activity("idle"));
+    r.send(done([seg("a", "One.", 0)]));
+    r.wait(8000);
+    expect(r.engine.phase).toBe("idle");
+    r.take(r.engine.correct(r.key("One."), "Won.", r.now));
+    r.take(r.engine.setHeld(true, r.now));
+    expect([r.log.at(-1), r.engine.history[0]!.phrases[0]!.voice]).toEqual(["stop", "failed"]);
+  });
+});
+
 describe("holding and releasing the floor", () => {
   it("keeps the floor through the translation delay after the hands stop", () => {
     const r = new Rig();
@@ -439,7 +521,7 @@ describe("holding and releasing the floor", () => {
     r.wait(500);
     r.take(r.engine.end());
     r.wait(3000);
-    expect(r.log).toEqual(["cue:claim-first", "stop", "release"]);
+    expect(r.log).toEqual(["cue:claim-first", "release"]);
   });
 });
 

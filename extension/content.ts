@@ -25,6 +25,9 @@ const api: Api = {
   },
 };
 
+/** Without a microphone in the meeting for this long, the signer has left it. */
+const LEFT_MS = 15_000;
+
 void main();
 
 async function main(): Promise<void> {
@@ -41,6 +44,7 @@ async function main(): Promise<void> {
     <div class="drawer" hidden>
       <form class="setup">
         <h2>Turnlight</h2>
+        <p class="mic" role="status" hidden><span></span> <button type="button">Use my own microphone</button></p>
         <label>Name the meeting hears<input name="name" maxlength="40" required autocomplete="off"></label>
         <div class="pair">
         <label>Voice<select name="voice"><option value="default-female">Female</option><option value="default-male">Male</option></select></label>
@@ -53,6 +57,7 @@ async function main(): Promise<void> {
           <a href="https://www.sign-speak.com/legal/customer" target="_blank" rel="noopener">Their terms</a> let them keep it for good and use it to improve their models. I am 13 or over.</span></label>
         <button type="submit">Start Turnlight</button>
         <p class="error" role="alert"></p>
+        <p class="small">It stops when you leave the meeting, and after 10 minutes to save credit. Then nothing is heard from you until you choose.</p>
         <p class="small">Reads American Sign Language only. It makes mistakes and does not replace an interpreter.</p>
         <p class="small"><a href="https://rytrix.co.ke" target="_blank" rel="noopener">Built by Rytrix</a></p>
       </form>
@@ -70,6 +75,7 @@ async function main(): Promise<void> {
   const setup = find<HTMLFormElement>(".setup");
   const live = find(".live");
   const error = find(".error");
+  const mic = find(".mic");
   for (const field of setup.elements) {
     const value = saved[(field as HTMLInputElement).name as keyof Saved];
     if (field instanceof HTMLInputElement && field.type === "checkbox") field.checked = Boolean(value);
@@ -82,14 +88,42 @@ async function main(): Promise<void> {
 
   let turnlight: Turnlight | null = null;
   let camera: MediaStream | null = null;
+  let inMeetingAt = 0;
 
-  const stop = () => {
+  /** Says what the signer can't hear: whether their own microphone is live now. */
+  const tellMic = (text: string, choice = false) => {
+    mic.hidden = !text;
+    find(".mic span").textContent = text;
+    find(".mic button").hidden = !choice;
+  };
+  const ownMicBack = () => {
+    link.power = "off";
+    caption.textContent = "Turnlight";
+    tellMic("Your own microphone is on in this meeting again. Mute yourself if you don't want to be heard.");
+  };
+  find(".mic button").addEventListener("click", ownMicBack);
+
+  const close = () => {
     turnlight?.stop();
     for (const track of camera?.getTracks() ?? []) track.stop();
     camera = null;
-    link.power = "off";
     live.hidden = true;
     setup.hidden = false;
+  };
+  /** The signer pressed Stop. */
+  const stop = () => {
+    close();
+    ownMicBack();
+  };
+  /** It ended without the signer: the time was up, the credit or the connection went, or the meeting is over. */
+  const stopped = (why: string) => {
+    link.power = "silent";
+    close();
+    error.textContent = why;
+    caption.textContent = "Stopped";
+    tellMic("Turnlight has stopped. Your own microphone is still silent, so nobody hears you.", true);
+    drawer.hidden = false;
+    open.setAttribute("aria-expanded", "true");
   };
 
   const build = (): Turnlight => {
@@ -109,10 +143,10 @@ async function main(): Promise<void> {
         saved.mode = made.settings.mode; // changed with the panel's own buttons
         save();
       }
-      if (made.status === "off" && link.power === "on") {
-        error.textContent = made.detail;
-        stop();
-      }
+      if (link.power !== "on") return;
+      if (made.status === "off") return stopped(made.detail);
+      if (link.ready) inMeetingAt = performance.now();
+      else if (performance.now() - inMeetingAt > LEFT_MS) stopped("The meeting has let go of your microphone, so your camera is off too.");
     });
     mountPanel(live, made, {
       onStop: stop,
@@ -147,14 +181,20 @@ async function main(): Promise<void> {
         });
         setup.hidden = true;
         live.hidden = false;
+        tellMic("");
+        inMeetingAt = performance.now();
         link.ownMic = saved.ownMic;
         link.power = "on";
         await turnlight.start(camera.getVideoTracks()[0]!);
       } catch (problem) {
-        error.textContent = problem instanceof Error ? problem.message : String(problem);
-        stop();
+        const why = problem instanceof Error ? problem.message : String(problem);
+        if (link.power === "on") stopped(why);
+        else {
+          close(); // it never took over, so the microphone is as it was
+          error.textContent = why;
+        }
       }
     })();
   });
-  window.addEventListener("pagehide", stop);
+  window.addEventListener("pagehide", close);
 }

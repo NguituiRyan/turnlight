@@ -23,7 +23,7 @@ const mistake = async (choice: "Fix" | "Don't say it") => {
   check(`mistake, ${choice}: IRIS 5's last draft is shown`, (await row.locator("q").textContent()) === "They arrived this morning, and we didn't have to.");
   await page.waitForTimeout(6000);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/mistake-${choice === "Fix" ? "fix" : "no"}.png` });
-  const captions = () => page.locator("ol li").allTextContents();
+  const captions = () => page.locator("ol li strong").locator("..").allTextContents(); // not the panel's own list
   check(`mistake, ${choice}: the wrong words are not said by themselves`, !(await captions()).some((c) => c.includes(WRONG)));
   check(`mistake, ${choice}: the turn is kept meanwhile`, (await captions()).some((c) => c.includes("One moment, please. Sam hasn't finished.")));
   await row.getByRole("button", { name: choice }).click();

@@ -8,7 +8,7 @@ import { PracticeMeeting, wait } from "./meeting.ts";
 import { SampleCamera } from "./sample.ts";
 
 export type Camera = "sample" | "mine";
-export type Outcome = "missed" | "heard" | "unclear" | "nobody" | "mine" | null;
+export type Outcome = "missed" | "heard" | "unclear" | "nobody" | "held" | "mine" | null;
 
 /** One turn of the sample signer: the English the avatar signed, and the words the meeting heard. */
 export interface Told {
@@ -72,7 +72,13 @@ export function usePractice() {
     const meeting = new PracticeMeeting(context, turnlight.voice.output);
     const sample = new SampleCamera();
     turnlight.voice.onSay = (text) => meeting.hear({ who: turnlight.isOwn(text) ? "Turnlight" : "You", text });
-    turnlight.subscribe(() => turnlight.setOthersTalking(meeting.othersTalking));
+    let status = turnlight.status;
+    turnlight.subscribe(() => {
+      turnlight.setOthersTalking(meeting.othersTalking);
+      if (status === turnlight.status) return;
+      status = turnlight.status;
+      repaint((n) => n + 1);
+    });
     meeting.onChange = () => repaint((n) => n + 1);
     await Promise.all([meeting.load(), sample.load()]);
     const built = { turnlight, meeting, sample };
@@ -115,7 +121,10 @@ export function usePractice() {
             video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
           });
         }
-        if (!still()) return;
+        if (!still()) {
+          if (source === "mine") for (const t of video.getTracks()) t.stop(); // stopped while the browser was asking
+          return;
+        }
         setStream(video);
         const [track] = video.getVideoTracks();
         if (!track) throw new Error("No camera picture.");
@@ -204,7 +213,7 @@ export function usePractice() {
         if (!still()) return;
         stillLive();
         if (result === "finished") {
-          setOutcome(mode === "without" ? "missed" : "nobody");
+          setOutcome(mode === "without" ? "missed" : turnlight.engine.held ? "held" : "nobody");
           if (mode === "without" || source === "sample") stop();
           return;
         }

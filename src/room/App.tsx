@@ -405,6 +405,12 @@ function Result({ outcome, camera, turnlight, mock, told }: { outcome: Outcome; 
           {camera === "mine" ? "Try again with your hands and face in view, or choose" : "Try again, or choose"} "With a button" under More settings.
         </p>
       )}
+      {outcome === "held" && (
+        <p>
+          <strong className="text-lg">The voice was on hold.</strong> So the meeting heard nothing, and it went on without {turnlight?.settings.name.trim() || "you"}.
+          Start again, and press "Hold the voice" once more when you want to be heard.
+        </p>
+      )}
       {outcome === "unclear" && (
         <p>
           <strong className="text-lg">The light moved, but the words came out wrong.</strong> The meeting stopped and listened, and still didn't get the answer. In a

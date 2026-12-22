@@ -1,7 +1,7 @@
 // The turn engine: decides when to take the floor, what to say, and when to give the floor back.
 // Pure logic with the time passed in, so every rule can be tested without a camera or a clock.
 
-import { disagree } from "./doubt.ts";
+import { disagree, partOf } from "./doubt.ts";
 import type { Segment, ServerEvent } from "./types.ts";
 
 export type Phase = "idle" | "signing" | "finishing";
@@ -22,8 +22,10 @@ export interface Phrase {
   voice: VoiceState;
   /** When a waiting phrase will be spoken by itself. Null in "ask" mode, while the voice is held, or when it is in doubt. */
   speakAt: number | null;
-  /** The last draft, when it disagreed with the locked words about a "not", a day or a number. Then the signer decides. */
+  /** A late draft, when it disagreed with the locked words about a "not", a day or a number. Then the signer decides. "" if it was never finished. */
   doubt: string | null;
+  /** The spoken correction, once the signer took back something the meeting had heard. */
+  correction: "saying" | "said" | "failed" | null;
 }
 
 export interface Turn {
@@ -66,18 +68,22 @@ export const defaultOptions: TurnOptions = {
 };
 
 export type Effect =
-  | { do: "cue"; cue: Cue }
+  | { do: "cue"; cue: Cue; key?: string }
   /** `fix`: the signer's own words, in place of something the meeting already heard. */
   | { do: "speak"; key: string; text: string; fix?: true }
-  /** Stop one phrase, Turnlight's own announcements ("cue"), or everything (null). */
+  /** Stop one phrase, or everything (null). */
   | { do: "stop"; key: string | null }
   | { do: "finish" }
   /** Tell the meeting that something it heard earlier was wrong. */
-  | { do: "take-back"; text: string }
+  | { do: "take-back"; key: string; text: string }
   /** `quiet`: the meeting was never told about this turn, so it isn't told about the end either. */
   | { do: "release"; quiet: boolean };
 
 const STILL_PER_TURN = 2;
+/** How many earlier drafts the locked words are compared with. */
+const DRAFTS = 3;
+/** A phrase whose utterance went quiet without being finished is put to the signer after this long. */
+const UNFINISHED_MS = 3000;
 
 export class TurnEngine {
   phase: Phase = "idle";
@@ -110,6 +116,8 @@ export class TurnEngine {
   private dropped = false;
   private droppedItem = "";
   private lastItem = "";
+  private itemSince = 0;
+  private drafts: string[] = [];
   private lastSaid = "";
   private detected = false;
   private lastText = "";
@@ -146,6 +154,15 @@ export class TurnEngine {
       out.push(...this.claim(now));
     }
     if (this.phase === "idle") return out;
+
+    // Signing went on in a new utterance and the old one was never finished. It must not block what comes after it.
+    if (now - this.itemSince > UNFINISHED_MS) {
+      for (const p of this.turn?.phrases ?? []) {
+        if (p.voice !== "forming" || p.key.startsWith(`${this.lastItem}:`)) continue;
+        p.locked = true; // the signer rules on these words, so they no longer change
+        this.queue(p, now, "");
+      }
+    }
 
     const next = this.nextToSpeak(now);
     if (next) out.push(...this.speak(next));
@@ -235,7 +252,7 @@ export class TurnEngine {
   pull(key: string, now: number): Effect[] {
     const phrase = this.find(key);
     // A forming phrase can't be pulled: its text and id are still changing. Hold the voice instead.
-    if (!phrase || phrase.voice === "pulled" || phrase.voice === "forming") return [];
+    if (!phrase || (phrase.voice === "pulled" && phrase.correction !== "failed") || phrase.voice === "forming") return [];
     if (phrase.heard && this.muted) return []; // the correction wouldn't be heard either
     const wasSpeaking = phrase.voice === "speaking";
     phrase.voice = "pulled";
@@ -244,9 +261,16 @@ export class TurnEngine {
     if (wasSpeaking) this.speaking = null;
     const stop: Effect[] = wasSpeaking ? [{ do: "stop", key }] : [];
     if (!phrase.heard) return stop;
+    phrase.correction = "saying";
     // "That last part" is only clear for the last thing said. Anything earlier is named.
-    const say: Effect = phrase.key === this.lastSaid ? { do: "cue", cue: "correction" } : { do: "take-back", text: phrase.text };
+    const say: Effect = phrase.key === this.lastSaid ? { do: "cue", cue: "correction", key } : { do: "take-back", key, text: phrase.text };
     return [...stop, say];
+  }
+
+  /** The spoken correction is over, or it couldn't be said. */
+  corrected(key: string, ok: boolean): void {
+    const phrase = this.find(key);
+    if (phrase) phrase.correction = ok ? "said" : "failed";
   }
 
   /** Replace a phrase with the signer's own words. */
@@ -301,16 +325,20 @@ export class TurnEngine {
 
   private quietChanged(now: number): Effect[] {
     const out: Effect[] = [];
-    if (this.quiet && this.phase !== "idle") {
-      this.unannounced = true;
-      out.push({ do: "stop", key: "cue" });
+    if (this.quiet) {
+      // Everything stops, whatever it is. What was cut off is shown as not said, with a way to say it again.
+      if (this.phase !== "idle") this.unannounced = true;
+      out.push({ do: "stop", key: null });
+      for (const p of this.history.flatMap((t) => t.phrases).concat(this.turn?.phrases ?? [])) if (p.correction === "saying") p.correction = "failed";
+      const past = this.turn?.phrases.some((p) => p.key === this.speaking) ? undefined : this.find(this.speaking ?? "");
+      if (past) past.voice = "failed";
+      if (past) this.speaking = null;
     }
     if (!this.quiet && this.unannounced && !this.dropped && this.phase !== "idle") out.push(...this.announce());
     for (const p of this.turn?.phrases ?? []) {
       if (this.quiet && p.voice === "speaking") {
         p.voice = "waiting";
         this.speaking = null;
-        out.push({ do: "stop", key: p.key });
       }
       if (p.voice === "waiting") p.speakAt = this.dueAt(p, now);
     }
@@ -383,6 +411,7 @@ export class TurnEngine {
   }
 
   private release(): Effect[] {
+    for (const p of this.turn?.phrases ?? []) if (p.voice === "waiting" || p.voice === "forming") this.discard(p);
     if (this.turn && this.turn.phrases.length > 0) this.history.push(this.turn);
     const quiet = this.unannounced;
     this.unannounced = this.dropped = false;
@@ -409,8 +438,14 @@ export class TurnEngine {
     if (this.phase === "idle" || !this.turn) return out;
     this.quietSince = now;
     const text = words.map((s) => s.text).join(" ");
-    const draft = itemId === this.lastItem ? this.lastText : "";
-    const doubt = disagree(draft, text) ? draft : null;
+    if (itemId !== this.lastItem) {
+      this.drafts = [];
+      this.itemSince = now;
+    }
+    const drafts = this.drafts;
+    const texts = words.map((s) => s.text);
+    /** An earlier draft of these words that said something else, newest first. */
+    const doubtAbout = (s: Segment) => drafts.map((draft) => partOf(draft, texts, words.indexOf(s))).find((draft) => disagree(draft, s.text)) ?? null;
     if (text !== this.lastText) this.changedAt = now;
     this.lastText = text;
     this.lastItem = itemId;
@@ -429,7 +464,7 @@ export class TurnEngine {
         if (!known.locked) known.text = s.text;
         if (locked && !known.locked) {
           known.locked = true;
-          if (known.voice === "forming") this.queue(known, now, doubt);
+          if (known.voice === "forming") this.queue(known, now, doubtAbout(s));
         }
         next.push(known);
       } else {
@@ -444,11 +479,13 @@ export class TurnEngine {
           voice: "forming",
           speakAt: null,
           doubt: null,
+          correction: null,
         };
-        if (locked) this.queue(phrase, now, doubt);
+        if (locked) this.queue(phrase, now, doubtAbout(s));
         next.push(phrase);
       }
     }
+    this.drafts = [text, ...drafts].slice(0, DRAFTS);
     // Final phrases never change, so one that is missing from an update is kept, never said twice and never lost.
     const missing = mine.filter((p) => p.locked && !next.includes(p));
     this.turn.phrases = [...others, ...missing, ...next];

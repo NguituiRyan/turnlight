@@ -75,7 +75,7 @@ RTCPeerConnection.prototype.setRemoteDescription = function (this: RTCPeerConnec
 function followSwitch(): void {
   const on = link.power === "on";
   const at = context.currentTime;
-  microphone.gain.setTargetAtTime(!on || link.ownMic ? 1 : 0, at, 0.02);
+  microphone.gain.setTargetAtTime(link.power === "off" || link.ownMic ? 1 : 0, at, 0.02);
   voice.gain.setTargetAtTime(on ? 1 : 0, at, 0.02);
   const stream = link.element.srcObject;
   if (on && stream instanceof MediaStream && voiceSource?.mediaStream.id !== stream.id) {

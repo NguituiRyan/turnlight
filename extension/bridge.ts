@@ -5,8 +5,11 @@ export const BRIDGE_ID = "turnlight-bridge";
 
 export interface Bridge {
   element: HTMLAudioElement;
-  /** Set by the add-on: "on" replaces the real microphone with Turnlight's voice. */
-  power: "on" | "off";
+  /**
+   * Set by the add-on. "on": Turnlight's voice replaces the real microphone. "off": the real microphone passes through.
+   * "silent": neither. Turnlight stopped by itself, and a signer must never be live without knowing it.
+   */
+  power: "on" | "silent" | "off";
   /** Set by the add-on: keep the signer's own microphone in the mix. */
   ownMic: boolean;
   /** Set by the page side: the meeting has asked for a microphone and got ours. */
@@ -34,7 +37,7 @@ export function bridge(): Bridge {
     },
   });
   return Object.defineProperties({ element: el } as Bridge, {
-    power: { get: () => (el.dataset.power === "on" ? "on" : "off"), set: (v: string) => (el.dataset.power = v) },
+    power: { get: () => el.dataset.power ?? "off", set: (v: string) => (el.dataset.power = v) },
     ownMic: flag("ownMic"),
     ready: flag("ready"),
     muted: flag("muted"),

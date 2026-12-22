@@ -116,6 +116,11 @@ export class Turnlight {
     return engine.turn?.phrases.find((p) => p.voice === "waiting")?.speakAt === null ? "ask" : engine.phase;
   }
 
+  /** Seconds until the session is paused to save credit. */
+  get secondsLeft(): number {
+    return Math.max(0, Math.round((this.endsAt - performance.now()) / 1000));
+  }
+
   /** Live readings got worse in our runs when fewer pictures went out, so the signer is told. */
   get tooFewPictures(): boolean {
     return this.slowChecks >= 2;
@@ -141,6 +146,8 @@ export class Turnlight {
     this.pictures = this.pictureRate = null;
     this.slowChecks = 0;
     this.typedLines = [];
+    // A new meeting: nobody in it has heard the AI notice, and a hold from the last one is over.
+    this.engine.disclosed = this.engine.held = false;
     this.setStatus("connecting");
     try {
       const { trigger, pace, code } = this.settings;
@@ -341,7 +348,7 @@ export class Turnlight {
     for (const effect of effects) {
       switch (effect.do) {
         case "cue":
-          this.sayCue(effect.cue);
+          this.sayCue(effect.cue, effect.key);
           break;
         case "speak": {
           const stamp = effect.fix ? null : this.stamp("firstPhraseMs");
@@ -357,8 +364,11 @@ export class Turnlight {
         }
         case "take-back":
           // A saved run has only the words it was saved with.
-          if (this.saved) this.sayCue("correction");
-          else this.voice.say(this.own(`Correction. ${this.name} did not say: ${effect.text}`));
+          if (this.saved) this.sayCue("correction", effect.key);
+          else
+            this.voice.say(this.own(`Correction. ${this.name} did not say: ${effect.text}`), {
+              onEnd: (ok) => this.engine.corrected(effect.key, ok),
+            });
           break;
         case "stop":
           this.voice.stop(effect.key ?? undefined);
@@ -374,13 +384,12 @@ export class Turnlight {
     }
   }
 
-  private sayCue(cue: Cue): void {
+  private sayCue(cue: Cue, phrase?: string): void {
     const claim = cue === "claim-first" || cue === "claim";
     this.voice.say(this.cue(cue), {
-      // Turnlight's own announcements stop when the signer holds the voice. A correction was asked for, so it goes on.
-      key: cue === "correction" ? undefined : "cue",
       onStart: claim ? this.stamp("floorMs") : undefined,
       onEnd: (ok) => {
+        if (phrase) this.engine.corrected(phrase, ok);
         if (cue !== "claim-first" || !ok) return;
         this.engine.disclosed = true;
         this.disclosedAt = performance.now();

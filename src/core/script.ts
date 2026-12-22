@@ -41,7 +41,7 @@ export const sampleLines: SampleLine[] = [
       { text: "I can bring them tomorrow.", start: 0.2, end: 2.3 },
       { text: "Who is free to help me put them up?", start: 2.65, end: 6.43 },
     ],
-    gotAcross: (heard) => /\bhelp\b/i.test(heard),
+    gotAcross: (heard) => /\bhelp\b/i.test(heard) && !/\b(\w+sday|monday|friday|saturday|sunday|today|yesterday)s?\b/i.test(heard),
     mock: [
       { text: "I can bring them tomorrow.", start: 0.3, end: 2.4 },
       { text: "Who is free to help me put them up?", start: 2.4, end: 5.0 },
