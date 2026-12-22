@@ -1,0 +1,28 @@
+# By hand, after publishing: opens the public page in a browser, at desktop and phone width, and plays the saved run to its end.
+name: Live page
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SHOTS: ${{ runner.temp }}/shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: mkdir -p "$SHOTS"
+      - run: node tests/e2e/site.ts
+      - run: node tests/e2e/site.ts --phone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-page
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
