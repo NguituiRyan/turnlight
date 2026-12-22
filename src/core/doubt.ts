@@ -1,4 +1,4 @@
-// IRIS 5 writes drafts first and then locks the words. When the last draft and the locked words disagree about a "not", a day
+// IRIS 5 writes drafts first and then locks the words. When a late draft of a phrase and its locked words disagree about a "not", a day
 // or a number, one of the two is wrong, and the wrong one can turn the sentence around. Turnlight then asks the signer first.
 // How often that helped in our real runs is in runs/README.md.
 

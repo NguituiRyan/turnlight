@@ -114,6 +114,7 @@ async function main(): Promise<void> {
   const stop = () => {
     close();
     ownMicBack();
+    setup.scrollTop = 0;
   };
   /** It ended without the signer: the time was up, the credit or the connection went, or the meeting is over. */
   const stopped = (why: string) => {
@@ -123,6 +124,7 @@ async function main(): Promise<void> {
     caption.textContent = "Stopped";
     tellMic("Turnlight has stopped. Your own microphone is still silent, so nobody hears you.", true);
     drawer.hidden = false;
+    setup.scrollTop = 0; // the message is at the top, and Start was at the bottom
     open.setAttribute("aria-expanded", "true");
   };
 

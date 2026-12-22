@@ -145,7 +145,7 @@ function Practice() {
           {saved.source === "mock"
             ? "Nothing here was read by the real API."
             : saved.signed
-              ? `IRIS 5 read the signing that day, not now. Sam signs: "${saved.signed[0]?.text}" In the real run the wrong sentence was spoken. Turnlight now compares IRIS 5's last draft with its final words, and asks you.`
+              ? `IRIS 5 read the signing that day, not now. Sam signs: "${saved.signed[0]?.text}" In the real run the wrong sentence was spoken. Turnlight now compares IRIS 5's late drafts with its final words, and asks you.`
               : "IRIS 5 read the signing that day, not now. The phrases came as you see them. The buttons work; only new words can't be spoken."}
         </Note>
       )}
@@ -484,7 +484,7 @@ function Panel({ turnlight }: { turnlight: Turnlight }) {
 function Order() {
   const steps: [string, string, string][] = [
     ["In the first seconds", "The meeting hears your name", "Turnlight says \u201cSam is signing\u201d into your microphone before any words are read. That sound is what moves the light."],
-    ["As the words are ready", "Your phrases are spoken one by one", "IRIS 5 writes drafts, then locks the words: sometimes while you are still signing, often just after. Turnlight only speaks locked words. If the last draft said something else about a \u201cnot\u201d, a day or a number, it shows you both and asks first."],
+    ["As the words are ready", "Your phrases are spoken one by one", "IRIS 5 writes drafts, then locks the words: sometimes while you are still signing, often just after. Turnlight only speaks locked words. If a late draft said something else about a \u201cnot\u201d, a day or a number, it shows you both and asks first."],
     ["When your hands stop", "Your turn is held", "Reading takes longer than signing. In our saved run the first words were ready 6.5 seconds after the signing was noticed, and then you get time to read them. If someone talks into that gap, Turnlight asks them to wait, up to twice in a turn. With \u201cAsk me first\u201d you press a button for it."],
     ["When you are done", "Two soft notes", "The meeting knows the floor is open again."],
   ];
@@ -530,7 +530,7 @@ function RealMeeting() {
         </li>
         <li>In Chrome, open chrome://extensions, turn on Developer mode, press Load unpacked and choose the unzipped folder.</li>
         <li>Join a meeting at meet.google.com. Press the Turnlight button at the edge of the page.</li>
-        <li>Unmute yourself in Meet. Your own microphone stays silent; only Turnlight's voice goes through it.</li>
+        <li>Unmute yourself in Meet. Your own microphone stays silent; only Turnlight's voice goes through it. If Turnlight stops by itself, say after its 10 minutes, it stays silent until you choose.</li>
       </ol>
     </section>
   );

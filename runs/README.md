@@ -31,5 +31,6 @@ something else. As a file it was right every time. We picked our lines because t
 overloaded laptop (`T09-41-36`) "They arrived this morning.", "They arrived this morning and we were here." and "This morning I ate here."
 
 **Would a second look have helped?** Sixteen readings in these files have every event, drafts included. In four of them the locked words had changed the meaning. The rule in
-`src/core/doubt.ts` (ask the signer when the last draft and the locked words disagree about a "not", a day or a number) stops two of those four, and one of the other twelve.
+`src/core/doubt.ts` (ask the signer when a late draft of a phrase and its locked words disagree about a "not", a day or a number) stops two of those four, and one of the other twelve. We
+measured that again on 22 December after the rule began to look at each phrase by itself: the same three.
 `tests/turn.test.ts` replays them. The rule was written after these runs, so this is not a fair test of it.

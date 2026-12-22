@@ -160,6 +160,8 @@ try {
   running.end("worker_error");
   app.mock.calls.delete(id);
   await panel.getByText("nobody hears you").waitFor({ timeout: 5000 });
+  const place = await panel.getByText("nobody hears you").boundingBox();
+  check("ended by itself: the message is in view, not scrolled away", (place?.y ?? -1) > 12, `${Math.round(place?.y ?? -1)}px`);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/addon-stopped.png` });
   await page.waitForTimeout(300);
   const ended = await during(2500);
