@@ -53,12 +53,12 @@ const without = async () => {
 
 const withIt = async (width: number, height: number, label: string) => {
   const { page, errors } = await open(width, height);
+  if (shots) await page.screenshot({ path: `${shots}/page-${label}.png`, fullPage: true });
   await record(page);
   await page.getByRole("button", { name: "With Turnlight" }).click();
   await page.getByTestId("panel").getByText("You have the floor").waitFor({ timeout: 30_000 });
   await page.waitForTimeout(6500);
   if (shots) {
-    await page.getByTestId("panel").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${shots}/with-${label}.png` });
   }
   await page.getByText("The open day stays in February.").waitFor({ timeout: 60_000 });

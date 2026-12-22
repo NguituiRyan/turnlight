@@ -128,7 +128,7 @@ export function usePractice() {
         });
         if (!still()) return;
         if (result === "finished") {
-          setOutcome(source === "sample" ? "missed" : mode === "without" ? "missed" : "nobody");
+          setOutcome(mode === "without" ? "missed" : "nobody");
           if (mode === "without" || source === "sample") stop();
           return;
         }

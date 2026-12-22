@@ -25,7 +25,7 @@ export function App() {
           </h1>
           <p className="max-w-[34em] text-[1.15rem] text-pretty">
             Meeting apps give the floor to whoever makes sound. If you sign, your tile stays dark and people talk over you. Turnlight reads your
-            American Sign Language and speaks through your meeting microphone, so your tile lights up and people stop.
+            American Sign Language and speaks through your meeting microphone, so your tile lights up and people hear that it is your turn.
           </p>
         </section>
         <Practice />
@@ -337,7 +337,8 @@ function Result({ outcome, camera, turnlight, mock }: { outcome: Outcome; camera
       )}
       {outcome === "nobody" && (
         <p>
-          <strong className="text-lg">No signing was noticed.</strong> Try again with your hands and face in view, or choose "With a button" under More settings.
+          <strong className="text-lg">No signing was noticed.</strong>{" "}
+          {camera === "mine" ? "Try again with your hands and face in view, or choose" : "Try again, or choose"} "With a button" under More settings.
         </p>
       )}
       {outcome === "heard" && (
@@ -399,7 +400,7 @@ function RealMeeting() {
       <h2 id="real-title" className="text-3xl font-bold tracking-tight">Use it in a real meeting</h2>
       <p className="mt-2 max-w-[44em]">
         The Turnlight add-on for Chrome puts the same panel inside Google Meet. It works at your microphone, so the other people install nothing and Meet needs no
-        change.
+        change. So far it has been tested on a stand-in for Meet, with a real call between two ends.
       </p>
       <ol className="mt-5 max-w-[44em] list-decimal space-y-2 pl-6">
         <li>

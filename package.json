@@ -10,9 +10,10 @@
     "mock": "node mock/server.ts",
     "build": "npm run typecheck && npm run build:extension && vite build",
     "build:extension": "node scripts/build-extension.ts",
+    "build:vercel": "npm run build && node scripts/build-vercel.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "node tests/e2e/practice.ts",
+    "test:e2e": "node tests/e2e/practice.ts && node tests/e2e/controls.ts && node tests/e2e/addon.ts",
     "contract": "node scripts/fetch-contract.ts",
     "samples": "node scripts/make-samples.ts"
   },
