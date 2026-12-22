@@ -1,7 +1,7 @@
 {
  "source": "api.sign-speak.com",
  "when": "2026-12-22",
- "what": "Sixteen wordings signed by the avatar (default-female, slg.3.md, timed segments) and read back with POST /sign/translations. Used to choose the practice meeting's lines, so this is not a fair measure of accuracy.",
+ "what": "Nineteen wordings signed by the avatar (default-female, slg.3.md, timed segments) and read back with POST /sign/translations. Used to choose the practice meeting's lines, so this is not a fair measure of accuracy.",
  "results": [
   {
    "id": "w0",
@@ -135,6 +135,30 @@
    "seconds": 4.65,
    "read": {
     "glance": "They came this morning. We can keep Facebook dates."
+   }
+  },
+  {
+   "id": "y1",
+   "signed": "They arrived this morning. They are at my house.",
+   "seconds": 3.625,
+   "read": {
+    "glance": "They arrived this morning and they were in my house."
+   }
+  },
+  {
+   "id": "y2",
+   "signed": "They arrived this morning. I have them here.",
+   "seconds": 3.525,
+   "read": {
+    "glance": "They arrived this morning. I have them here."
+   }
+  },
+  {
+   "id": "y3",
+   "signed": "They arrived this morning. I have all of them at home.",
+   "seconds": 4.25,
+   "read": {
+    "glance": "They arrived this morning, and all of them are at home."
    }
   }
  ]

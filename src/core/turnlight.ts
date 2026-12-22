@@ -26,7 +26,7 @@ export const defaultSettings: Settings = {
   name: "Sam",
   voice: "default-female",
   trigger: "hands-free",
-  pace: "careful", // it speaks in someone's name, so the more accurate model comes first
+  pace: "careful", // it speaks in someone's name, so the model Sign-Speak rates as more accurate comes first
   mode: "flow",
   code: "",
 };
@@ -40,6 +40,9 @@ export interface TurnTiming {
 }
 
 export type Status = "off" | SessionStatus;
+
+const PICTURES_EVERY_MS = 2000;
+const FEW_PICTURES = 24;
 
 export class Turnlight {
   readonly engine = new TurnEngine();
@@ -66,6 +69,11 @@ export class Turnlight {
   private signedAt: number | null = null;
   private run = 0;
   private readonly fetched = new Set<string>();
+  /** Pictures a second that reach Sign-Speak. We ask for 30. */
+  pictureRate: number | null = null;
+  private pictures: { count: number; at: number } | null = null;
+  private picturesDue = 0;
+  private slowChecks = 0;
 
   constructor(api: Api, context: AudioContext, settings: Partial<Settings> = {}) {
     this.api = api;
@@ -88,6 +96,11 @@ export class Turnlight {
     return () => this.listeners.delete(listener);
   }
 
+  /** Live readings got worse in our runs when fewer pictures went out, so the signer is told. */
+  get tooFewPictures(): boolean {
+    return this.slowChecks >= 2;
+  }
+
   get callId(): string | null {
     return this.session?.callId ?? null;
   }
@@ -103,6 +116,8 @@ export class Turnlight {
     this.engine.options.mode = this.settings.mode;
     this.saved = saved;
     this.voiceProblem = "";
+    this.pictures = this.pictureRate = null;
+    this.slowChecks = 0;
     this.setStatus("connecting");
     try {
       const { trigger, pace, code } = this.settings;
@@ -225,11 +240,25 @@ export class Turnlight {
       void this.voice.prepare(phrase.text);
     }
     this.voice.readLevel();
+    if (now >= this.picturesDue && this.session instanceof SignSession) {
+      this.picturesDue = now + PICTURES_EVERY_MS;
+      void this.countPictures(this.session);
+    }
     if (now > this.endsAt && this.engine.phase === "idle") {
       this.stop(`Paused after ${this.grant?.maxMinutes} minutes to save credit. Start again to go on.`);
       return;
     }
     this.changed();
+  }
+
+  private async countPictures(session: SignSession): Promise<void> {
+    const now = await session.picturesSent().catch(() => null);
+    if (!now || session !== this.session) return;
+    const before = this.pictures;
+    this.pictures = now;
+    if (!before || now.at <= before.at) return;
+    this.pictureRate = Math.round(((now.count - before.count) * 1000) / (now.at - before.at));
+    this.slowChecks = this.pictureRate < FEW_PICTURES ? this.slowChecks + 1 : 0;
   }
 
   private apply(effects: Effect[]): void {

@@ -9,15 +9,28 @@ const WRONG = "We need to change the date.";
 
 const panelText = (page: Page) => page.getByTestId("panel").innerText({ timeout: 1000 }).catch(() => "no panel");
 
-const run = async (misread: number, ending: string, wanted: string[]) => {
+const run = async (misread: number, ending: string, wanted: string[], slow = false) => {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 812 } })).newPage();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  // A computer that can't keep up: the camera gives 8 pictures a second.
+  if (slow) {
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.captureStream;
+      HTMLCanvasElement.prototype.captureStream = function () {
+        return real.call(this, 8);
+      };
+    });
+  }
   await page.goto(app.url);
   const before = new Set(app.mock.calls.keys());
   await page.getByRole("button", { name: "With Turnlight" }).click();
   await page.getByTestId("panel").getByText("Look at the camera and sign.").waitFor({ timeout: 15_000 });
   for (const [id, call] of app.mock.calls) if (!before.has(id)) call.misread = misread;
+  if (slow) {
+    const told = await page.getByTestId("panel").getByText(/^Only \d+ pictures a second/).waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    check("too few pictures: the signer is told", told);
+  }
   return async () => {
     const from = Date.now();
     try {
@@ -38,8 +51,8 @@ const run = async (misread: number, ending: string, wanted: string[]) => {
 
 try {
   // Started one after the other, so each page knows its own call. Then both play side by side.
-  const once = await run(1, "The open day stays in February.", [WRONG, "They arrived this morning. We don't need to change the date.", "I can bring them tomorrow. Who is free to help me put them up?"]);
-  const twice = await run(2, "The light moved, but the words came out wrong.", [WRONG, WRONG]);
+  const once = await run(1, "The open day stays in February.", [WRONG, "They arrived this morning. I have them here.", "I can bring them tomorrow. Who is free to help me put them up?"]);
+  const twice = await run(2, "The light moved, but the words came out wrong.", [WRONG, WRONG], true);
   await Promise.all([once(), twice()]);
   check("every call was hung up", app.mock.calls.size === 0);
 } catch (error) {

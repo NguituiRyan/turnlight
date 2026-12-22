@@ -12,23 +12,26 @@ export interface SampleLine {
   mock: { text: string; start: number; end: number }[];
 }
 
-const CHANGE_IT = /(?<!n.t |not |no )\b(need|have|had|ought) to (change|move)|\b(must|should) (change|move)|\b(can.?t|cannot|can not) (stay|keep)/i;
+/** Readings that say the opposite of the point: the posters aren't here, or the date has to move. */
+const OPPOSITE = /(?<!n.t |not |no )\b(need|have|had|ought) to (change|move)|\b(must|should) (change|move)|(n.t|not|never)( \w+)? (arrived?|come|came|here|have|stay|keep)\b/i;
 
-// Chosen after trying sixteen wordings with the real API (runs/): it read "posters" and longer negatives wrongly.
+// Chosen after trying nineteen wordings with the real API (runs/). It read "posters" wrongly, and it sometimes lost a
+// "not", which turned the sentence around. So the first line carries its point without one.
 export const sampleLines: SampleLine[] = [
   {
     id: "posters",
-    text: "They arrived this morning. We don't need to change the date.",
+    text: "They arrived this morning. I have them here.",
     timed: [
       { text: "They arrived this morning.", start: 0.2, end: 1.88 },
-      { text: "We don't need to change the date.", start: 2.23, end: 5.17 },
+      { text: "I have them here.", start: 2.23, end: 3.91 },
     ],
-    // Signers can fix a phrase in their own words, so any way of saying it counts. A sentence that says to change the date never does.
-    gotAcross: (heard) => !CHANGE_IT.test(heard) && /(don.?t|do not|no) need|\b(stays?|still|keep)\b.*(february|date)|posters? (are|is|came|arrived|have)/i.test(heard),
+    // Signers can fix a phrase in their own words, so any way of saying it counts. The opposite never does.
+    gotAcross: (heard) =>
+      !OPPOSITE.test(heard) && /\b(they|posters?)\b.*\b(arrived?|came|are here)\b|\bhave (them|the posters)\b|(don.?t|do not|no) need|\bkeep\b.*(february|date)|posters? (are|have)\b/i.test(heard),
     mock: [
       { text: "They arrived", start: 0.3, end: 1.4 },
-      { text: "this morning.", start: 1.4, end: 2.9 },
-      { text: "We don't need to change the date.", start: 2.9, end: 5.7 },
+      { text: "this morning.", start: 1.4, end: 2.6 },
+      { text: "I have them here.", start: 2.6, end: 4.2 },
     ],
   },
   {

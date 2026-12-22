@@ -33,7 +33,7 @@ try {
   await row("this morning.").getByRole("button", { name: "Don't say it" }).click({ timeout: 15_000 });
   await row("this morning.").getByText("Not said").waitFor();
 
-  await row("We don't need").getByRole("button", { name: "Fix" }).click({ timeout: 15_000 });
+  await row("I have them").getByRole("button", { name: "Fix" }).click({ timeout: 15_000 });
   await panel.getByLabel("What you meant").fill("The posters are already here.");
   await panel.getByText("Also send this fix to Sign-Speak").click();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/fix-phone.png` });

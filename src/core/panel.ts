@@ -26,6 +26,8 @@ export interface PanelOptions {
   warning?: () => string;
 }
 
+const tooFew = (rate: number | null) =>
+  `Only ${rate ?? 0} pictures a second reach Sign-Speak, instead of 30. The reading may be worse. Close other apps, or add light if you use your camera.`;
 const STALLED = "Nothing new was signed for a while, so your turn has ended. Lower your hands, then sign again.";
 
 export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: PanelOptions = {}): () => void {
@@ -132,7 +134,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     const [title, line] = headline(turnlight);
     if (status.textContent !== title) status.textContent = title;
     if (hint.textContent !== line) hint.textContent = line;
-    const warn = turnlight.status === "live" ? turnlight.voiceProblem || (turnlight.engine.stalled ? STALLED : (options.warning?.() ?? "")) : "";
+    const warn = turnlight.status === "live" ? turnlight.voiceProblem || (turnlight.engine.stalled ? STALLED : options.warning?.() || (turnlight.tooFewPictures ? tooFew(turnlight.pictureRate) : "")) : "";
     if (warning.textContent !== warn) warning.textContent = warn;
 
     const lit = Math.min(bars.length, Math.round(voice.level * 60));

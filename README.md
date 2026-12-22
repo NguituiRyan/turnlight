@@ -32,11 +32,14 @@ heard; Turnlight then corrects it out loud. In "Ask me first" mode nothing is sa
 
 ## What the real API showed us
 - **It notices signing fast.** In five live readings of one clip, signing was noticed 0.8 to 1.6 seconds after the clip started. In the saved run the meeting heard
-  "Sam is signing" 0.3 seconds after that. The first translated phrase came after 11 seconds: about 7 while the avatar signed, 1 for the final text, and 3 for the
-  pause and the voice.
-- **It can lose a "not", and then the sentence says the opposite.** The avatar signed "We don't need to change the date" in 16 live readings. In 4 of them IRIS 5
-  read "we need to" or "we had to". It happened with both models, 2 of 8 each: `iris.5.glance` and the more careful `iris.5.view`. View is still the default, because
-  Sign-Speak's own benchmark rates it higher. Our counts are too small to compare them.
+  "Sam is signing" 0.3 seconds after that. The first translated phrase came after 8.7 seconds: 6.2 until the avatar's hands were down, 0.3 for the final text, and 2.2 for
+  the pause and the voice.
+- **It can lose a "not", and then the sentence says the opposite.** The avatar signed "We don't need to change the date" in 19 live readings. In 5 of them IRIS 5
+  read "we need to" or "we had to", and 2 more came out as something else. It happened with both models, `iris.5.glance` and the more careful `iris.5.view`. View is
+  still the default, because Sign-Speak's own benchmark rates it higher; our counts are too small to compare them. The sample signer now says something that doesn't hang
+  on a "not".
+- **Live video from a busy computer reads worse.** The same clips, sent as files, kept the point in all 18 readings. Live, from a laptop at its limit, they often didn't, while
+  only 11 to 23 pictures a second went out instead of 30. We haven't proved the cause. Turnlight now counts its own pictures and warns the signer when too few go out.
 - **So the practice meeting listens too.** It only changes its plan if the words it heard really say so. If they don't, it asks again, and the page
   shows what was signed next to what was heard.
 - **Hands left in the air never stop "signing".** One run got stuck that way. Turnlight now ends the turn after 7 seconds with nothing new, and tells the
@@ -87,21 +90,21 @@ Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 | Turnlight's voice in Test mode | Lines recorded with Kokoro, a local voice. With a key it is Sign-Speak's `/audio/speech` |
 | Ben and Chloe | Recorded with Kokoro. They stop talking once your tile has been lit for 0.6 seconds: that is scripted |
 | The active-speaker light | Real rule on the real sound levels, written for the practice meeting. Real apps have their own rules |
-| The sample signer | Sign-Speak's own avatar, not a person. Its two clips were made with `/sign/generations`, from lines we chose after trying sixteen wordings. With a key, IRIS 5 reads them live |
+| The sample signer | Sign-Speak's own avatar, not a person. Its two clips were made with `/sign/generations`, from lines we chose after trying nineteen wordings. With a key, IRIS 5 reads them live |
 | "Watch a saved run" | Real events and Sign-Speak's voice, saved from the real API on 22 December 2026. The one in `tests/fixtures/` came from the mock and says so |
 | Google Meet | Not tested yet. The add-on is tested on a stand-in page with a real call between two ends |
 
 ## Tests
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
-npm test            # 52 tests: turn engine, server, and both sides against those contracts
+npm test            # 53 tests: turn engine, server, and both sides against those contracts
 npm run test:e2e    # seven browser runs, about eight minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
 npm run check:live  # with a real key: plays the practice meeting and saves every event in runs/
 ```
 The browser runs check, among other things, that the signer never gets the light without Turnlight and does with it; that in "Ask me
 first" the meeting hears exactly the approved phrases; that a phrase nobody heard is never shown as said; that a wrong reading never counts as the
-right answer; and that with the add-on on, the far end of the call hears Turnlight and not the signer's own microphone.
-`node tests/e2e/reading.ts` plays a clip to the real API several times, to see how steady the readings are.
+right answer; that the signer is told when too few pictures go out; and that with the add-on on, the far end of the call hears Turnlight and not the signer's own microphone.
+`node tests/e2e/reading.ts` plays a clip to the real API several times, to see how steady the readings are. `node tests/e2e/site.ts` plays the meeting on the public page.
 
 ## Limits
 - It reads **American Sign Language only**. Other sign languages, such as Kenyan Sign Language, are different languages.

@@ -23,6 +23,8 @@ interface Reading {
   noticedMs: number | null;
   finalMs: number | null;
   text: string;
+  /** What our side really sent while the clip played. A slow computer sends fewer pictures. */
+  video: string;
 }
 
 const listen = async (clips: string[]): Promise<Reading[]> => {
@@ -59,11 +61,17 @@ const listen = async (clips: string[]): Promise<Reading[]> => {
         throw new Error("The call never went live. Is another one still open?");
       }
       await pause(2000);
-      const out: { clip: number; noticedMs: number | null; finalMs: number | null; text: string }[] = [];
+      const out: { clip: number; noticedMs: number | null; finalMs: number | null; text: string; video: string }[] = [];
+      const sending = async () => {
+        for (const s of (await (session as unknown as { pc: RTCPeerConnection }).pc.getStats()).values()) {
+          if (s.type === "outbound-rtp" && s.kind === "video") return { frames: s.framesEncoded as number, at: s.timestamp as number, size: `${s.frameWidth}x${s.frameHeight}`, limit: s.qualityLimitationReason as string };
+        }
+        return { frames: 0, at: 0, size: "?", limit: "?" };
+      };
       try {
         // Always hang up in good time: a call cut off from outside keeps its place in the queue for a while.
         for (let i = 0; i < rounds * count && performance.now() - began < 70_000; i++) {
-          const one = { clip: i % count, noticedMs: null as number | null, finalMs: null as number | null, text: "" };
+          const one = { clip: i % count, noticedMs: null as number | null, finalMs: null as number | null, text: "", video: "" };
           const from = performance.now();
           const read = new Promise<void>((resolve) => {
             hear = (event) => {
@@ -74,10 +82,13 @@ const listen = async (clips: string[]): Promise<Reading[]> => {
               resolve();
             };
           });
+          const first = await sending();
           await camera.play(`c${one.clip}`);
+          const last = await sending();
+          one.video = `${Math.round(((last.frames - first.frames) * 1000) / (last.at - first.at))} fps, ${last.size}, limited by ${last.limit}`;
           await Promise.race([read, pause(8000)]);
           out.push(one);
-          log(`${one.noticedMs} ms noticed, ${one.finalMs} ms final: ${one.text}`);
+          log(`${one.noticedMs} ms noticed, ${one.finalMs} ms final, ${one.video}: ${one.text}`);
           await pause(1200);
         }
       } finally {

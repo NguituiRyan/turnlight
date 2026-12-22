@@ -11,15 +11,18 @@ File names use UTC.
 | `...T08-13-22-hands-free-stuck.json` | The avatar's clip ended with its hands in the air. "Signing" never stopped, and neither did the turn |
 | `...T08-16-11-hands-free.json` | Second wording. "Friday" was read as "Wednesday" |
 | `...T08-24-57-hands-up-between-clips.json` | The same clips before the avatar got a resting picture. Nothing was read |
-| `...T08-27-06-new-wording.json` | The two final clips, three readings each, `iris.5.glance` |
-| `...T08-30-31-hands-free.json` | Practice meeting with the final clips, `iris.5.glance` |
+| `...T08-27-06-new-wording.json` | Third wording, both clips, three readings each, `iris.5.glance` |
+| `...T08-30-31-hands-free.json` | Practice meeting with the third wording, `iris.5.glance` |
 | `...T08-32-19-button.json` | The same, started and stopped by button. First reading wrong, second right |
 | `...T08-35-10-hands-free.json` | The same, hands-free. First reading wrong, second right |
 | `...T08-37-43-stay-in-february.json` | A line without the word "not", five readings. Garbled each time, so not used |
 | `...T08-44-43-careful-model.json` | The first line, five readings with `iris.5.view`. All five right |
-| `...T08-48-58-hands-free.json` | Practice meeting with `iris.5.view`, now the default. The page plays this one as its saved run |
+| `...T08-48-58-hands-free.json` | The same with `iris.5.view`, the default since then. Both lines right |
 | `...T09-27-00-live-page-phone.json` | The public page at phone width, `iris.5.view`. The first line was read with the opposite meaning twice, and the page said so |
+| `...T09-41-36-two-first-lines.json` | The old and a new first line in turn, `iris.5.view`, from an overloaded laptop: 11 to 23 pictures a second went out. Two of six readings kept the point, both of the new line |
+| `2026-12-22-picture-rate.json` | Three clips as files at 30, 20 and 12 pictures a second, two readings each. All kept the point; at 12, one clip lost its second sentence |
+| `...T10-35-13-hands-free.json` | Practice meeting with the final first line, "They arrived this morning. I have them here.", `iris.5.view`, 18 to 30 pictures a second. Both lines got across; "have" was read as "had". The page plays this one as its saved run |
 | `2026-12-22-speech-times.json` | How long `/audio/speech` took from Nairobi, six calls |
 
-**The line that taught us most: "We don't need to change the date."** In 16 live readings of the final clip the "not" was lost in 4: 2 of 8 with
-`iris.5.glance`, 2 of 8 with `iris.5.view`. We picked these lines because they were read well at first, so these counts say nothing about signing in general.
+**The line that taught us most: "We don't need to change the date."** In 19 live readings of that clip, 12 kept the meaning, 5 said the opposite and 2 were
+something else. As a file it was right every time. We picked our lines because they were read well at first, so these counts say nothing about signing in general.

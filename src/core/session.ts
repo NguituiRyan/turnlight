@@ -64,6 +64,15 @@ export class SignSession implements Session {
     this.send({ type: "slr.stop" });
   }
 
+  /** Pictures sent so far and when that was counted, to notice a camera or computer that can't keep up. */
+  async picturesSent(): Promise<{ count: number; at: number } | null> {
+    if (this.status !== "live") return null;
+    for (const s of (await this.pc.getStats()).values()) {
+      if (s.type === "outbound-rtp" && s.kind === "video") return { count: s.framesEncoded ?? 0, at: s.timestamp };
+    }
+    return null;
+  }
+
   close(): void {
     if (this.status === "ended") return;
     if (this.callUrl) {

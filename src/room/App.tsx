@@ -232,7 +232,7 @@ function Setup({
             onChange={(pace) => change({ pace })}
             options={[
               ["careful", "More careful", "Reads more before it speaks (IRIS 5 View)"],
-              ["faster", "Faster", "Speaks sooner, with more mistakes (IRIS 5 Glance)"],
+              ["faster", "Faster", "Speaks sooner, a little less accurate (IRIS 5 Glance)"],
             ]}
           />
         </div>

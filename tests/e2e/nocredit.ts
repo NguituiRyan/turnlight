@@ -60,7 +60,7 @@ const beforeStart = async () => {
   await page.getByText("Scripted test recording.").waitFor();
   await page.getByText("The open day stays in February.").waitFor({ timeout: 70_000 });
   const said = (await page.locator("ol li strong").locator("..").allTextContents()).filter((c) => c.startsWith("Sam")).map((c) => c.replace("Sam, by Turnlight: ", ""));
-  const wanted = ["They arrived", "this morning.", "We don't need to change the date.", "I can bring them tomorrow.", "Who is free to help me put them up?"];
+  const wanted = ["They arrived", "this morning.", "I have them here.", "I can bring them tomorrow.", "Who is free to help me put them up?"];
   check("saved run: every phrase is spoken, in order", said.filter((s) => wanted.includes(s)).join("|") === wanted.join("|"), said.join(" | "));
   check("saved run: its source stays on screen", await page.getByText("Scripted test recording.").isVisible());
   check("saved run: no live timings are claimed", !(await page.getByText("In this run, the meeting heard").isVisible()));

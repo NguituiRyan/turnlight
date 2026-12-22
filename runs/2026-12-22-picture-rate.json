@@ -1,0 +1,134 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T09:46:46Z",
+ "model": "iris.5.view",
+ "what": "The same three avatar clips as files, re-encoded at 30, 20 and 12 pictures a second, two readings each",
+ "results": [
+  {
+   "clip": "I have them here",
+   "signed": "They arrived this morning. I have them here.",
+   "fps": 30,
+   "round": 1,
+   "read": "They arrived this morning. I have them here."
+  },
+  {
+   "clip": "I have them here",
+   "signed": "They arrived this morning. I have them here.",
+   "fps": 30,
+   "round": 2,
+   "read": "They arrived this morning. I have them here."
+  },
+  {
+   "clip": "I have them here",
+   "signed": "They arrived this morning. I have them here.",
+   "fps": 20,
+   "round": 1,
+   "read": "They arrived this morning. I have them here."
+  },
+  {
+   "clip": "I have them here",
+   "signed": "They arrived this morning. I have them here.",
+   "fps": 20,
+   "round": 2,
+   "read": "They arrived this morning. I have them here."
+  },
+  {
+   "clip": "I have them here",
+   "signed": "They arrived this morning. I have them here.",
+   "fps": 12,
+   "round": 1,
+   "read": "They arrived this morning."
+  },
+  {
+   "clip": "I have them here",
+   "signed": "They arrived this morning. I have them here.",
+   "fps": 12,
+   "round": 2,
+   "read": "They arrived this morning."
+  },
+  {
+   "clip": "don't need to change",
+   "signed": "They arrived this morning. We don't need to change the date.",
+   "fps": 30,
+   "round": 1,
+   "read": "They arrived this morning and we don't need to change the date."
+  },
+  {
+   "clip": "don't need to change",
+   "signed": "They arrived this morning. We don't need to change the date.",
+   "fps": 30,
+   "round": 2,
+   "read": "They arrived this morning and we don't need to change the date."
+  },
+  {
+   "clip": "don't need to change",
+   "signed": "They arrived this morning. We don't need to change the date.",
+   "fps": 20,
+   "round": 1,
+   "read": "They arrived this morning, so we don't need to change the date."
+  },
+  {
+   "clip": "don't need to change",
+   "signed": "They arrived this morning. We don't need to change the date.",
+   "fps": 20,
+   "round": 2,
+   "read": "They arrived this morning, so we don't need to change the date."
+  },
+  {
+   "clip": "don't need to change",
+   "signed": "They arrived this morning. We don't need to change the date.",
+   "fps": 12,
+   "round": 1,
+   "read": "They arrived this morning, so we don't need to change the date."
+  },
+  {
+   "clip": "don't need to change",
+   "signed": "They arrived this morning. We don't need to change the date.",
+   "fps": 12,
+   "round": 2,
+   "read": "They arrived this morning, so we don't need to change the date."
+  },
+  {
+   "clip": "bring them tomorrow",
+   "signed": "I can bring them tomorrow. Who is free to help me put them up?",
+   "fps": 30,
+   "round": 1,
+   "read": "I can bring them tomorrow. Who's free to help me put them up?"
+  },
+  {
+   "clip": "bring them tomorrow",
+   "signed": "I can bring them tomorrow. Who is free to help me put them up?",
+   "fps": 30,
+   "round": 2,
+   "read": "I can bring them tomorrow. Who's free to help me put them up?"
+  },
+  {
+   "clip": "bring them tomorrow",
+   "signed": "I can bring them tomorrow. Who is free to help me put them up?",
+   "fps": 20,
+   "round": 1,
+   "read": "I can bring them tomorrow. Who is free to help me put them up?"
+  },
+  {
+   "clip": "bring them tomorrow",
+   "signed": "I can bring them tomorrow. Who is free to help me put them up?",
+   "fps": 20,
+   "round": 2,
+   "read": "I can bring them tomorrow. Who is free to help me put them up?"
+  },
+  {
+   "clip": "bring them tomorrow",
+   "signed": "I can bring them tomorrow. Who is free to help me put them up?",
+   "fps": 12,
+   "round": 1,
+   "read": "I can bring them tomorrow. Who's free to help me put them up?"
+  },
+  {
+   "clip": "bring them tomorrow",
+   "signed": "I can bring them tomorrow. Who is free to help me put them up?",
+   "fps": 12,
+   "round": 2,
+   "read": "I can bring them tomorrow. Who's free to help me put them up?"
+  }
+ ]
+}

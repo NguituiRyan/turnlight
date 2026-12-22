@@ -5,7 +5,7 @@
 //   node tests/e2e/live.ts --button   started and stopped by button
 //   --publish=public/recording        also saves the run for the page to play when there is no credit left
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { createServer } from "vite";
 import { startMock } from "../../mock/server.ts";
@@ -44,7 +44,16 @@ try {
   await page.addInitScript(() => {
     const events = ((window as unknown as { events: unknown[] }).events = []) as unknown[];
     const make = RTCPeerConnection.prototype.createDataChannel;
+    const pictures = ((window as unknown as { pictures: number[] }).pictures = []) as number[];
     RTCPeerConnection.prototype.createDataChannel = function (...args) {
+      let before = { n: 0, at: 0 };
+      setInterval(async () => {
+        for (const s of (await this.getStats()).values()) {
+          if (s.type !== "outbound-rtp" || s.kind !== "video" || s.timestamp <= before.at) continue;
+          if (before.at) pictures.push(Math.round(((s.framesEncoded - before.n) * 1000) / (s.timestamp - before.at)));
+          before = { n: s.framesEncoded, at: s.timestamp };
+        }
+      }, 2000);
       const channel = make.apply(this, args);
       channel.addEventListener("message", (m) => events.push({ at: Math.round(performance.now()), event: JSON.parse(String(m.data)) }));
       return channel;
@@ -56,7 +65,7 @@ try {
     await page.getByText("With a button", { exact: true }).click();
   }
   await page.getByRole("button", { name: "With Turnlight" }).click();
-  const ending = page.locator('[role="status"], [role="alert"]', { hasText: /open day stays|words came out wrong|No signing was noticed|Sign-Speak|server|session/ });
+  const ending = page.locator('[role="status"], [role="alert"]:not(.warning)', { hasText: /open day stays|words came out wrong|No signing was noticed|Sign-Speak|server|session/ });
   // Whatever happens, save what was seen: a run that got stuck is the one worth reading.
   const ended = await ending.first().waitFor({ timeout: 85_000 }).then(() => true, () => false);
   const outcome = ended ? (await ending.first().textContent())?.trim() : "The run didn't end in time.";
@@ -79,6 +88,7 @@ try {
     read,
     outcome,
     told,
+    picturesPerSecond: await page.evaluate(() => (window as unknown as { pictures: number[] }).pictures),
     said,
     events,
   };
@@ -96,6 +106,7 @@ try {
       speech: {},
     };
     await mkdir(values.publish, { recursive: true });
+    for (const old of await readdir(values.publish)) if (/^\d+\.mp3$/.test(old)) await rm(`${values.publish}/${old}`); // from an earlier run
     for (const [i, [text, sound]] of [...spoken].entries()) {
       recording.speech[text] = `/recording/${i + 1}.mp3`;
       await writeFile(`${values.publish}/${i + 1}.mp3`, await sound);
@@ -105,6 +116,7 @@ try {
   }
   check("signing was noticed", noticed > 0, `${noticed} times`);
   check("both lines came back as text", read.length >= 2);
+  console.log(`     pictures a second, every 2 s: ${run.picturesPerSecond.join(" ")}`);
   for (const [i, text] of told.entries()) console.log(`     ${i % 2 ? "heard: " : "signed:"} ${text}`);
   console.log(`     ${outcome?.split("The avatar was given")[0]}\n     Saved: ${file}`);
 } catch (error) {
