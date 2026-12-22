@@ -1,0 +1,35 @@
+# Every push: type check, unit and contract tests, the build, then the seven browser runs over real WebRTC calls.
+# They use our own mock of the Sign-Speak API, so no key is needed here. Runs against the real API are in runs/.
+name: Tests
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tests
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run contract
+      - run: npm run build
+      - run: npm test
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          SHOTS: ${{ runner.temp }}/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 7

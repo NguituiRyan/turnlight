@@ -95,6 +95,7 @@ Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 | Google Meet | Not tested yet. The add-on is tested on a stand-in page with a real call between two ends |
 
 ## Tests
+GitHub runs all of these against our mock on [every push](https://github.com/NguituiRyan/turnlight/actions/workflows/tests.yml), except the live one.
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
 npm test            # 53 tests: turn engine, server, and both sides against those contracts
