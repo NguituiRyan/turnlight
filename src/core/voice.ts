@@ -15,6 +15,8 @@ interface Line {
   allowed?: () => boolean;
   onStart?: () => void;
   onEnd?: (ok: boolean) => void;
+  /** Runs instead of `onEnd` when the line was stopped, for whoever didn't stop it. */
+  onStop?: () => void;
 }
 
 export class VoiceQueue {
@@ -27,6 +29,8 @@ export class VoiceQueue {
   onError: (message: string) => void = () => {};
   /** Runs as each line starts to sound, so it can also be shown as a caption. */
   onSay: (text: string) => void = () => {};
+  /** Runs when a line was cut off while it sounded. `said` is how much of it was heard, from 0 to 1. */
+  onCut: (text: string, said: number) => void = () => {};
 
   private readonly fetchSpeech: FetchSpeech;
   private readonly cache = new Map<string, Promise<AudioBuffer>>();
@@ -66,7 +70,7 @@ export class VoiceQueue {
     void this.run();
   }
 
-  /** Stop the lines with this key, or everything. Whoever stops a line knows it, so its `onEnd` doesn't run. */
+  /** Stop the lines with this key, or everything. */
   stop(key?: string): void {
     for (const line of this.line ? [this.line, ...this.queue] : this.queue) {
       if (key !== undefined && line.key !== key) continue;
@@ -105,7 +109,10 @@ export class VoiceQueue {
     if (this.busy) return;
     this.busy = true;
     for (let line = this.queue.shift(); line; line = this.queue.shift()) {
-      if (line.stopped) continue;
+      if (line.stopped) {
+        line.onStop?.();
+        continue;
+      }
       this.line = line;
       let ok = true;
       try {
@@ -115,7 +122,11 @@ export class VoiceQueue {
           this.current = line.text;
           line.onStart?.();
           this.onSay(line.text ?? CHIME);
-          await (buffer ? this.play(buffer) : this.playChime());
+          if (!buffer) await this.playChime();
+          else {
+            const said = await this.play(buffer);
+            if (line.stopped) this.onCut(line.text!, said);
+          }
         }
       } catch (error) {
         ok = false;
@@ -123,16 +134,20 @@ export class VoiceQueue {
       }
       this.current = null;
       this.line = null;
-      if (!line.stopped) line.onEnd?.(ok);
+      if (line.stopped) line.onStop?.();
+      else line.onEnd?.(ok);
     }
     this.busy = false;
   }
 
-  private play(buffer: AudioBuffer): Promise<void> {
+  /** Resolves with how much of it was played, from 0 to 1. */
+  private async play(buffer: AudioBuffer): Promise<number> {
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     source.connect(this.output);
-    return this.finish(source, () => source.start());
+    const from = this.context.currentTime;
+    await this.finish(source, () => source.start());
+    return (this.context.currentTime - from) / buffer.duration;
   }
 
   /** Two soft falling notes: the floor is open again. */

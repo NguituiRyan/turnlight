@@ -139,17 +139,17 @@ async function main(): Promise<void> {
 
   /** Keeps Turnlight in step with the meeting page. Runs ten times a second, and at once when the meeting takes or drops a microphone. */
   const follow = (made: Turnlight) => {
+    if (open.dataset.look !== made.look) open.dataset.look = made.look;
+    if (link.power !== "on") return; // the button says "Mic silent" then
     made.setOthersTalking(link.others);
     made.setMuted(link.muted || !link.ready); // without a microphone in the meeting, nothing may be on its way to the next one
     // The panel may be closed, so the button itself says when something needs the signer.
     const label = made.voiceProblem ? "Not heard" : { muted: "Muted", held: "On hold", ask: "Needs your yes" }[made.look as string] ?? "Turnlight";
-    if (open.dataset.look !== made.look) open.dataset.look = made.look;
     if (caption.textContent !== label) caption.textContent = label;
     if (made.settings.mode !== saved.mode) {
       saved.mode = made.settings.mode; // changed with the panel's own buttons
       save();
     }
-    if (link.power !== "on") return;
     if (made.status === "off") return stopped(made.detail);
     if (location.pathname !== meeting) return stopped("You left the meeting that Turnlight was started in.");
     if (link.ready) inMeetingAt = performance.now();

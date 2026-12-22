@@ -36,14 +36,15 @@ describe("the last check before a sound", () => {
     const said: string[] = [];
     const voice = new VoiceQueue(silentContext(), () => Promise.resolve(new ArrayBuffer(8)));
     voice.onSay = (text) => said.push(text);
+    voice.onCut = (text) => said.push(`cut: ${text}`);
     voice.say("One.", { key: "1" });
-    voice.say("Two.", { key: "2" });
+    voice.say("Two.", { key: "2", onStop: () => said.push("never said: Two.") });
     voice.say("Three.", { key: "3" });
     await settle();
     voice.stop("2"); // still waiting
     voice.stop("1"); // being said
     await settle();
-    expect([said, voice.current]).toEqual([["One.", "Three."], "Three."]);
+    expect([said, voice.current]).toEqual([["One.", "cut: One.", "never said: Two.", "Three."], "Three."]);
     voice.stop();
     await settle();
     expect([voice.current, voice.talking]).toEqual([null, false]);

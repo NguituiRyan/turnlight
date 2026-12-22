@@ -92,6 +92,16 @@ export class PracticeMeeting {
     this.onChange();
   }
 
+  /** The last line with this text was cut off, so its caption must not claim that all of it was said. */
+  cutOff(text: string, said: number): void {
+    const caption = this.captions.findLast((c) => c.text === text && !c.signed);
+    if (!caption || said >= 0.95) return;
+    const words = text.split(" ");
+    const cut = { ...caption, text: `${words.slice(0, Math.max(1, Math.round(said * words.length))).join(" ")} \u2026` };
+    this.captions = this.captions.map((c) => (c === caption ? cut : c));
+    this.onChange();
+  }
+
   stop(): void {
     this.run += 1;
     this.playing = false;
@@ -157,8 +167,7 @@ export class PracticeMeeting {
   private async speak(line: MeetingLine, goOn: () => boolean): Promise<void> {
     const buffer = await this.clip(line.id);
     if (!goOn()) return;
-    const caption: Caption = { who: line.who, text: line.text };
-    this.hear(caption);
+    this.hear({ who: line.who, text: line.text });
     const source = this.context.createBufferSource();
     source.buffer = buffer;
     source.connect(this.people[line.who].analyser);
@@ -172,14 +181,7 @@ export class PracticeMeeting {
       source.start();
     });
     clearInterval(watch);
-    const said = (this.context.currentTime - from) / buffer.duration;
-    if (said < 0.95) {
-      // Cut off, so the caption must not claim the whole line was said.
-      const words = line.text.split(" ");
-      const cut = { ...caption, text: `${words.slice(0, Math.max(1, Math.round(said * words.length))).join(" ")} \u2026` };
-      this.captions = this.captions.map((c) => (c === caption ? cut : c));
-      this.onChange();
-    }
+    this.cutOff(line.text, (this.context.currentTime - from) / buffer.duration);
     source.disconnect();
   }
 }

@@ -4,13 +4,16 @@
 // How often that helped in our real runs is in runs/README.md.
 
 const NOT = /\b(not|no|never|none|nobody|nothing|without|cannot)\b|n['\u2019]t\b/i;
-const NUMBERS = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-const WHEN =
-  /\b(\d+(?:[.:]\d+)?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|today|tomorrow|yesterday|(?:mon|tues|wednes|thurs|fri|satur|sun)day)s?\b/gi;
+/** Not "one", which is mostly another kind of word. */
+const NUMBERS = new Map([
+  ..."two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ").map((word, i) => [word, `${i + 2}`] as const),
+  ..."thirty forty fifty sixty seventy eighty ninety hundred".split(" ").map((word, i) => [word, `${10 * i + 30}`] as const),
+]);
+const WHEN = new RegExp(`\\b(\\d+(?:[.:]\\d+)?|${[...NUMBERS.keys()].join("|")}|thousand|today|tomorrow|yesterday|(?:mon|tues|wednes|thurs|fri|satur|sun)day)s?\\b`, "gi");
 
 /** The days and numbers, in order. "Two" and "2" are the same. */
 const when = (text: string) =>
-  [...text.matchAll(WHEN)].map(([, word]) => word!.toLowerCase()).map((word) => (NUMBERS.includes(word) ? `${NUMBERS.indexOf(word) + 2}` : word));
+  [...text.matchAll(WHEN)].map(([, word]) => word!.toLowerCase()).map((word) => NUMBERS.get(word) ?? word);
 const count = (text: string) => text.trim().split(/\s+/).length;
 /** Where each "not" stands, counted in words. */
 const nots = (text: string) => text.trim().split(/\s+/).flatMap((word, at) => (NOT.test(word) ? [at] : []));

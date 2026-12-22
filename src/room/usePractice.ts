@@ -79,6 +79,7 @@ export function usePractice() {
     const meeting = new PracticeMeeting(context, turnlight.voice.output);
     const sample = new SampleCamera();
     turnlight.voice.onSay = (text) => meeting.hear({ who: turnlight.isOwn(text) ? "Turnlight" : "You", text });
+    turnlight.voice.onCut = (text, said) => meeting.cutOff(text, said);
     let status = turnlight.status;
     turnlight.subscribe(() => {
       turnlight.setOthersTalking(meeting.othersTalking);
@@ -121,6 +122,7 @@ export function usePractice() {
         const script = sampleLines.map((line, i) => ({ ...line, ...saved?.signed?.[i] }));
         for (const line of saved?.signed ?? []) await sample.add(line.id, line.clip);
         await turnlight.voice.context.resume();
+        if (!still()) return; // stopped while things were loading, and perhaps started again
         meeting.reset();
         turnlight.configure(saved ? { ...settings, name: saved.name, trigger: "hands-free" } : settings);
         turnlight.timings = [];

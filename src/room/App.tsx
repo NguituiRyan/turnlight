@@ -408,7 +408,7 @@ function Result({ outcome, camera, turnlight, mock, told }: { outcome: Outcome; 
       {outcome === "held" && (
         <p>
           <strong className="text-lg">The voice was on hold.</strong> So the meeting heard nothing, and it went on without {turnlight?.settings.name.trim() || "you"}.
-          Start again, and press "Hold the voice" once more when you want to be heard.
+          Start again, and press "Let it speak" when you want to be heard.
         </p>
       )}
       {outcome === "unclear" && (

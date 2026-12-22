@@ -405,6 +405,8 @@ describe("when the draft and the locked words disagree", () => {
     ["Pay Sam 5 and Lee 50.", "Pay Sam 50 and Lee 5.", true],
     ["Sam comes Monday, Lee comes Friday.", "Sam comes Friday, Lee comes Monday.", true],
     ["Send 50 boxes.", "Send boxes.", true],
+    ["Send fifteen boxes.", "Send fifty boxes.", true],
+    ["Send fifty boxes.", "Send 50 boxes.", false],
     ["We need two posters on Friday", "We need 2 posters on Friday.", false],
     ["We don't have to change it", "So we don't need to change it.", false],
   ])("%s / %s", (draft, final, expected) => {
@@ -601,6 +603,68 @@ describe("what the signer stopped stays stopped", () => {
     expect(r.engine.pull(r.key(secret), r.now)).toEqual([{ do: "take-back", key: "item_2:a", text: null }]);
   });
 
+  it("words of a signing that hadn't been read are caught, though the one before it had been", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(1000);
+    r.send(activity("idle"));
+    r.wait(300);
+    r.send(activity("signing")); // goes on, and nothing of this is read yet
+    r.send(done([seg("a", "I will ask.", 0)], "item_1"));
+    r.take(r.engine.setHeld(true, r.now));
+    r.engine.drop(r.now);
+    r.send(activity("idle"));
+    r.wait(200);
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(false, r.now));
+    r.wait(500);
+    r.send(done([seg("a", "Not now, dear.", 0)], "item_2"));
+    r.wait(5000);
+    expect(r.log.filter((l) => l.startsWith("speak"))).toEqual([]);
+    expect(r.engine.asking?.text).toBe("Not now, dear.");
+  });
+
+  it("a drop counts for every utterance of the turn, not only the newest", () => {
+    const r = new Rig();
+    r.take(r.engine.setHeld(true, r.now));
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "Don't tell", 0, "tentative")], "item_1"));
+    r.send(delta([seg("a", "Ben is", 0, "tentative")], "item_2"));
+    r.engine.drop(r.now);
+    r.send(activity("idle"));
+    r.wait(5000);
+    r.take(r.engine.setHeld(false, r.now));
+    r.send(done([seg("b", "Don't tell them.", 0)], "item_1"));
+    r.wait(5000);
+    expect(r.log).toEqual(["release quietly"]);
+  });
+
+  it("a correction names the phrase when something else is on its way to the meeting", () => {
+    const engine = dispatched();
+    engine.started("item_1:a");
+    engine.spoken("item_1:a", 3000);
+    engine.onEvent(delta([seg("a", "We should cancel.", 0, "final"), seg("b", "Bring the contract.", 1, "final")]), 3100);
+    expect(engine.tick(4400)).toEqual([{ do: "speak", key: "item_1:b", text: "Bring the contract." }]); // still being fetched
+    expect(engine.pull("item_1:a", 4500)).toEqual([{ do: "take-back", key: "item_1:a", text: "We should cancel." }]);
+    engine.started("item_1:b");
+    engine.spoken("item_1:b", 6000);
+    engine.typing = 1; // typed words wait behind it
+    expect(engine.pull("item_1:b", 6100)).toEqual([{ do: "take-back", key: "item_1:b", text: "Bring the contract." }]);
+  });
+
+  it("late words of an utterance keep their place, so nothing gets past a phrase that waits for the signer", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "They have not", 0, "tentative")], "item_1"));
+    r.send(delta([seg("b", "Go ahead.", 0, "final")], "item_2"));
+    r.send(done([seg("c", "They have arrived.", 0)], "item_1"));
+    r.wait(5000);
+    expect(r.engine.turn!.phrases.map((p) => p.text)).toEqual(["They have arrived.", "Go ahead."]);
+    expect([r.engine.asking?.text, r.log]).toEqual(["They have arrived.", ["cue:claim-first"]]);
+  });
+
   describe("words that IRIS 5 finishes after the signer was asked about them", () => {
     const asked = () => {
       const r = new Rig();
@@ -620,7 +684,7 @@ describe("what the signer stopped stays stopped", () => {
     it("asks about the finished words instead", () => {
       const r = asked();
       finish(r);
-      expect(r.engine.turn!.phrases.map((p) => p.text)).toEqual(["Then", "Sell the car now."]);
+      expect(r.engine.turn!.phrases.map((p) => p.text)).toEqual(["Sell the car now.", "Then"]);
       expect(r.log).toEqual(["cue:claim-first"]);
     });
 

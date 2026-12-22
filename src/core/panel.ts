@@ -193,7 +193,8 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     hears.classList.toggle("quiet", !voice.current);
 
     // Rebuild the list only when it changed, so a button never moves under a finger or loses focus.
-    const past = engine.history.slice(-2).flatMap((t) => t.phrases);
+    // The last two turns, and the phrase being changed for as long as that takes.
+    const past = engine.history.flatMap((t, i, all) => t.phrases.filter((p) => i >= all.length - 2 || p.key === editing));
     const now = engine.turn?.phrases ?? [];
     const state = JSON.stringify([past, now, engine.held, engine.muted, turnlight.settings.mode, editing]);
     if (state !== shown) {
@@ -230,7 +231,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
           live &&
             turnlight.settings.trigger === "manual" &&
             button("sign", turnlight.signingByHand ? "I'm done signing" : "Start signing", () => turnlight.toggleSigning(), "main wide", turnlight.signingByHand),
-          live && button("hold", "Hold the voice (Esc)", () => toggle("hold", engine.held, (on) => turnlight.hold(on)), "", engine.held),
+          live && button("hold", engine.held ? "Let it speak" : "Hold the voice (Esc)", () => toggle("hold", engine.held, (on) => turnlight.hold(on))),
           turn && engine.held && button("drop", "Not for the meeting", () => turnlight.drop()),
           turn && !engine.held && button("wait", "Ask them to wait", () => turnlight.askToWait()),
           live && button("ask", "Ask me first", () => toggle("ask", asking, (on) => turnlight.setMode(on ? "ask" : "flow")), "", asking),
@@ -245,7 +246,9 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
 
   // One big key, for when both hands are signing. It only ever makes the voice silent.
   const silence = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && turnlight.status === "live") turnlight.hold(true);
+    if (event.key !== "Escape" || turnlight.status !== "live") return;
+    pressedAt.set("hold", performance.now());
+    turnlight.hold(true);
   };
   document.addEventListener("keydown", silence, { capture: true });
 
@@ -263,7 +266,9 @@ function headline(t: Turnlight): [string, string] {
   if (t.status === "connecting") return ["Connecting", "This takes a few seconds."];
   if (t.status === "waiting") return ["Almost ready", t.detail || "Waiting for a free place at Sign-Speak."];
   if (t.engine.muted) return ["Muted in your meeting", "Nobody can hear Turnlight. Your phrases wait until you unmute."];
-  if (t.engine.held) return ["Voice on hold", "Your signing isn't said, not even that you are signing. Press Hold the voice again to let it speak."];
+  if (t.engine.held) return ["Voice on hold", "Your signing isn't said, not even that you are signing. Press \"Let it speak\" when you want to be heard again."];
+  if (t.engine.dropped) return ["Not for the meeting", `Nothing of this turn is said.${t.engine.phase === "signing" ? " Lower your hands, then sign again for the meeting." : ""}`];
+  if (t.engine.editing) return ["Fixing a phrase", "Nothing else is said until you send it or cancel."];
   const next = t.engine.asking;
   if (next?.voice === "failed") return ["Waiting for you", "A part couldn't be said, so the rest waits. Try it again, or don't say it."];
   if (next) return ["Waiting for your yes", next.doubt !== null ? "This may have been read wrong. Is it what you signed?" : "Nothing more is said until you choose."];

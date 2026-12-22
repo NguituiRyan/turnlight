@@ -48,6 +48,7 @@ const byThemselves = async () => {
   await page.keyboard.press("Enter");
   await panel.locator(".hears", { hasText: long }).waitFor({ timeout: 10_000 });
   await page.keyboard.press("Escape");
+  await panel.getByRole("button", { name: "Let it speak" }).click({ timeout: 500 }); // a hand on its way to the button
   await panel.getByText("Nothing right now").waitFor({ timeout: 700 });
   check("Escape stops typed words too, though the voice was on hold already", await panel.getByText("Voice on hold").isVisible());
   await panel.getByRole("button", { name: "Not for the meeting" }).click();
@@ -56,8 +57,10 @@ const byThemselves = async () => {
   await page.keyboard.press("Enter");
   await page.locator("ol li", { hasText: "The posters are here." }).first().waitFor({ timeout: 10_000 });
   await page.getByText("Oh, that changes things.").waitFor({ timeout: 30_000 });
-  const wanted = [announced, "They came to me.", long, "The posters are here."]; // the long one was cut off
+  const [cut] = (await heard()).splice(2, 1);
+  const wanted = [announced, "They came to me.", cut, "The posters are here."];
   check("the meeting heard the fix and the typed words, and nothing that was dropped", (await heard()).join("|") === wanted.join("|"), (await heard()).join(" | "));
+  check("the caption of what Escape cut off ends where the voice did", Boolean(cut?.endsWith(" \u2026") && long.startsWith(cut.slice(0, -2))), cut);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/by-themselves.png` });
   check("by themselves: no page errors", errors.length === 0, errors.join(" / "));
   await page.getByRole("button", { name: "Stop the meeting" }).click();

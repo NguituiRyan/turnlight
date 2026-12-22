@@ -34,6 +34,14 @@ function mixed(mic: MediaStreamTrack): MediaStreamTrack {
   microphone.connect(output);
   voice.connect(output);
   const track = output.stream.getAudioTracks()[0]!;
+  /** Stopped by the meeting, or the microphone was unplugged. */
+  const gone = () => {
+    if (!tracks.includes(track)) return;
+    tracks = tracks.filter((t) => t !== track);
+    source.disconnect();
+    voice.disconnect(output);
+    follow(); // at once, so that what is being said can't reach the next meeting
+  };
   Object.defineProperties(track, {
     label: { get: () => mic.label },
     getSettings: { value: () => mic.getSettings() },
@@ -43,17 +51,24 @@ function mixed(mic: MediaStreamTrack): MediaStreamTrack {
     stop: {
       value: () => {
         mic.stop();
-        source.disconnect();
-        voice.disconnect(output);
         MediaStreamTrack.prototype.stop.call(track);
-        tracks = tracks.filter((t) => t !== track);
-        follow(); // at once, so that what is being said can't reach the next meeting
+        gone();
       },
     },
-    // The meeting may copy the track; a copy must carry the voice too.
-    clone: { value: () => mixed(mic.clone()) },
+    readyState: { get: () => mic.readyState },
+    // The meeting may copy the track; a copy must carry the voice too, and stay muted if this one is.
+    clone: {
+      value: () => {
+        const copy = mixed(mic.clone());
+        copy.enabled = track.enabled;
+        return copy;
+      },
+    },
   });
-  mic.addEventListener("ended", () => track.dispatchEvent(new Event("ended")));
+  mic.addEventListener("ended", () => {
+    gone();
+    track.dispatchEvent(new Event("ended"));
+  });
   tracks.push(track);
   follow();
   return track;

@@ -218,6 +218,7 @@ try {
   const next = await loudest(moved + 300); // what was on the line already doesn't count
   check("the next meeting hears nothing of the last one", next < 0.002, near(next));
   check("the next meeting: the signer is told that Turnlight stopped", await panel.getByText("You left the meeting that Turnlight was started in.").isVisible());
+  check("the next meeting: the button still says that the microphone is silent", await panel.locator(".open", { hasText: "Mic silent" }).isVisible());
 
   await start();
   const second = await browser.newPage();

@@ -112,7 +112,7 @@ export class Turnlight {
     const { engine } = this;
     if (this.status !== "live") return "off";
     if (engine.muted) return "muted";
-    if (engine.held) return "held";
+    if (engine.held || engine.dropped) return "held";
     return engine.asking ? "ask" : engine.phase;
   }
 
@@ -263,8 +263,23 @@ export class Turnlight {
   sayTyped(text: string): boolean {
     const words = text.trim();
     if (!words || this.status !== "live" || this.engine.muted) return false;
-    this.engine.typed();
-    this.voice.say(words, { onEnd: (ok) => ok && this.typedLines.push(words) });
+    const { engine } = this;
+    engine.typing += 1;
+    this.voice.say(words, {
+      onStart: () => {
+        engine.typed();
+        this.voiceProblem = "";
+      },
+      onEnd: (ok) => {
+        engine.typing -= 1;
+        if (ok) this.typedLines.push(words);
+      },
+      onStop: () => {
+        engine.typing -= 1;
+        // The signer didn't stop it: the meeting app did.
+        if (engine.muted) this.voiceProblem = `You were muted before the meeting heard all of "${words}". Type it again.`;
+      },
+    });
     return true;
   }
 

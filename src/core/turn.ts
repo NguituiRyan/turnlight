@@ -91,6 +91,9 @@ const LOST_MS = 60_000;
 /** "Ask them to wait", pressed again within this time, is the same wish. */
 const WAIT_AGAIN_MS = 3000;
 
+/** The utterance a phrase belongs to. */
+const itemOf = (p: Phrase) => p.key.slice(0, -p.segmentId.length - 1);
+
 export class TurnEngine {
   phase: Phase = "idle";
   turn: Turn | null = null;
@@ -101,6 +104,10 @@ export class TurnEngine {
   /** The phrase the signer is fixing. Nothing more is said until they are done. */
   editing: string | null = null;
   options: TurnOptions;
+  /** The signer said this turn isn't for the meeting. */
+  dropped = false;
+  /** Typed lines on their way to the meeting. */
+  typing = 0;
   /** The last turn was ended because nothing new was read, though the camera still saw signing. */
   stalled = false;
 
@@ -119,11 +126,9 @@ export class TurnEngine {
   disclosed = false;
   /** The voice was on hold when this turn began, or was put on hold since. The meeting may think nobody has the floor. */
   private unannounced = false;
-  /** The signer said this turn isn't for the meeting. */
-  private dropped = false;
   private readonly droppedItems = new Set<string>();
-  /** Signing has begun and nothing of it was read yet. */
-  private unread = false;
+  /** When each signing began of which nothing was read yet. In our real runs one signing always gave one utterance, in order. */
+  private unread: number[] = [];
   /** Signing was dropped before anything of it was read. Until then its words may still come, and nothing says which signing they belong to. */
   private lostUntil = -Infinity;
   /** Utterances of which nothing is said without a yes. */
@@ -178,7 +183,7 @@ export class TurnEngine {
         if (p.voice !== "forming" || p.key.startsWith(`${this.lastItem}:`)) continue;
         p.locked = true; // the signer rules on these words, so they no longer change
         this.unfinished.add(p.key);
-        this.unsure.add(p.key.slice(0, -p.segmentId.length - 1)); // whatever still comes needs a yes too
+        this.unsure.add(itemOf(p)); // whatever still comes needs a yes too
         this.queue(p, now, "");
       }
     }
@@ -269,13 +274,14 @@ export class TurnEngine {
   drop(now: number): void {
     if (this.phase === "idle") return;
     this.dropped = true;
-    this.droppedItems.add(this.lastItem);
-    if (this.unread) this.lostUntil = now + LOST_MS;
+    for (const item of [this.lastItem, ...(this.turn?.phrases ?? []).map(itemOf)]) this.droppedItems.add(item);
+    this.unread = this.unread.filter((at) => now - at < LOST_MS);
+    if (this.unread.length > 0) this.lostUntil = now + LOST_MS;
     this.quietSince = now;
     for (const p of this.turn?.phrases ?? []) if (p.voice === "waiting") this.discard(p);
   }
 
-  /** The signer typed something and it was said, so "that last part" now means something else. */
+  /** Something the signer typed begins to sound, so "that last part" now means something else. */
   typed(): void {
     this.lastSaid = "";
   }
@@ -305,8 +311,8 @@ export class TurnEngine {
 
   private takeBack(phrase: Phrase): Effect {
     phrase.correction = "saying";
-    // "That last part" is only clear for the last thing said. Anything earlier is named.
-    return phrase.key === this.lastSaid ? { do: "cue", cue: "correction", key: phrase.key } : { do: "take-back", key: phrase.key, text: phrase.cut ? null : phrase.text };
+    // "That last part" is only clear for the last thing said, with nothing else on its way. Anything earlier is named.
+    return phrase.key === this.lastSaid && !this.speaking && !this.typing ? { do: "cue", cue: "correction", key: phrase.key } : { do: "take-back", key: phrase.key, text: phrase.cut ? null : phrase.text };
   }
 
   /** The spoken correction is over, or it couldn't be said. */
@@ -419,7 +425,8 @@ export class TurnEngine {
   end(): Effect[] {
     this.signing = false;
     this.signingSince = null;
-    this.awaitingFinal = this.unread = false;
+    this.awaitingFinal = false;
+    this.unread = [];
     this.lostUntil = -Infinity;
     this.editing = null;
     this.cutOff();
@@ -447,8 +454,9 @@ export class TurnEngine {
     // What follows a dropped turn is a new turn, and the meeting may hear it.
     const over = this.phase === "finishing" && this.dropped ? this.release() : [];
     if (!this.signing) {
-      this.signing = this.unread = true;
+      this.signing = true;
       this.signingSince = now;
+      this.unread.push(now);
     }
     if (this.phase === "finishing") {
       // Same turn goes on: no second announcement.
@@ -502,13 +510,13 @@ export class TurnEngine {
   private transcript(itemId: string, segments: Segment[], done: boolean, now: number): Effect[] {
     if (!this.seen.has(itemId)) {
       this.seen.add(itemId);
-      this.unread = false;
+      this.unread.shift();
       if (now < this.lostUntil && !this.dropped) {
         // The words of the dropped signing, or of what came after it? If nobody is signing now, they are the dropped ones.
         // Otherwise nothing tells them apart, so they need a yes.
         (this.phase === "idle" && !this.signing ? this.droppedItems : this.unsure).add(itemId);
       }
-      if (this.dropped) this.lostUntil = -Infinity; // here they are
+      if (this.dropped && this.unread.length === 0) this.lostUntil = -Infinity; // here they are
     }
     if (this.droppedItems.has(itemId) && !this.dropped) return []; // the rest of something that wasn't for the meeting
     const out: Effect[] = [];
@@ -578,7 +586,10 @@ export class TurnEngine {
     this.drafts.set(itemId, [text, ...drafts].slice(0, DRAFTS));
     // Final phrases never change, so one that is missing from an update is kept, never said twice and never lost.
     const missing = mine.filter((p) => p.locked && !next.includes(p));
-    this.turn.phrases = [...others, ...missing, ...next];
+    // An utterance keeps its place, so what waits behind it doesn't get past it.
+    const at = this.turn.phrases.findIndex((p) => p.key.startsWith(prefix));
+    others.splice(at < 0 ? others.length : at, 0, ...missing, ...next);
+    this.turn.phrases = others;
 
     if (done) {
       this.awaitingFinal = false;
