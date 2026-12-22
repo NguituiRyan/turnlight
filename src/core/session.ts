@@ -113,7 +113,9 @@ export class SignSession implements Session {
     const location = response.headers.get("Location");
     if (!location) throw new Error("Sign-Speak didn't return the call's address.");
     this.callUrl = new URL(location, apiBase);
-    await this.pc.setRemoteDescription({ type: "answer", sdp: await response.text() });
+    await this.pc.setRemoteDescription({ type: "answer", sdp: await response.text() }).catch(() => {
+      throw new Error("Sign-Speak's answer couldn't be used. Start again.");
+    });
     this.trickle();
   }
 

@@ -51,8 +51,7 @@ try {
     await route.fulfill({ response: await route.fetch(), body: "not an answer" });
   });
   await page.getByRole("button", { name: "Agree and start with Turnlight" }).click();
-  await page.getByRole("alert").waitFor({ state: "detached" });
-  await page.getByRole("alert").waitFor({ timeout: 10_000 });
+  await page.getByRole("alert").getByText("answer couldn't be used").waitFor({ timeout: 10_000 });
   await page.waitForTimeout(500);
   check("a call that fails after it was taken is hung up", app.mock.calls.size === 0, `${app.mock.calls.size} left open`);
 

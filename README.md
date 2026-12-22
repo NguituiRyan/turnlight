@@ -149,5 +149,5 @@ So a voice in the microphone is not new, and neither is moving the highlight. Wh
 holding the floor through the delay, and correcting out loud what was read wrongly.
 
 ## Who made it
-Ryan Nguitui Kamau, Nairobi. An AI agent (Claude Code) wrote the code and the text under Ryan's direction.
+Ryan Nguitui Kamau, Nairobi. An AI agent (Claude Code) wrote the code and the text under Ryan's direction. A second one (OpenAI Codex) reviewed the code.
 Turnlight is not affiliated with Sign-Speak, Google or Microsoft. MIT licence.
