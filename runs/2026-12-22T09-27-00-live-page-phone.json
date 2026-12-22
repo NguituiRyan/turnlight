@@ -1,0 +1,19 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T09:27:00Z",
+ "where": "https://turnlight-asl.vercel.app at 375 px, with the page's own key",
+ "mode": "hands-free",
+ "model": "iris.5.view",
+ "note": "Written down from the test's output: the page's words, not the API's events. The laptop was at 100% processor use.",
+ "told": [
+  "They arrived this morning. We don't need to change the date.",
+  "When they arrived in the morning, we had to change the date.",
+  "They arrived this morning. We don't need to change the date.",
+  "They arrived this morning and we had to change the date."
+ ],
+ "read": [
+  "When they arrived in the morning, we had to change the date.",
+  "They arrived this morning and we had to change the date."
+ ],
+ "outcome": "The light moved, but the words came out wrong."
+}

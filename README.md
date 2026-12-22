@@ -34,9 +34,9 @@ heard; Turnlight then corrects it out loud. In "Ask me first" mode nothing is sa
 - **It notices signing fast.** In five live readings of one clip, signing was noticed 0.8 to 1.6 seconds after the clip started. In the saved run the meeting heard
   "Sam is signing" 0.3 seconds after that. The first translated phrase came after 11 seconds: about 7 while the avatar signed, 1 for the final text, and 3 for the
   pause and the voice.
-- **It can lose a "not".** The avatar signed "We don't need to change the date." The faster model, `iris.5.glance`, read it right in 6 of 8 live readings,
-  and as "we need to" or "we had to" in the other 2. The more careful `iris.5.view` had it right in 6 of 6, so it is now the default. These are small counts, on one clip that we
-  picked because it read well.
+- **It can lose a "not", and then the sentence says the opposite.** The avatar signed "We don't need to change the date" in 16 live readings. In 4 of them IRIS 5
+  read "we need to" or "we had to". It happened with both models, 2 of 8 each: `iris.5.glance` and the more careful `iris.5.view`. View is still the default, because
+  Sign-Speak's own benchmark rates it higher. Our counts are too small to compare them.
 - **So the practice meeting listens too.** It only changes its plan if the words it heard really say so. If they don't, it asks again, and the page
   shows what was signed next to what was heard.
 - **Hands left in the air never stop "signing".** One run got stuck that way. Turnlight now ends the turn after 7 seconds with nothing new, and tells the

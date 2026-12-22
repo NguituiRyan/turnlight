@@ -18,8 +18,8 @@ File names use UTC.
 | `...T08-37-43-stay-in-february.json` | A line without the word "not", five readings. Garbled each time, so not used |
 | `...T08-44-43-careful-model.json` | The first line, five readings with `iris.5.view`. All five right |
 | `...T08-48-58-hands-free.json` | Practice meeting with `iris.5.view`, now the default. The page plays this one as its saved run |
+| `...T09-27-00-live-page-phone.json` | The public page at phone width, `iris.5.view`. The first line was read with the opposite meaning twice, and the page said so |
 | `2026-12-22-speech-times.json` | How long `/audio/speech` took from Nairobi, six calls |
 
-**The line that matters most: "We don't need to change the date."** In live calls with the final clip, `iris.5.glance` kept the "not" in 6 of 8 readings and lost
-it in 2. `iris.5.view` kept it in 6 of 6. That is too few to say how much better one model is. Sign-Speak's own benchmark points the same way.
-We picked these lines because they were read well, so these counts say nothing about signing in general.
+**The line that taught us most: "We don't need to change the date."** In 16 live readings of the final clip the "not" was lost in 4: 2 of 8 with
+`iris.5.glance`, 2 of 8 with `iris.5.view`. We picked these lines because they were read well at first, so these counts say nothing about signing in general.
