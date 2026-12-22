@@ -113,7 +113,7 @@ export class Turnlight {
     if (this.status !== "live") return "off";
     if (engine.muted) return "muted";
     if (engine.held) return "held";
-    return engine.turn?.phrases.find((p) => p.voice === "waiting")?.speakAt === null ? "ask" : engine.phase;
+    return engine.asking ? "ask" : engine.phase;
   }
 
   /** Seconds until the session is paused to save credit. */
@@ -214,14 +214,16 @@ export class Turnlight {
     if (this.session instanceof SavedSession) this.session.play(line, again);
   }
 
+  /** Holding also stops what the signer typed, and it does so again if the voice was on hold already. */
   hold(held: boolean): void {
     this.apply(this.engine.setHeld(held, performance.now()));
+    if (held) this.voice.stop();
     this.changed();
   }
 
   setMode(mode: Settings["mode"]): void {
     this.settings.mode = mode;
-    this.engine.setMode(mode, performance.now());
+    this.apply(this.engine.setMode(mode, performance.now()));
     this.changed();
   }
 
@@ -356,6 +358,7 @@ export class Turnlight {
           const stamp = effect.fix ? null : this.stamp("firstPhraseMs");
           this.voice.say(effect.text, {
             key: effect.key,
+            allowed: () => this.engine.allows(effect.key),
             onStart: () => {
               this.engine.started(effect.key);
               stamp?.();
@@ -389,6 +392,7 @@ export class Turnlight {
   private sayCue(cue: Cue, phrase?: string): void {
     const claim = cue === "claim-first" || cue === "claim";
     this.voice.say(this.cue(cue), {
+      key: cue, // the engine calls back "still" by this name
       onStart: claim ? this.stamp("floorMs") : undefined,
       onEnd: (ok) => {
         if (phrase) this.engine.corrected(phrase, ok);

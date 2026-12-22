@@ -8,6 +8,8 @@ const link = bridge();
 const context = new AudioContext();
 const microphone = context.createGain();
 const voice = context.createGain();
+microphone.gain.value = link.power === "off" ? 1 : 0;
+voice.gain.value = 0;
 let voiceSource: MediaStreamAudioSourceNode | null = null;
 let tracks: MediaStreamTrack[] = [];
 
@@ -45,6 +47,7 @@ function mixed(mic: MediaStreamTrack): MediaStreamTrack {
         voice.disconnect(output);
         MediaStreamTrack.prototype.stop.call(track);
         tracks = tracks.filter((t) => t !== track);
+        follow(); // at once, so that what is being said can't reach the next meeting
       },
     },
     // The meeting may copy the track; a copy must carry the voice too.
@@ -52,6 +55,7 @@ function mixed(mic: MediaStreamTrack): MediaStreamTrack {
   });
   mic.addEventListener("ended", () => track.dispatchEvent(new Event("ended")));
   tracks.push(track);
+  follow();
   return track;
 }
 
@@ -88,10 +92,14 @@ function followSwitch(): void {
 }
 new MutationObserver(followSwitch).observe(link.element, { attributes: true, attributeFilter: ["data-power", "data-own-mic"] });
 
-setInterval(() => {
+function follow(): void {
   const live = tracks.filter((t) => t.readyState === "live");
   link.ready = live.length > 0;
   link.muted = live.length > 0 && live.every((t) => !t.enabled);
+}
+
+setInterval(() => {
+  follow();
   ears.getFloatTimeDomainData(heard);
   if (rms(heard) > 0.012) lastLoud = performance.now();
   link.others = performance.now() - lastLoud < 300;

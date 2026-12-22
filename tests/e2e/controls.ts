@@ -30,20 +30,33 @@ const byThemselves = async () => {
   check("fixing: new phrases still appear, and the typing is kept", (await box.inputValue()) === "They came to me.");
   await page.waitForTimeout(5500);
   check("fixing: nothing is said meanwhile", (await heard()).join("|") === announced, (await heard()).join(" | "));
+  await box.fill("  ");
+  await panel.getByRole("button", { name: "Say this instead" }).click();
+  await page.waitForTimeout(300);
+  check("fixing: an empty box doesn't let the first words go", await box.isVisible());
+  await box.fill("They came to me.");
   await panel.getByRole("button", { name: "Say this instead" }).click();
   await row("They came to me.").getByText("Said, corrected").waitFor({ timeout: 10_000 });
 
-  await page.keyboard.press("Escape");
+  await panel.getByRole("button", { name: "Hold the voice" }).dblclick(); // the second click is a slip
   await panel.getByText("Voice on hold").waitFor({ timeout: 2000 });
   await page.waitForTimeout(5500);
-  check("Escape: nothing more is said", (await heard()).join("|") === [announced, "They came to me."].join("|"), (await heard()).join(" | "));
+  check("Hold, clicked twice: nothing more is said", (await heard()).join("|") === [announced, "They came to me."].join("|"), (await heard()).join(" | "));
+  const typing = panel.getByLabel("Type words for the voice to say");
+  const long = "I can bring the posters tomorrow, and I need somebody who can help me put them up in the hall.";
+  await typing.fill(long);
+  await page.keyboard.press("Enter");
+  await panel.locator(".hears", { hasText: long }).waitFor({ timeout: 10_000 });
+  await page.keyboard.press("Escape");
+  await panel.getByText("Nothing right now").waitFor({ timeout: 700 });
+  check("Escape stops typed words too, though the voice was on hold already", await panel.getByText("Voice on hold").isVisible());
   await panel.getByRole("button", { name: "Not for the meeting" }).click();
   await row("I have them here.").getByText("Not said").waitFor({ timeout: 3000 });
-  await panel.getByLabel("Type words for the voice to say").fill("The posters are here.");
+  await typing.fill("The posters are here.");
   await page.keyboard.press("Enter");
   await page.locator("ol li", { hasText: "The posters are here." }).first().waitFor({ timeout: 10_000 });
   await page.getByText("Oh, that changes things.").waitFor({ timeout: 30_000 });
-  const wanted = [announced, "They came to me.", "The posters are here."];
+  const wanted = [announced, "They came to me.", long, "The posters are here."]; // the long one was cut off
   check("the meeting heard the fix and the typed words, and nothing that was dropped", (await heard()).join("|") === wanted.join("|"), (await heard()).join(" | "));
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/by-themselves.png` });
   check("by themselves: no page errors", errors.length === 0, errors.join(" / "));

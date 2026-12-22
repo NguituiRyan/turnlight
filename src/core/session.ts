@@ -34,9 +34,9 @@ export class SignSession implements Session {
     this.pc = new RTCPeerConnection({ iceServers: grant.secret.ice_servers });
     this.channel = this.pc.createDataChannel("sign-speak-events");
     this.channel.onmessage = (message) => this.receive(String(message.data));
-    this.pc.onconnectionstatechange = () => {
-      if (this.pc.connectionState === "failed") this.close("The connection to Sign-Speak was lost.");
-    };
+    const lost = () => this.close("The connection to Sign-Speak was lost.");
+    this.channel.onclose = lost; // without it nothing would tell us that words had changed
+    this.pc.onconnectionstatechange = () => this.pc.connectionState === "failed" && lost();
   }
 
   static async open(grant: SessionGrant, camera: MediaStreamTrack, handlers: SessionHandlers): Promise<SignSession> {

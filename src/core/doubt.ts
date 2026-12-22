@@ -1,23 +1,34 @@
 // IRIS 5 writes drafts first and then locks the words. When a late draft of a phrase and its locked words disagree about a "not", a day
-// or a number, one of the two is wrong, and the wrong one can turn the sentence around. Turnlight then asks the signer first.
+// or a number, or about where it stands, one of the two is wrong, and the wrong one can turn the sentence around. Turnlight then asks
+// the signer first. Words that are wrong in every draft can't be found this way: only "Ask me first" catches those.
 // How often that helped in our real runs is in runs/README.md.
 
-const NOT = /\b(not|no|never|none|nobody|nothing|without|cannot)\b|n['\u2019]t\b/gi;
+const NOT = /\b(not|no|never|none|nobody|nothing|without|cannot)\b|n['\u2019]t\b/i;
+const NUMBERS = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const WHEN =
   /\b(\d+(?:[.:]\d+)?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|today|tomorrow|yesterday|(?:mon|tues|wednes|thurs|fri|satur|sun)day)s?\b/gi;
 
-const when = (text: string) => [...text.matchAll(WHEN)].map((m) => m[1]!.toLowerCase());
+/** The days and numbers, in order. "Two" and "2" are the same. */
+const when = (text: string) =>
+  [...text.matchAll(WHEN)].map(([, word]) => word!.toLowerCase()).map((word) => (NUMBERS.includes(word) ? `${NUMBERS.indexOf(word) + 2}` : word));
 const count = (text: string) => text.trim().split(/\s+/).length;
-const nots = (text: string) => text.match(NOT)?.length ?? 0;
+/** Where each "not" stands, counted in words. */
+const nots = (text: string) => text.trim().split(/\s+/).flatMap((word, at) => (NOT.test(word) ? [at] : []));
 
 export function disagree(draft: string, final: string): boolean {
   if (!draft.trim()) return false;
   const [before, after] = [nots(draft), nots(final)];
-  if (before > after) return true;
+  if (before.length > after.length) return true;
   // A draft that simply hadn't reached the "not" yet is no disagreement.
-  if (after > before && count(draft) >= count(final) - 1) return true;
-  const [a, b] = [when(draft), when(final)];
-  return a.some((x) => !b.includes(x)) && b.some((x) => !a.includes(x));
+  if (after.length > before.length) return count(draft) >= count(final) - 1 || whenChanged(draft, final);
+  // "Don't pay Sam. Pay Lee." and "Pay Sam. Don't pay Lee."
+  return before.some((at, i) => Math.abs(at - after[i]!) > 1) || whenChanged(draft, final);
+}
+
+/** A day or number of the draft is gone, or another one stands in its place. More of them after it are only new words. */
+function whenChanged(draft: string, final: string): boolean {
+  const now = when(final);
+  return when(draft).some((word, i) => now[i] !== word);
 }
 
 /**

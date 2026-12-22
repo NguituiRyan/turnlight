@@ -1,6 +1,6 @@
 // Loads the add-on in Chromium on a stand-in meeting page: two people on a real WebRTC call, under page rules as strict
 // as Google Meet's (no inline styles or scripts, trusted types). What "the others" hear is measured at their end of the
-// call. It is not Google Meet itself: that needs a signed-in browser. Takes about 80 seconds.
+// call. It is not Google Meet itself: that needs a signed-in browser. Takes about two minutes.
 import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -39,8 +39,8 @@ function play(e) {
   out.play();
   document.body.append(out);
 }
-const [mic] = me.getAudioTracks();
-mine.addTrack(mic, me);
+let [mic] = me.getAudioTracks();
+const sender = mine.addTrack(mic, me);
 await mine.setLocalDescription(await mine.createOffer());
 await theirs.setRemoteDescription(mine.localDescription);
 await theirs.setLocalDescription(await theirs.createAnswer());
@@ -55,6 +55,10 @@ setInterval(() => {
 window.mute = (on) => { mic.enabled = !on; };
 window.ben = (on) => { ben.gain.value = on ? 0.3 : 0; };
 window.leave = () => mic.stop();
+window.join = async () => {
+  [mic] = (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks();
+  await sender.replaceTrack(mic);
+};
 window.micLabel = mic.label;
 document.title = "in the meeting";
 `;
@@ -84,10 +88,11 @@ try {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && !m.text().includes("404") && errors.push(m.text()));
+  const inMeeting = (tab = page) => tab.waitForFunction(() => document.title === "in the meeting", null, { timeout: 15_000 });
   await page.goto(PAGE);
-  await page.waitForFunction(() => document.title === "in the meeting", null, { timeout: 15_000 });
+  await inMeeting();
 
-  type Meeting = { heard: [number, number][]; mute(on: boolean): void; ben(on: boolean): void; leave(): void; micLabel: string };
+  type Meeting = { heard: [number, number][]; mute(on: boolean): void; ben(on: boolean): void; leave(): void; join(): Promise<void>; micLabel: string };
   const now = () => page.evaluate(() => performance.now());
   /** The loudest moment the others heard since `from`. */
   const loudest = (from: number) =>
@@ -148,10 +153,24 @@ try {
   const after = await during(2500);
   check("stopped: the microphone stays silent until the signer chooses", after < 0.002, near(after));
   check("stopped: the call was hung up", app.mock.calls.size === 0);
+
+  await page.reload();
+  await inMeeting();
+  await page.waitForTimeout(500);
+  const reloaded = await during(2500);
+  check("the page is loaded again: the microphone is still silent", reloaded < 0.002, near(reloaded));
+  check("the page is loaded again: the panel says so", await panel.getByText("This page was loaded again").isVisible());
   await panel.getByRole("button", { name: "Use my own microphone" }).click();
   check("the signer is told that their microphone is live", await panel.getByText("Your own microphone is on in this meeting again.").isVisible());
 
   // The session ends without the signer. They must not be live without knowing it.
+  await page.reload();
+  await inMeeting();
+  await page.waitForTimeout(500);
+  const own = await during(2500);
+  check("the page is loaded again after that choice: the microphone is on, as chosen", own > 0.01, near(own));
+  await page.getByRole("button", { name: "Turnlight", exact: true }).click();
+
   const start = async () => {
     await panel.getByRole("button", { name: "Start Turnlight" }).click();
     await panel.getByText("Look at the camera and sign.").waitFor({ timeout: 20_000 });
@@ -176,6 +195,42 @@ try {
   await page.waitForTimeout(300);
   const chosen = await during(2500);
   check("the signer chooses their own microphone: it is back", chosen > 0.01, near(chosen));
+
+  await start();
+  await page.evaluate(() => (window as unknown as Meeting).leave());
+  await panel.getByText("The meeting isn't using your microphone now").waitFor({ timeout: 3000 });
+  await page.evaluate(() => (window as unknown as Meeting).join());
+  await panel.getByText("Look at the camera and sign.").waitFor({ timeout: 3000 });
+  check("another microphone in the same meeting: Turnlight goes on", true);
+
+  // Left in the middle of a sentence, and straight into a meeting with other people.
+  [...app.mock.calls.values()][0]?.play(0);
+  await panel.getByText("Being said now").waitFor({ timeout: 20_000 });
+  const moved = await page.evaluate(async () => {
+    const meeting = window as unknown as Meeting;
+    meeting.leave();
+    history.pushState(null, "", "/another-meeting");
+    const at = performance.now();
+    await meeting.join();
+    return at;
+  });
+  await page.waitForTimeout(3000);
+  const next = await loudest(moved + 300); // what was on the line already doesn't count
+  check("the next meeting hears nothing of the last one", next < 0.002, near(next));
+  check("the next meeting: the signer is told that Turnlight stopped", await panel.getByText("You left the meeting that Turnlight was started in.").isVisible());
+
+  await start();
+  const second = await browser.newPage();
+  await second.goto(PAGE);
+  await inMeeting(second);
+  await second.getByRole("button", { name: "Turnlight", exact: true }).click();
+  await second.getByRole("button", { name: "Start Turnlight" }).click();
+  await second.locator("#turnlight").getByText("Look at the camera and sign.").waitFor({ timeout: 20_000 });
+  await panel.getByText("You started Turnlight in another tab").waitFor({ timeout: 5000 });
+  await page.waitForTimeout(300);
+  const other = await during(1500);
+  check("started in a second tab: the first one stops and is silent", other < 0.002 && app.mock.calls.size === 1, `${near(other)}, ${app.mock.calls.size} call`);
+  await second.close();
 
   await start();
   await page.evaluate(() => (window as unknown as Meeting).leave());

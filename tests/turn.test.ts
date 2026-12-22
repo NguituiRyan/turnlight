@@ -23,14 +23,17 @@ class Rig {
       if (e.do === "cue") this.log.push(`cue:${e.cue}`);
       else if (e.do === "speak" || e.do === "take-back") this.log.push(`${e.do}:${e.text}`);
       else if (e.do === "release") this.log.push(e.quiet ? "release quietly" : "release");
-      else if (e.do !== "stop" || this.endsAt) this.log.push(e.do); // a stop only matters if something sounds
+      else if (e.do !== "stop" || this.stops(e.key)) this.log.push(e.do); // a stop only matters if something sounds
       if (e.do === "cue" && e.cue === "claim-first") this.engine.disclosed = true;
       if (e.do === "speak") {
         this.endsAt = { key: e.key, at: this.now + 1000 };
         this.engine.started(e.key);
       }
-      if (e.do === "stop") this.endsAt = null;
+      if (e.do === "stop" && this.stops(e.key)) this.endsAt = null;
     }
+  }
+  private stops(key: string | null): boolean {
+    return this.endsAt !== null && (key === null || key === this.endsAt.key);
   }
   send(event: ServerEvent): void {
     this.take(this.engine.onEvent(event, this.now));
@@ -125,20 +128,34 @@ describe("hands left in the air", () => {
 });
 
 describe("when the voice fails", () => {
-  it("never shows a phrase as said when nothing was heard, goes on, and can try again", () => {
-    const r = new Rig();
-    r.send(activity("signing"));
-    r.wait(500);
-    r.send(delta([seg("a", "First.", 0, "final"), seg("b", "Second.", 1, "final")]));
-    while (!r.log.includes("speak:First.")) r.wait(100);
-    r.engine.spoken(r.key("First."), r.now, false);
-    const phrase = () => r.engine.turn!.phrases.find((p) => p.text === "First.")!;
-    expect([phrase().voice, phrase().heard]).toEqual(["failed", false]);
-    r.wait(2500);
-    expect(r.log).toContain("speak:Second.");
-    r.engine.approve(r.key("First."), r.now);
-    r.wait(100);
-    expect(r.log.filter((l) => l === "speak:First.")).toHaveLength(2);
+  const halfFailed = () => {
+    const engine = new TurnEngine();
+    engine.onEvent(activity("signing"), 0);
+    engine.tick(500);
+    engine.onEvent(delta([seg("a", "Do not", 0, "final"), seg("b", "share my address.", 1, "final")]), 600);
+    expect(engine.tick(2000)).toEqual([{ do: "speak", key: "item_1:a", text: "Do not" }]);
+    engine.spoken("item_1:a", 2500, false);
+    return engine;
+  };
+
+  it("never shows a phrase as said when nothing was heard, and never says the rest without it", () => {
+    const engine = halfFailed();
+    const first = engine.turn!.phrases[0]!;
+    expect([first.voice, first.heard]).toEqual(["failed", false]);
+    expect(engine.asking).toBe(first);
+    expect(engine.tick(5000)).toEqual([]); // "share my address" would be another sentence
+    engine.approve("item_1:a", 5100);
+    expect(engine.tick(5200)).toEqual([{ do: "speak", key: "item_1:a", text: "Do not" }]);
+    engine.started("item_1:a");
+    engine.spoken("item_1:a", 6000);
+    expect(engine.tick(6100)).toEqual([{ do: "speak", key: "item_1:b", text: "share my address." }]);
+  });
+
+  it("gives a fresh moment to stop the rest when the part before it is dropped", () => {
+    const engine = halfFailed();
+    expect(engine.pull("item_1:a", 5000)).toEqual([]);
+    expect(engine.tick(6100)).toEqual([]);
+    expect(engine.tick(6300)).toEqual([{ do: "speak", key: "item_1:b", text: "share my address." }]);
   });
 });
 
@@ -384,12 +401,30 @@ describe("when the draft and the locked words disagree", () => {
     ["They arrived this", "They arrived this morning.", false],
     ["", "I can't come.", false],
     ["I can bring them", "I can bring them tomorrow.", false],
+    ["Do not pay Sam. Pay Lee.", "Pay Sam. Do not pay Lee.", true],
+    ["Pay Sam 5 and Lee 50.", "Pay Sam 50 and Lee 5.", true],
+    ["Sam comes Monday, Lee comes Friday.", "Sam comes Friday, Lee comes Monday.", true],
+    ["Send 50 boxes.", "Send boxes.", true],
+    ["We need two posters on Friday", "We need 2 posters on Friday.", false],
+    ["We don't have to change it", "So we don't need to change it.", false],
   ])("%s / %s", (draft, final, expected) => {
     expect(disagree(draft, final)).toBe(expected);
   });
 });
 
 describe("checking phrase by phrase", () => {
+  it("remembers the draft of an utterance while another one is read", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "We do not agree", 0, "tentative")], "item_1"));
+    r.send(delta([seg("b", "Next point", 0, "tentative")], "item_2"));
+    r.send(done([seg("c", "We agree.", 0)], "item_1"));
+    r.wait(5000);
+    expect(r.engine.turn!.phrases.map((p) => p.doubt)).toContain("We do not agree");
+    expect(r.log).toEqual(["cue:claim-first"]);
+  });
+
   it("lines a draft up with the phrases it became", () => {
     const phrases = ["They arrived this morning.", "We don't need to change the date."];
     const draft = "They arrived this morning, and we didn't have to change it";
@@ -502,6 +537,120 @@ describe("what the signer stopped stays stopped", () => {
     expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:I agree."]);
   });
 
+  it("words of a dropped signing are still caught after a whole turn has gone by", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(true, r.now));
+    r.wait(500);
+    r.engine.drop(r.now); // nothing was read yet
+    r.send(activity("idle"));
+    r.wait(300);
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(false, r.now));
+    r.wait(500);
+    r.send(activity("idle"));
+    r.send(done([seg("b", "I agree.", 0)], "next"));
+    r.engine.approve(r.key("I agree."), r.now);
+    r.wait(8000);
+    expect(r.engine.phase).toBe("idle");
+    r.send(done([seg("a", "Not now, dear.", 0)], "late"));
+    r.wait(5000);
+    expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:I agree."]);
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("c", "He is ill.", 0, "final")], "later still"));
+    r.wait(5000);
+    expect(r.engine.turn!.phrases.map((p) => p.doubt)).toEqual([""]); // it can't be told apart, so it waits for a yes
+    r.take(r.engine.pull(r.key("He is ill."), r.now));
+    r.wait(60_000);
+    r.send(delta([seg("d", "Fine.", 0, "final")], "a minute later"));
+    r.wait(1500);
+    expect(r.log.at(-1)).toBe("speak:Fine.");
+  });
+
+  it("\"Ask me first\" calls back what hasn't sounded yet, and lets the rest finish", () => {
+    const engine = dispatched();
+    expect(engine.allows("item_1:a")).toBe(true);
+    expect(engine.setMode("ask", 2100)).toEqual([{ do: "stop", key: "still" }, { do: "stop", key: "item_1:a" }]);
+    expect([engine.allows("item_1:a"), engine.asking?.text, engine.tick(6000)]).toEqual([false, "We should cancel.", []]);
+    engine.approve("item_1:a", 6100);
+    expect(engine.tick(6200)).toHaveLength(1);
+    engine.started("item_1:a");
+    engine.setMode("flow", 6300);
+    expect(engine.setMode("ask", 6400)).toEqual([{ do: "stop", key: "still" }]);
+  });
+
+  it("changing an earlier phrase while a sentence sounds doesn't make its unheard end quotable", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(activity("idle"));
+    r.send(done([seg("a", "Hello.", 0)]));
+    r.wait(8000);
+    r.send(activity("signing"));
+    r.wait(500);
+    const secret = "I agree, but don't tell Ben.";
+    r.send(delta([seg("a", secret, 0, "final")], "item_2"));
+    r.wait(1400); // it is being said
+    // "Change" on the earlier phrase: the new words only wait behind it
+    expect(r.engine.correct("item_1:a", "Good morning.", r.now).at(-1)).toMatchObject({ do: "speak", text: "Good morning." });
+    r.take(r.engine.setHeld(true, r.now));
+    r.engine.drop(r.now);
+    r.engine.typed();
+    r.take(r.engine.setHeld(false, r.now));
+    expect(r.engine.pull(r.key(secret), r.now)).toEqual([{ do: "take-back", key: "item_2:a", text: null }]);
+  });
+
+  describe("words that IRIS 5 finishes after the signer was asked about them", () => {
+    const asked = () => {
+      const r = new Rig();
+      r.send(activity("signing"));
+      r.wait(500);
+      r.send(delta([seg("a", "Sell the car", 0, "tentative")], "item_1"));
+      r.send(delta([seg("b", "Then", 0, "tentative")], "item_2"));
+      r.wait(4000);
+      expect(r.engine.asking?.text).toBe("Sell the car");
+      return r;
+    };
+    const finish = (r: Rig) => {
+      r.send(done([seg("z", "Sell the car now.", 0.2)], "item_1"));
+      r.wait(5000);
+    };
+
+    it("asks about the finished words instead", () => {
+      const r = asked();
+      finish(r);
+      expect(r.engine.turn!.phrases.map((p) => p.text)).toEqual(["Then", "Sell the car now."]);
+      expect(r.log).toEqual(["cue:claim-first"]);
+    });
+
+    it("doesn't say them after a no", () => {
+      const r = asked();
+      r.take(r.engine.pull(r.key("Sell the car"), r.now));
+      finish(r);
+      expect(r.log).toEqual(["cue:claim-first"]);
+    });
+
+    it("doesn't say them after the signer put other words in their place", () => {
+      const r = asked();
+      r.engine.edit(r.key("Sell the car"), r.now);
+      finish(r);
+      r.take(r.engine.correct("item_1:a", "Keep the car.", r.now));
+      r.send(done([seg("b", "Then", 0)], "item_2"));
+      r.wait(8000);
+      expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:Keep the car."]);
+    });
+  });
+
+  it("\"Ask them to wait\", pressed twice, is said once", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.take(r.engine.askToWait(r.now));
+    r.take(r.engine.askToWait(r.now + 300));
+    expect(r.log).toEqual(["cue:claim-first", "cue:still"]);
+  });
+
   it("the correction of a sentence that was cut off never repeats it", () => {
     const r = new Rig();
     r.send(activity("signing"));
@@ -594,7 +743,7 @@ describe("nothing gets stuck, and nothing is shown that isn't so", () => {
     r.wait(5000);
     expect(r.engine.turn!.phrases.map((p) => [p.text, p.voice, p.doubt])).toEqual([["The posters are", "waiting", ""], ["I can bring them.", "waiting", null]]);
     r.take(r.engine.pull(r.key("The posters are"), r.now));
-    r.wait(300);
+    r.wait(1300);
     expect(r.log.at(-1)).toBe("speak:I can bring them.");
   });
 

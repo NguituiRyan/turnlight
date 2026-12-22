@@ -57,7 +57,7 @@ async function main(): Promise<void> {
           <a href="https://www.sign-speak.com/legal/customer" target="_blank" rel="noopener">Their terms</a> let them keep it for good and use it to improve their models. I am 13 or over.</span></label>
         <button type="submit">Start Turnlight</button>
         <p class="error" role="alert"></p>
-        <p class="small">It stops when you leave the meeting, and after 10 minutes to save credit. Whenever it stops, nothing is heard from you until you choose.</p>
+        <p class="small">It stops when you leave the meeting, and after 10 minutes to save credit. Your own microphone is silent from the moment you press Start, and it stays silent whenever Turnlight stops, until you choose.</p>
         <p class="small">Reads American Sign Language only. It makes mistakes and does not replace an interpreter.</p>
         <p class="small"><a href="https://rytrix.co.ke" target="_blank" rel="noopener">Built by Rytrix</a></p>
       </form>
@@ -90,6 +90,9 @@ async function main(): Promise<void> {
   let turnlight: Turnlight | null = null;
   let camera: MediaStream | null = null;
   let inMeetingAt = 0;
+  /** The page's address when Turnlight was started. Another one is another meeting, with other people. */
+  let meeting = "";
+  const me = crypto.randomUUID();
   /** Counts the starts, so a camera that opens after its start was given up is closed again. */
   let attempt = 0;
 
@@ -127,32 +130,46 @@ async function main(): Promise<void> {
     open.setAttribute("aria-expanded", "true");
   };
 
+  // The page was reloaded while the signer's microphone was silent, so it still is.
+  if (link.power === "silent") stopped("This page was loaded again, so Turnlight is off.");
+  // One voice for one signer: Hold and Stop in this tab can't reach a second one.
+  chrome.storage.onChanged.addListener(({ running }) => {
+    if (running && running.newValue !== me && link.power === "on") stopped("You started Turnlight in another tab, so it has stopped here.");
+  });
+
+  /** Keeps Turnlight in step with the meeting page. Runs ten times a second, and at once when the meeting takes or drops a microphone. */
+  const follow = (made: Turnlight) => {
+    made.setOthersTalking(link.others);
+    made.setMuted(link.muted || !link.ready); // without a microphone in the meeting, nothing may be on its way to the next one
+    // The panel may be closed, so the button itself says when something needs the signer.
+    const label = made.voiceProblem ? "Not heard" : { muted: "Muted", held: "On hold", ask: "Needs your yes" }[made.look as string] ?? "Turnlight";
+    if (open.dataset.look !== made.look) open.dataset.look = made.look;
+    if (caption.textContent !== label) caption.textContent = label;
+    if (made.settings.mode !== saved.mode) {
+      saved.mode = made.settings.mode; // changed with the panel's own buttons
+      save();
+    }
+    if (link.power !== "on") return;
+    if (made.status === "off") return stopped(made.detail);
+    if (location.pathname !== meeting) return stopped("You left the meeting that Turnlight was started in.");
+    if (link.ready) inMeetingAt = performance.now();
+    else if (performance.now() - inMeetingAt > LEFT_MS) stopped("The meeting has let go of your microphone, so your camera is off too.");
+  };
+  new MutationObserver(() => turnlight && follow(turnlight)).observe(link.element, { attributes: true, attributeFilter: ["data-ready"] });
+
   const build = (): Turnlight => {
     const context = new AudioContext();
     const made = new Turnlight(api, context, saved);
     const out = context.createMediaStreamDestination();
     made.voice.output.connect(out);
     link.element.srcObject = out.stream;
-    made.subscribe(() => {
-      made.setOthersTalking(link.others);
-      made.setMuted(link.muted);
-      // The panel may be closed, so the button itself says when something needs the signer.
-      const label = made.voiceProblem ? "Not heard" : { muted: "Muted", held: "On hold", ask: "Needs your yes" }[made.look as string] ?? "Turnlight";
-      if (open.dataset.look !== made.look) open.dataset.look = made.look;
-      if (caption.textContent !== label) caption.textContent = label;
-      if (made.settings.mode !== saved.mode) {
-        saved.mode = made.settings.mode; // changed with the panel's own buttons
-        save();
-      }
-      if (link.power !== "on") return;
-      if (made.status === "off") return stopped(made.detail);
-      if (link.ready) inMeetingAt = performance.now();
-      else if (performance.now() - inMeetingAt > LEFT_MS) stopped("The meeting has let go of your microphone, so your camera is off too.");
-    });
+    made.subscribe(() => follow(made));
     mountPanel(live, made, {
       onStop: () => stopped(),
       warning: () =>
-        link.muted
+        !link.ready
+          ? "The meeting isn't using your microphone now, so nobody can hear Turnlight."
+          : link.muted
           ? `You are muted in Meet, so nobody can hear Turnlight. Your phrases wait until you unmute. ${link.ownMic ? "Your own microphone will be heard too." : "Your own microphone stays silent."}`
           : "",
     });
@@ -178,8 +195,8 @@ async function main(): Promise<void> {
     }
     const mine = ++attempt;
     startButton.disabled = true;
+    link.power = "silent"; // from this press on, and also if the camera doesn't open
     void (async () => {
-      let on = false;
       try {
         turnlight ??= build();
         turnlight.configure(saved);
@@ -197,16 +214,14 @@ async function main(): Promise<void> {
         live.hidden = false;
         tellMic("");
         inMeetingAt = performance.now();
+        meeting = location.pathname;
         link.ownMic = saved.ownMic;
         link.power = "on";
-        on = true;
+        void chrome.storage.local.set({ running: me });
         await turnlight.start(camera.getVideoTracks()[0]!);
       } catch (problem) {
         if (mine !== attempt) return; // already stopped, and the signer was told why
-        const why = problem instanceof Error ? problem.message : String(problem);
-        if (on) return stopped(why);
-        close(); // it never took over, so the microphone is as it was
-        error.textContent = why;
+        stopped(problem instanceof Error ? problem.message : String(problem));
       }
     })();
   });

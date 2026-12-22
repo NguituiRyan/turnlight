@@ -29,15 +29,15 @@ Built for the [IRIS 5 Hackathon by Sign-Speak](https://www.sign-speak.com/hackat
 | Everything is said | Plays two soft notes. The floor is open | |
 
 **You decide what is said in your name.**
-- **Hold the voice**, with a button or the Escape key: whatever is being said stops, and nothing you sign is said, not even that you are signing. "Not for the meeting" then drops what you signed. Words that come so late that they might belong to it are only said with your yes.
-- **Stop or fix a phrase** before it is said. While you fix one, none of your other words go out.
+- **Hold the voice**, with a button or the Escape key: whatever is being said stops, and nothing you sign is said, not even that you are signing. "Not for the meeting" then drops what you signed. If none of it had been read yet, words that might belong to it are only said with your yes, for a minute.
+- **Stop or fix a phrase** before it is said. While you fix one, none of your other words go out. If the voice fails on a phrase, the rest waits for you: "share my address" without its "do not" is another sentence.
 - **Take back** a phrase the meeting already heard. Turnlight corrects it out loud, and names it if it wasn't the last thing said. If you cut it off, the rest of it is never read out. On hold, the correction waits.
-- **Ask me first**: none of your words are said without your yes, given for each phrase. The meeting is only told that you are signing.
-- **Read two ways:** if a late draft of a phrase and its locked words disagree about a "not", a day or a number, you see both and are asked, in every mode.
+- **Ask me first**: none of your words are said without your yes, given for each phrase. The meeting is only told that you are signing. Switched on in the middle of a turn, it also calls back whatever hasn't sounded yet.
+- **Read two ways:** if a late draft of a phrase and its locked words disagree about a "not", a day or a number, or about where in the sentence it stands, you see both and are asked, in every mode. Words that are wrong in every draft can't be caught this way. Only "Ask me first" stops those.
 - **Type** a name, a number or a whole sentence, and the same voice says it.
 
-**Your own microphone** is silent while the add-on runs, unless you tick "Also send my own microphone". When Turnlight stops, because you pressed Stop or by itself (after ten minutes to
-save credit, when the connection or the credit goes, or when you leave the meeting), it is silent until you choose. The panel opens to tell you.
+**Your own microphone** is silent from the moment you press Start in the add-on, unless you tick "Also send my own microphone". When Turnlight stops, because you pressed Stop or by itself (after ten minutes to
+save credit, when the connection or the credit goes, or when you leave the meeting), it is silent until you choose, even if you load the page again. The panel opens to tell you.
 
 The panel shows every word it says. Turnlight's own announcements are said in the other of Sign-Speak's two voices, so nobody takes them for yours.
 
@@ -114,13 +114,13 @@ Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 GitHub runs all of these against our mock on [every push to main](https://github.com/NguituiRyan/turnlight/actions/workflows/tests.yml), except the live one.
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
-npm test            # 93 tests: turn engine, server, and both sides against those contracts
-npm run test:e2e    # seven browser runs, about nine minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
+npm test            # 110 tests: turn engine, voice, server, and both sides against those contracts
+npm run test:e2e    # seven browser runs, about ten minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
 npm run check:live  # with a real key: plays the practice meeting and saves every event in runs/
 ```
 The browser runs check, among other things, that the signer never gets the light without Turnlight and does with it; that in "Ask me
 first" the meeting hears exactly the approved phrases; that Fix, Escape and "Not for the meeting" really keep the voice silent; that a phrase nobody heard is never shown as said; that readings which say the opposite, or name the wrong
-day, don't count as the right answer; that the microphone stays silent when a session ends by itself; that the signer is told when too few pictures go out; and that with the add-on on, the far end of the call hears Turnlight and not the signer's own microphone.
+day, don't count as the right answer; that the microphone stays silent when a session ends by itself or the page is loaded again; that the next meeting hears nothing of the last one; that the signer is told when too few pictures go out; and that with the add-on on, the far end of the call hears Turnlight and not the signer's own microphone.
 `node tests/e2e/reading.ts` plays a clip to the real API several times, to see how steady the readings are. `node tests/e2e/site.ts` plays the meeting on the public page.
 
 ## Limits
@@ -129,6 +129,7 @@ day, don't count as the right answer; that the microphone stays silent when a se
 - Sign-Speak's terms rule out medical emergencies and diagnosis, contact with police, and loan decisions. You must be 13 or over.
 - Your camera video goes to Sign-Speak, whose [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve
   their models. Turnlight asks before sending it, and its own server keeps no video, sound or text.
+- **One device at a time.** Starting it in a second tab stops the first. But a second computer speaks on its own, and Hold on one doesn't hold the other.
 - No Deaf person has tested it yet. That is the first thing to do next, and it may change how the turn is announced.
 - An announcement interrupts. People who tried Jod (below) found its notifications useful, but wanted fewer interruptions. So Turnlight announces a turn once, speaks up by itself at
   most twice, and is silent on Hold. If you end a hold in the middle of a turn, it announces you again. The long notice, that this is an AI translation, comes with the first turn, and again with the next one after five minutes, for people who join late.

@@ -44,6 +44,8 @@ export function usePractice() {
   const [told, setTold] = useState<Told[]>([]);
   const [, repaint] = useState(0);
   const run = useRef(0);
+  /** One room for the whole visit, also when Start is pressed again while it is being built. */
+  const building = useRef<Promise<Room> | null>(null);
   const camera = useRef<MediaStream | null>(null);
   /** The visitor's own camera is only on while a live meeting uses it. */
   const cameraOff = useCallback(() => {
@@ -112,7 +114,9 @@ export function usePractice() {
       setRunning(mode);
       let at: Room | null = null;
       try {
-        at = room ?? (await build());
+        building.current ??= build();
+        building.current.catch(() => (building.current = null));
+        at = room ?? (await building.current);
         const { turnlight, meeting, sample } = at;
         const script = sampleLines.map((line, i) => ({ ...line, ...saved?.signed?.[i] }));
         for (const line of saved?.signed ?? []) await sample.add(line.id, line.clip);

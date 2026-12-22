@@ -11,6 +11,8 @@ interface Line {
   /** Lets this one line be stopped, whether it is being said or still waiting behind another. */
   key?: string;
   stopped?: boolean;
+  /** Asked at the last moment, when the sound is ready: may this still be said? */
+  allowed?: () => boolean;
   onStart?: () => void;
   onEnd?: (ok: boolean) => void;
 }
@@ -108,6 +110,7 @@ export class VoiceQueue {
       let ok = true;
       try {
         const buffer = line.text === null ? null : await this.load(line.text);
+        if (line.allowed?.() === false) line.stopped = true;
         if (!line.stopped) {
           this.current = line.text;
           line.onStart?.();
