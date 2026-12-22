@@ -32,6 +32,7 @@
 .was { grid-column: 1 / -1; font-size: 15px; color: var(--soft); }
 .phrase.forming .words { color: var(--soft); font-style: italic; }
 .phrase.waiting .state { color: #7a4b00; font-weight: 650; }
+.phrase.failed .state { color: #8c1d18; font-weight: 700; }
 .phrase.speaking .words { font-weight: 700; }
 .phrase.speaking .state { color: var(--deep); font-weight: 700; }
 .phrase.pulled .words { text-decoration: line-through; color: var(--soft); }

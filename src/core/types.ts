@@ -56,6 +56,8 @@ export interface SessionGrant {
   maxMinutes: number;
 }
 
+export const CREDIT_GONE = "Turnlight has used up its Sign-Speak credit for now.";
+
 export type Voice = "default-female" | "default-male";
 /** hands-free: Sign Activity Detection starts and stops recognition. manual: a button does. */
 export type Trigger = "hands-free" | "manual";

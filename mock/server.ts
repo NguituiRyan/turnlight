@@ -37,7 +37,7 @@ class HttpError extends Error {
     super(message);
     this.status = status;
     const type =
-      status === 401 ? "authentication_error" : status === 403 ? "permission_error" : status === 404 ? "not_found_error" : "invalid_request_error";
+      status === 401 ? "authentication_error" : status === 403 ? "permission_error" : status === 404 ? "not_found_error" : status === 429 ? "rate_limit_error" : "invalid_request_error";
     this.body = { type, code, message, ...(param ? { param } : {}) };
   }
 }
@@ -96,6 +96,12 @@ class Call {
     for (const t of this.timers) clearTimeout(t);
     this.live = false;
     setTimeout(() => void this.pc.close(), 100);
+  }
+
+  /** The key's credit budget ran out during the call (docs: Realtime errors). */
+  runOut(): void {
+    this.error("quota_exceeded", "The key's credit budget is used up.", null, true);
+    this.end("quota_exceeded");
   }
 
   /** Hands-free: pretend the camera saw this line being signed. */
@@ -204,6 +210,8 @@ export interface MockServer {
   baseUrl: string;
   key: string;
   calls: Map<string, Call>;
+  /** Set to true to answer as Sign-Speak does when the key's credit budget is used up. */
+  creditGone: boolean;
   close(): Promise<void>;
 }
 
@@ -211,6 +219,7 @@ export async function startMock(port = 8787): Promise<MockServer> {
   const key = "s8k_sk_mock_not_a_real_key";
   const secrets = new Map<string, { config: SessionConfig; expiresAt: number; used: boolean }>();
   const calls = new Map<string, Call>();
+  const mock = { creditGone: false } as MockServer;
   const generations = new Map<string, { created: number; text: string; avatar: string }>();
   const audio = async (name: string) => readFile(new URL(`./audio/${name}.mp3`, import.meta.url));
 
@@ -227,7 +236,7 @@ export async function startMock(port = 8787): Promise<MockServer> {
   });
 
   async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const { pathname } = new URL(req.url ?? "/", "http://mock");
+    const { pathname, searchParams } = new URL(req.url ?? "/", "http://mock");
     if (req.method === "OPTIONS") return send(res, 204, null);
 
     if (pathname === "/__mock/play") {
@@ -285,6 +294,13 @@ export async function startMock(port = 8787): Promise<MockServer> {
     }
 
     if (token !== key) throw new HttpError(401, "invalid_api_key", "The key is malformed, unknown or revoked.");
+
+    if (pathname === "/v1/usage" && req.method === "GET") {
+      if (!searchParams.get("start_time")) throw new HttpError(400, "invalid_parameter", "`start_time` is missing.", "start_time");
+      const row = { start_time: Number(searchParams.get("start_time")), end_time: seconds(), model: null, api_key: null, modality: null, line: null };
+      return send(res, 200, { object: "usage_report", data: [{ ...row, input_seconds: 0, reviewed_seconds: 0, requests: 0, credits: 0 }] });
+    }
+    if (mock.creditGone) throw new HttpError(429, "quota_exceeded", "This key's credit budget is used up.", "key_credits");
 
     if (pathname === "/v1/realtime/client_secrets" && req.method === "POST") {
       const body = (await readJson(req)) as { expires_after_seconds?: number; session?: SessionConfig };
@@ -373,7 +389,7 @@ export async function startMock(port = 8787): Promise<MockServer> {
     server.once("error", reject);
     server.listen(port, resolve);
   });
-  return {
+  Object.assign(mock, {
     server,
     baseUrl: `${origin()}/v1`,
     key,
@@ -383,7 +399,8 @@ export async function startMock(port = 8787): Promise<MockServer> {
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
     },
-  };
+  });
+  return mock;
 }
 
 /** The documented checks on a session config. */

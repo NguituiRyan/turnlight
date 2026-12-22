@@ -4,7 +4,7 @@
 import type { Segment, ServerEvent } from "./types.ts";
 
 export type Phase = "idle" | "signing" | "finishing";
-export type VoiceState = "forming" | "waiting" | "speaking" | "spoken" | "pulled";
+export type VoiceState = "forming" | "waiting" | "speaking" | "spoken" | "pulled" | "failed";
 export type Cue = "claim-first" | "claim" | "still" | "correction";
 
 export interface Phrase {
@@ -135,10 +135,13 @@ export class TurnEngine {
     return out;
   }
 
-  /** The voice finished (or failed) saying a phrase. */
-  spoken(key: string, now: number): void {
+  /** The voice is done with a phrase. `ok` is false when nothing could be said, for example because the credit ran out. */
+  spoken(key: string, now: number, ok = true): void {
     const phrase = this.find(key);
-    if (phrase?.voice === "speaking") phrase.voice = "spoken";
+    if (phrase?.voice === "speaking") {
+      phrase.voice = ok ? "spoken" : "failed";
+      if (!ok) phrase.heard = false;
+    }
     if (this.speaking === key) this.speaking = null;
     this.quietSince = now;
   }
@@ -148,9 +151,10 @@ export class TurnEngine {
     this.others = talking;
   }
 
-  /** "Say it": approve this phrase and any earlier ones still waiting. */
+  /** "Say it": approve this phrase and any earlier ones still waiting. Also tries again after a failure. */
   approve(key: string, now: number): void {
     for (const p of this.turn?.phrases ?? []) {
+      if (p.key === key && p.voice === "failed") p.voice = "waiting";
       if (p.voice === "waiting") p.speakAt = now;
       if (p.key === key) return;
     }
@@ -215,7 +219,7 @@ export class TurnEngine {
     this.signingSince = null;
     this.awaitingFinal = false;
     if (this.phase === "idle") return [];
-    this.speaking = null;
+    this.spoken(this.speaking ?? "", 0); // cut off, but the meeting heard some of it
     return [{ do: "stop" }, ...this.release()];
   }
 

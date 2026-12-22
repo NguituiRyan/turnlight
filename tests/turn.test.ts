@@ -42,6 +42,24 @@ class Rig {
   }
 }
 
+describe("when the voice fails", () => {
+  it("never shows a phrase as said when nothing was heard, goes on, and can try again", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "First.", 0, "final"), seg("b", "Second.", 1, "final")]));
+    while (!r.log.includes("speak:First.")) r.wait(100);
+    r.engine.spoken(r.key("First."), r.now, false);
+    const phrase = () => r.engine.turn!.phrases.find((p) => p.text === "First.")!;
+    expect([phrase().voice, phrase().heard]).toEqual(["failed", false]);
+    r.wait(2500);
+    expect(r.log).toContain("speak:Second.");
+    r.engine.approve(r.key("First."), r.now);
+    r.wait(100);
+    expect(r.log.filter((l) => l === "speak:First.")).toHaveLength(2);
+  });
+});
+
 describe("taking the floor", () => {
   it("announces the signer a quarter of a second after signing starts, before any text exists", () => {
     const r = new Rig();

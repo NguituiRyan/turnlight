@@ -7,7 +7,7 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { build, type Plugin } from "esbuild";
 import { manifest } from "../extension/manifest.ts";
 
-export const PUBLIC_ORIGIN = "https://turnlight.rytrix.co.ke";
+export const PUBLIC_ORIGIN = "https://turnlight-asl.vercel.app";
 
 /** The panel's stylesheet is imported as text with Vite's `?inline`; esbuild needs to be told what that means. */
 const inlineCss: Plugin = {

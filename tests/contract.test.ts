@@ -102,6 +102,18 @@ describe.skipIf(!ready)("against Sign-Speak's published contracts", () => {
     expect(exchanges[1]?.status).toBe(404);
   });
 
+  it("reads the day's use, and answers as documented when the key's credit is gone", async () => {
+    exchanges.length = 0;
+    expect((await handle(new Request("http://turnlight.test/api/session", { method: "POST", body: "{}" }), { ...env, DAILY_CREDITS: "10" }, "usage")).status).toBe(200);
+    expect(exchanges[0]?.path).toBe("/usage");
+    checkExchange(exchanges[0]!);
+    mock.creditGone = true;
+    exchanges.length = 0;
+    expect((await ours("/api/session", {})).status).toBe(429);
+    checkExchange(exchanges[0]!);
+    mock.creditGone = false;
+  });
+
   it("makes avatar clips as a background job", async () => {
     exchanges.length = 0;
     const headers = { Authorization: `Bearer ${mock.key}`, "Content-Type": "application/json" };

@@ -1,20 +1,27 @@
 // Turnlight's own small API, as plain Request -> Response functions. The same code runs in development and on Vercel.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { SessionGrant } from "../src/core/types.ts";
-import { feedback, mintClientSecret, OFFICIAL_BASE, SignSpeakError, speech, type SignSpeakConfig } from "./signspeak.ts";
+import { CREDIT_GONE, type SessionGrant } from "../src/core/types.ts";
+import { creditsSince, feedback, mintClientSecret, OFFICIAL_BASE, SignSpeakError, speech, type SignSpeakConfig } from "./signspeak.ts";
 
 export interface Env {
   SIGN_SPEAK_API_KEY?: string;
   SIGN_SPEAK_BASE_URL?: string;
-  /** When set, a session needs this code. Judges get it with the link. */
+  /** When set, a session needs this code. Judges get it with the link. On Vercel nothing real starts without one. */
   ACCESS_CODE?: string;
+  /** No new sessions once this many credits are used in a day (UTC). The hard cap is the key's own credit limit. */
+  DAILY_CREDITS?: string;
+  /** Count only this key's use towards DAILY_CREDITS, not the whole account's. */
+  SIGN_SPEAK_KEY_ID?: string;
+  /** Set by Vercel itself. */
+  VERCEL?: string;
   MAX_SESSION_MINUTES?: string;
 }
 
 const MAX_SPOKEN = 600; // characters in one spoken phrase
 const PASS_MINUTES = 60;
 const SESSIONS_PER_WINDOW = 12;
+const LINES_PER_PASS = 300;
 const WINDOW_MS = 10 * 60_000;
 const recent = new Map<string, number[]>();
 
@@ -54,7 +61,8 @@ async function startSession(body: Record<string, unknown>, config: SignSpeakConf
   if (env.ACCESS_CODE && !same(String(body.code ?? ""), env.ACCESS_CODE)) {
     return fail(403, "code_needed", "That access code isn't right. Judges: it is in the submission form.");
   }
-  if (!allow(client, Date.now())) return fail(429, "too_many_sessions", "Too many sessions from here. Wait ten minutes and try again.");
+  if (!allow(`session:${client}`, SESSIONS_PER_WINDOW, WINDOW_MS)) return fail(429, "too_many_sessions", "Too many sessions from here. Wait ten minutes and try again.");
+  if (await dayIsSpent(config, env)) return fail(429, "daily_limit", "Turnlight has used up its Sign-Speak credit for today. It starts again at midnight UTC.");
   const secret = await mintClientSecret(config, body.trigger === "manual" ? "manual" : "hands-free", body.pace === "careful" ? "careful" : "faster");
   const grant: SessionGrant = {
     secret,
@@ -68,6 +76,7 @@ async function startSession(body: Record<string, unknown>, config: SignSpeakConf
 
 async function say(body: Record<string, unknown>, config: SignSpeakConfig): Promise<Response> {
   if (!checkPass(config.apiKey, body.pass, Date.now())) return fail(403, "pass_expired", "This session has ended. Start a new one.");
+  if (!allow(`speech:${String(body.pass)}`, LINES_PER_PASS, PASS_MINUTES * 60_000)) return fail(429, "too_many_lines", "This session has said too much. Start a new one.");
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text || text.length > MAX_SPOKEN) return fail(400, "invalid_text", `Send 1 to ${MAX_SPOKEN} characters.`);
   const audio = await speech(config, text, body.voice === "default-male" ? "default-male" : "default-female");
@@ -89,7 +98,9 @@ async function report(body: Record<string, unknown>, config: SignSpeakConfig): P
 export function configFrom(env: Env): SignSpeakConfig | null {
   const apiKey = env.SIGN_SPEAK_API_KEY?.trim();
   if (!apiKey) return null;
-  return { apiKey, baseUrl: (env.SIGN_SPEAK_BASE_URL?.trim() || OFFICIAL_BASE).replace(/\/+$/, "") };
+  const config = { apiKey, baseUrl: (env.SIGN_SPEAK_BASE_URL?.trim() || OFFICIAL_BASE).replace(/\/+$/, "") };
+  // A public page without a code would let anyone spend the credit, so it stays off.
+  return env.VERCEL && !env.ACCESS_CODE && !isMock(config) ? null : config;
 }
 
 /** Anything that isn't Sign-Speak's own host is a mock, whatever it says about itself. */
@@ -118,12 +129,26 @@ function same(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+/** Sign-Speak keeps the count, so this holds however many copies of the server run. */
+async function dayIsSpent(config: SignSpeakConfig, env: Env): Promise<boolean> {
+  const limit = Number(env.DAILY_CREDITS);
+  if (!limit) return false;
+  try {
+    return (await creditsSince(config, new Date().setUTCHours(0, 0, 0, 0), env.SIGN_SPEAK_KEY_ID)) >= limit;
+  } catch (error) {
+    // Judges can still get in: the key's own credit limit stops real overspending.
+    console.error("usage check failed", error instanceof SignSpeakError ? error.status : "no answer");
+    return false;
+  }
+}
+
 /** A light brake per server instance. The hard cap on spending is the key's own credit limit, set in the Sign-Speak portal. */
-function allow(client: string, now: number): boolean {
-  const times = (recent.get(client) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (times.length >= SESSIONS_PER_WINDOW) return false;
+function allow(what: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const times = (recent.get(what) ?? []).filter((t) => now - t < windowMs);
+  if (times.length >= limit) return false;
   times.push(now);
-  recent.set(client, times);
+  recent.set(what, times);
   if (recent.size > 5000) recent.clear();
   return true;
 }
@@ -132,7 +157,7 @@ function explain(error: SignSpeakError): string {
   switch (error.code) {
     case "insufficient_credits":
     case "quota_exceeded":
-      return "Turnlight has used up its Sign-Speak credit for now.";
+      return CREDIT_GONE;
     case "overloaded":
     case "rate_limited":
       return "Sign-Speak is busy. Try again in a moment.";

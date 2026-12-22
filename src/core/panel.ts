@@ -115,6 +115,8 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
           act("Fix", edit),
         ),
       );
+    } else if (phrase.voice === "failed") {
+      row.append(h("span", { class: "actions" }, act("Try again", () => turnlight.approve(phrase.key), "main")));
     } else if (phrase.voice === "speaking" || phrase.voice === "spoken") {
       row.append(h("span", { class: "actions" }, act("Take back", () => turnlight.pull(phrase.key)), act("Fix", edit)));
     }
@@ -128,7 +130,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     const [title, line] = headline(turnlight);
     if (status.textContent !== title) status.textContent = title;
     if (hint.textContent !== line) hint.textContent = line;
-    const warn = turnlight.status === "live" ? (options.warning?.() ?? "") : "";
+    const warn = turnlight.status === "live" ? turnlight.voiceProblem || (options.warning?.() ?? "") : "";
     if (warning.textContent !== warn) warning.textContent = warn;
 
     const lit = Math.min(bars.length, Math.round(voice.level * 60));
@@ -212,5 +214,7 @@ function stateLabel(phrase: Phrase, held: boolean): string {
       return phrase.original ? "Said, corrected" : "Said";
     case "pulled":
       return phrase.heard ? "Taken back" : "Not said";
+    case "failed":
+      return "Couldn't be said";
   }
 }

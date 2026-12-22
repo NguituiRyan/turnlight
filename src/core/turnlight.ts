@@ -1,7 +1,8 @@
 // Ties the pieces together: Sign-Speak session -> turn engine -> voice in the meeting's microphone.
 
 import { cueText } from "./script.ts";
-import { SignSession, type SessionStatus } from "./session.ts";
+import { SavedSession, type Recording } from "./recording.ts";
+import { SignSession, type Session, type SessionHandlers, type SessionStatus } from "./session.ts";
 import { TurnEngine, type Cue, type Effect, type Phrase } from "./turn.ts";
 import type { Pace, SessionGrant, Trigger, Voice } from "./types.ts";
 import { VoiceQueue } from "./voice.ts";
@@ -51,11 +52,15 @@ export class Turnlight {
   billedSeconds = 0;
   timings: TurnTiming[] = [];
   signingByHand = false;
+  /** Set while the voice isn't getting through. The signer can't hear that it is silent, so the panel must say it. */
+  voiceProblem = "";
+  /** The saved run being played, instead of a live call. */
+  saved: Recording | null = null;
 
   private readonly api: Api;
   private readonly listeners = new Set<() => void>();
   private grant: SessionGrant | null = null;
-  private session: SignSession | null = null;
+  private session: Session | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private endsAt = Infinity;
   private signedAt: number | null = null;
@@ -66,7 +71,7 @@ export class Turnlight {
     this.settings = { ...defaultSettings, ...settings };
     this.voice = new VoiceQueue(context, (text) => this.fetchSpeech(text));
     this.voice.onError = (message) => {
-      this.detail = `The voice failed: ${message}`;
+      this.voiceProblem = `The meeting didn't hear that. ${message}`;
       this.changed();
     };
   }
@@ -90,21 +95,24 @@ export class Turnlight {
     return this.grant?.mock ? new URL(this.grant.apiBase).origin : null;
   }
 
-  async start(camera: MediaStreamTrack): Promise<void> {
+  /** Opens a live call, or plays a saved run through the same steps. */
+  async start(camera: MediaStreamTrack, saved: Recording | null = null): Promise<void> {
     this.stop();
     const run = ++this.run;
     this.engine.options.mode = this.settings.mode;
+    this.saved = saved;
+    this.voiceProblem = "";
     this.setStatus("connecting");
     try {
       const { trigger, pace, code } = this.settings;
-      const grant = await this.api.json<SessionGrant>("/api/session", { trigger, pace, code });
+      const grant = saved ? null : await this.api.json<SessionGrant>("/api/session", { trigger, pace, code });
       if (run !== this.run) return;
       this.grant = grant;
-      this.mock = grant.mock;
+      this.mock = saved ? saved.source === "mock" : grant!.mock;
       this.voice.forget();
       // Fetch the announcements now, so taking the floor never waits for the network.
       for (const cue of ["claim-first", "claim", "still", "correction"] as const) void this.voice.prepare(this.cue(cue));
-      const session = await SignSession.open(grant, camera, {
+      const handlers: SessionHandlers = {
         onEvent: (event) => {
           if (run !== this.run) return;
           if (event.type === "usage.update") this.billedSeconds = event.usage.input_seconds;
@@ -116,11 +124,12 @@ export class Turnlight {
         },
         onStatus: (status, detail) => {
           if (run !== this.run) return;
-          if (status === "live") this.endsAt = performance.now() + grant.maxMinutes * 60_000;
+          if (status === "live") this.endsAt = performance.now() + (grant?.maxMinutes ?? 10) * 60_000;
           if (status === "ended") this.finish(detail ?? "");
           else this.setStatus(status, detail);
         },
-      });
+      };
+      const session = saved ? new SavedSession(saved, handlers) : await SignSession.open(grant!, camera, handlers);
       if (run !== this.run) return session.close();
       this.session = session;
       this.timer = setInterval(() => this.tick(), 100);
@@ -151,6 +160,11 @@ export class Turnlight {
     if (this.signingByHand) this.session?.startSigning();
     else this.session?.stopSigning();
     this.changed();
+  }
+
+  /** Saved runs only: the sample signer starts this line now. */
+  replay(line: number): void {
+    if (this.session instanceof SavedSession) this.session.play(line);
   }
 
   hold(held: boolean): void {
@@ -191,7 +205,12 @@ export class Turnlight {
     return cueText(cue, this.settings.name.trim() || "Someone");
   }
 
-  private fetchSpeech(text: string): Promise<ArrayBuffer> {
+  private async fetchSpeech(text: string): Promise<ArrayBuffer> {
+    if (this.saved) {
+      const file = this.saved.speech[text];
+      if (!file) throw new Error("A saved run can't say new words.");
+      return (await fetch(file)).arrayBuffer();
+    }
     return this.api.audio("/api/speech", { text, voice: this.settings.voice, pass: this.grant?.pass });
   }
 
@@ -213,7 +232,7 @@ export class Turnlight {
           this.voice.say(this.cue(effect.cue), undefined, effect.cue.startsWith("claim") ? this.stamp("floorMs") : undefined);
           break;
         case "speak":
-          this.voice.say(effect.text, () => this.engine.spoken(effect.key, performance.now()), this.stamp("firstPhraseMs"));
+          this.voice.say(effect.text, (ok) => this.engine.spoken(effect.key, performance.now(), ok), this.stamp("firstPhraseMs"));
           break;
         case "say":
           this.voice.say(effect.text);
@@ -234,6 +253,7 @@ export class Turnlight {
     const turn = this.engine.turn?.id ?? 0;
     return () => {
       let timing = this.timings.find((t) => t.turn === turn);
+      this.voiceProblem = "";
       if (!timing) this.timings.push((timing = { turn, floorMs: null, firstPhraseMs: null }));
       if (from !== null) timing[field] ??= Math.round(performance.now() - from);
     };

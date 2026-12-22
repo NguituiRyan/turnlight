@@ -59,6 +59,18 @@ export async function feedback(
   return (await call(config, "/feedback", body)).json() as Promise<{ id: string }>;
 }
 
+/** Credits used since a moment, by one key or by the whole account. */
+export async function creditsSince(config: SignSpeakConfig, since: number, keyId?: string): Promise<number> {
+  const query = new URLSearchParams({ start_time: String(Math.floor(since / 1000)), ...(keyId ? { group_by: "api_key" } : {}) });
+  const response = await fetch(`${config.baseUrl}/usage?${query}`, {
+    headers: { Authorization: `Bearer ${config.apiKey}` },
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) throw new SignSpeakError(response.status, {}, response.headers.get("request-id"));
+  const report = (await response.json()) as { data: { api_key?: string | null; credits?: number }[] };
+  return report.data.filter((row) => !keyId || row.api_key === keyId).reduce((sum, row) => sum + (row.credits ?? 0), 0);
+}
+
 /** POST, retrying only what the docs say is safe: 429 rate_limited, 500 and 503. */
 async function call(config: SignSpeakConfig, path: string, body: unknown, headers: Record<string, string> = {}): Promise<Response> {
   for (let attempt = 0; ; attempt++) {

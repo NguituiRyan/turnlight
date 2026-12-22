@@ -2,7 +2,7 @@
 // https://docs.sign-speak.com/guides/realtime step by step. Only the signer's camera is sent: no microphone, and
 // nobody else's video or sound.
 
-import type { ServerEvent, SessionGrant } from "./types.ts";
+import { CREDIT_GONE, type ServerEvent, type SessionGrant } from "./types.ts";
 
 export type SessionStatus = "connecting" | "waiting" | "live" | "ended";
 
@@ -11,7 +11,15 @@ export interface SessionHandlers {
   onStatus(status: SessionStatus, detail?: string): void;
 }
 
-export class SignSession {
+/** What Turnlight needs from a call, live or saved. */
+export interface Session {
+  readonly callId: string | null;
+  startSigning(): void;
+  stopSigning(): void;
+  close(): void;
+}
+
+export class SignSession implements Session {
   status: SessionStatus = "connecting";
   private readonly pc: RTCPeerConnection;
   private readonly channel: RTCDataChannel;
@@ -133,8 +141,10 @@ export class SignSession {
       this.setStatus("live");
     }
     this.handlers.onEvent(event);
-    if (event.type === "error" && event.fatal) this.finish(event.error.message);
-    if (event.type === "session.ended") this.finish();
+    if (event.type === "error" && event.fatal) {
+      this.finish(["quota_exceeded", "insufficient_credits"].includes(event.error.code) ? CREDIT_GONE : event.error.message);
+    }
+    if (event.type === "session.ended") this.finish(event.reason === "quota_exceeded" ? CREDIT_GONE : undefined);
   }
 
   private setStatus(status: SessionStatus, detail?: string): void {

@@ -3,16 +3,19 @@
 // accuracy come from a real run. Uses credit: about a minute of connection for each mode.
 //   node tests/e2e/live.ts            hands-free: does Sign Activity Detection notice the avatar?
 //   node tests/e2e/live.ts --button   started and stopped by button
+//   --publish=public/recording        also saves the run for the page to play when there is no credit left
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { createServer } from "vite";
 import { startMock } from "../../mock/server.ts";
 import { configFrom, isMock } from "../../server/handlers.ts";
+import type { Recording } from "../../src/core/recording.ts";
 import { sampleLines } from "../../src/core/script.ts";
+import type { ServerEvent } from "../../src/core/types.ts";
 import { check, launch } from "./browser.ts";
 
-const { values } = parseArgs({ options: { button: { type: "boolean", default: false }, mock: { type: "boolean", default: false }, out: { type: "string", default: "runs" } } });
+const { values } = parseArgs({ options: { button: { type: "boolean", default: false }, mock: { type: "boolean", default: false }, out: { type: "string", default: "runs" }, publish: { type: "string" } } });
 if (existsSync(".env")) process.loadEnvFile(".env");
 const mock = values.mock ? await startMock(5491) : null;
 if (mock) Object.assign(process.env, { SIGN_SPEAK_API_KEY: mock.key, SIGN_SPEAK_BASE_URL: mock.baseUrl });
@@ -26,10 +29,14 @@ await vite.listen();
 const browser = await launch();
 interface Timed {
   at: number;
-  event: Record<string, unknown> & { type: string };
+  event: ServerEvent;
 }
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const spoken = new Map<string, Promise<Buffer>>();
+  page.on("response", (r) => {
+    if (r.url().endsWith("/api/speech") && r.ok()) spoken.set((r.request().postDataJSON() as { text: string }).text, r.body());
+  });
   await page.addInitScript(() => {
     const events = ((window as unknown as { events: unknown[] }).events = []) as unknown[];
     const make = RTCPeerConnection.prototype.createDataChannel;
@@ -51,8 +58,8 @@ try {
   const events = (await page.evaluate(() => (window as unknown as { events: unknown[] }).events)) as Timed[];
   const said = await page.locator("ol li strong").locator("..").allTextContents();
 
-  const read = events.filter((e) => e.event.type === "slr.transcript.done").map((e) => String(e.event.text));
-  const noticed = events.filter((e) => e.event.type === "slr.started" || e.event.state === "signing").length;
+  const read = events.flatMap(({ event: e }) => (e.type === "slr.transcript.done" ? [e.text] : []));
+  const noticed = events.filter(({ event: e }) => e.type === "slr.started" || (e.type === "sign_activity_detection.activity" && e.state === "signing")).length;
   const run = {
     source: mock ? "mock: scripted, proves nothing about the real API" : "api.sign-speak.com",
     when: new Date().toISOString(),
@@ -66,6 +73,23 @@ try {
   await mkdir(values.out, { recursive: true });
   const file = `${values.out}/${run.when.slice(0, 19).replaceAll(":", "-")}-${run.mode}${mock ? "-mock" : ""}.json`;
   await writeFile(file, JSON.stringify(run, null, 1));
+  if (values.publish && read.length >= 2) {
+    const starts = await page.evaluate(() => [0, 1].map((i) => performance.getEntriesByName(`signing-${i}`)[0]?.startTime ?? 0));
+    const recording: Recording = {
+      source: mock ? "mock" : "sign-speak",
+      when: run.when,
+      name: "Sam",
+      lines: starts.map((from, i) => events.filter(({ at }) => at >= from && at < (starts[i + 1] ?? Infinity)).map(({ at, event }) => ({ at: Math.round(at - from), event }))),
+      speech: {},
+    };
+    await mkdir(values.publish, { recursive: true });
+    for (const [i, [text, sound]] of [...spoken].entries()) {
+      recording.speech[text] = `/recording/${i + 1}.mp3`;
+      await writeFile(`${values.publish}/${i + 1}.mp3`, await sound);
+    }
+    await writeFile(`${values.publish}/run.json`, JSON.stringify(recording, null, 1));
+    console.log(`     Published: ${values.publish}`);
+  }
   check("signing was noticed", noticed > 0, `${noticed} times`);
   check("both lines came back as text", read.length >= 2);
   for (const [i, line] of run.signed.entries()) console.log(`     signed: ${line}\n     read:   ${read[i] ?? "(nothing)"}`);

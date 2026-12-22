@@ -12,5 +12,10 @@ playwright-report/
 *.log
 .DS_Store
 
-# Personal to-do list, kept out of the public repository
+# Planning notes, kept out of the public repository. SUBMISSION.md will hold the judges' access code.
+FACTS.md
+IDEAS.md
+SUBMISSION.md
+VIDEO.md
+GO-LIVE.md
 NEEDS-RYAN.md

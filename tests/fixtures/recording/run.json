@@ -1,0 +1,1217 @@
+{
+ "source": "mock",
+ "when": "2026-12-22T07:39:50.994Z",
+ "name": "Sam",
+ "lines": [
+  [
+   {
+    "at": 10,
+    "event": {
+     "event_id": "evt_5dabdbdd45cd3f4ad5",
+     "client_event_id": null,
+     "type": "sign_activity_detection.activity",
+     "state": "signing"
+    }
+   },
+   {
+    "at": 1523,
+    "event": {
+     "event_id": "evt_a0633cb3b48cd52c4c",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait,",
+     "segments": [
+      {
+       "id": "seg_e929ed1b477a3298e1",
+       "start": 0.3,
+       "end": 0.6,
+       "status": "tentative",
+       "text": "Wait,"
+      }
+     ]
+    }
+   },
+   {
+    "at": 1853,
+    "event": {
+     "event_id": "evt_0f8ab19686fbcecd71",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please.",
+     "segments": [
+      {
+       "id": "seg_901c5667ffa414e6a8",
+       "start": 0.3,
+       "end": 0.933,
+       "status": "tentative",
+       "text": "Wait, please."
+      }
+     ]
+    }
+   },
+   {
+    "at": 2177,
+    "event": {
+     "event_id": "evt_b65e8fc4761d33c4e5",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please.",
+     "segments": [
+      {
+       "id": "seg_41866c9f3976d2a931",
+       "start": 0.3,
+       "end": 1.267,
+       "status": "tentative",
+       "text": "Wait, please."
+      }
+     ]
+    }
+   },
+   {
+    "at": 2510,
+    "event": {
+     "event_id": "evt_b3f57ecad82a37ffd0",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "tentative",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_a8e49204f3dbc12e01",
+       "start": 1.4,
+       "end": 1.6,
+       "status": "tentative",
+       "text": "The"
+      }
+     ]
+    }
+   },
+   {
+    "at": 2842,
+    "event": {
+     "event_id": "evt_0a33fde48f16643950",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "tentative",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_17b96d621e0fe6f682",
+       "start": 1.4,
+       "end": 1.933,
+       "status": "tentative",
+       "text": "The posters"
+      }
+     ]
+    }
+   },
+   {
+    "at": 3177,
+    "event": {
+     "event_id": "evt_40cd7081b63b91564d",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "tentative",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_e7c0b86f3317b8fc8b",
+       "start": 1.4,
+       "end": 2.267,
+       "status": "tentative",
+       "text": "The posters"
+      }
+     ]
+    }
+   },
+   {
+    "at": 3525,
+    "event": {
+     "event_id": "evt_baaad07dc6dd5728b5",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "tentative",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_556d5023383e3d0646",
+       "start": 1.4,
+       "end": 2.6,
+       "status": "tentative",
+       "text": "The posters arrived"
+      }
+     ]
+    }
+   },
+   {
+    "at": 3848,
+    "event": {
+     "event_id": "evt_fd4c4f3044f04e17a1",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "tentative",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_d86fc689afc641d3f3",
+       "start": 1.4,
+       "end": 2.933,
+       "status": "tentative",
+       "text": "The posters arrived this"
+      }
+     ]
+    }
+   },
+   {
+    "at": 4184,
+    "event": {
+     "event_id": "evt_27717044d947a7bad9",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "finalizing",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_81540968d2e60a0ae3",
+       "start": 1.4,
+       "end": 3.267,
+       "status": "tentative",
+       "text": "The posters arrived this"
+      }
+     ]
+    }
+   },
+   {
+    "at": 4523,
+    "event": {
+     "event_id": "evt_d15f4da0372aaa5b72",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning.",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "finalizing",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_766bd820500d304277",
+       "start": 1.4,
+       "end": 3.6,
+       "status": "tentative",
+       "text": "The posters arrived this morning."
+      }
+     ]
+    }
+   },
+   {
+    "at": 4845,
+    "event": {
+     "event_id": "evt_f0a27a83c74d4af69e",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "tentative",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_55a83b5a5e7bc65488",
+       "start": 3.8,
+       "end": 3.933,
+       "status": "tentative",
+       "text": "We"
+      }
+     ]
+    }
+   },
+   {
+    "at": 5183,
+    "event": {
+     "event_id": "evt_58356788a8100e3371",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "tentative",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_ed1e713012e6c813f5",
+       "start": 3.8,
+       "end": 4.267,
+       "status": "tentative",
+       "text": "We do"
+      }
+     ]
+    }
+   },
+   {
+    "at": 5511,
+    "event": {
+     "event_id": "evt_5b9bb03a8b31bd9810",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "tentative",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_ffb674388151feb4f8",
+       "start": 3.8,
+       "end": 4.6,
+       "status": "tentative",
+       "text": "We do not"
+      }
+     ]
+    }
+   },
+   {
+    "at": 5842,
+    "event": {
+     "event_id": "evt_11fae75d57cc2a8cae",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "tentative",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_b9c5a0d7835f241cfb",
+       "start": 3.8,
+       "end": 4.933,
+       "status": "tentative",
+       "text": "We do not need"
+      }
+     ]
+    }
+   },
+   {
+    "at": 6175,
+    "event": {
+     "event_id": "evt_7e30818e535e624508",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "tentative",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_007c0191fcad5e1e1d",
+       "start": 3.8,
+       "end": 5.267,
+       "status": "tentative",
+       "text": "We do not need to"
+      }
+     ]
+    }
+   },
+   {
+    "at": 6508,
+    "event": {
+     "event_id": "evt_dcd58eda99b84677eb",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "finalizing",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_9ef2434b529c12afbc",
+       "start": 3.8,
+       "end": 5.6,
+       "status": "tentative",
+       "text": "We do not need to move"
+      }
+     ]
+    }
+   },
+   {
+    "at": 6846,
+    "event": {
+     "event_id": "evt_1e6ffe00c4ef4094fb",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move the",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "finalizing",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_ebc76d25d36cf63638",
+       "start": 3.8,
+       "end": 5.933,
+       "status": "tentative",
+       "text": "We do not need to move the"
+      }
+     ]
+    }
+   },
+   {
+    "at": 6909,
+    "event": {
+     "event_id": "evt_f375ee2fad0153441e",
+     "client_event_id": null,
+     "type": "sign_activity_detection.activity",
+     "state": "idle"
+    }
+   },
+   {
+    "at": 7183,
+    "event": {
+     "event_id": "evt_0ab86294a7516edf9c",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move the open",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "final",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_377b1cefa6a1f35013",
+       "start": 3.8,
+       "end": 6.267,
+       "status": "tentative",
+       "text": "We do not need to move the open"
+      }
+     ]
+    }
+   },
+   {
+    "at": 7522,
+    "event": {
+     "event_id": "evt_ef54accad69b859961",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move the open day.",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "final",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_32a1f8b41259e148ab",
+       "start": 3.8,
+       "end": 6.6,
+       "status": "tentative",
+       "text": "We do not need to move the open day."
+      }
+     ]
+    }
+   },
+   {
+    "at": 7856,
+    "event": {
+     "event_id": "evt_feb9450413927e0240",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move the open day.",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "final",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_32a1f8b41259e148ab",
+       "start": 3.8,
+       "end": 6.6,
+       "status": "tentative",
+       "text": "We do not need to move the open day."
+      }
+     ]
+    }
+   },
+   {
+    "at": 8177,
+    "event": {
+     "event_id": "evt_6ffbb503cea6b4bb4b",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move the open day.",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "final",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_32a1f8b41259e148ab",
+       "start": 3.8,
+       "end": 6.6,
+       "status": "tentative",
+       "text": "We do not need to move the open day."
+      }
+     ]
+    }
+   },
+   {
+    "at": 8516,
+    "event": {
+     "event_id": "evt_d8b5c14f870e816a7a",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move the open day.",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "final",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_32a1f8b41259e148ab",
+       "start": 3.8,
+       "end": 6.6,
+       "status": "tentative",
+       "text": "We do not need to move the open day."
+      }
+     ]
+    }
+   },
+   {
+    "at": 8822,
+    "event": {
+     "event_id": "evt_e1116222782d51d69f",
+     "client_event_id": null,
+     "type": "slr.transcript.done",
+     "item_id": "item_49cb3512eddd2d624a",
+     "model": "iris.5.glance",
+     "text": "Wait, please. The posters arrived this morning. We do not need to move the open day.",
+     "segments": [
+      {
+       "id": "seg_8cf9c5c0a57192c924",
+       "start": 0.3,
+       "end": 1.4,
+       "status": "final",
+       "text": "Wait, please."
+      },
+      {
+       "id": "seg_4106746660b831ba9a",
+       "start": 1.4,
+       "end": 3.8,
+       "status": "final",
+       "text": "The posters arrived this morning."
+      },
+      {
+       "id": "seg_32a1f8b41259e148ab",
+       "start": 3.8,
+       "end": 6.6,
+       "status": "final",
+       "text": "We do not need to move the open day."
+      }
+     ],
+     "confidence": 0.5
+    }
+   },
+   {
+    "at": 8822,
+    "event": {
+     "event_id": "evt_50d7ec6d982735053f",
+     "client_event_id": null,
+     "type": "usage.update",
+     "usage": {
+      "input_seconds": 6.6
+     }
+    }
+   }
+  ],
+  [
+   {
+    "at": 6,
+    "event": {
+     "event_id": "evt_cfb0e5e234ef4cb5e8",
+     "client_event_id": null,
+     "type": "sign_activity_detection.activity",
+     "state": "signing"
+    }
+   },
+   {
+    "at": 1506,
+    "event": {
+     "event_id": "evt_8f90afd2c482083077",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I",
+     "segments": [
+      {
+       "id": "seg_907680d40cb1583565",
+       "start": 0.3,
+       "end": 0.6,
+       "status": "tentative",
+       "text": "I"
+      }
+     ]
+    }
+   },
+   {
+    "at": 1848,
+    "event": {
+     "event_id": "evt_8ad868b417f6dc0083",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can",
+     "segments": [
+      {
+       "id": "seg_b0813e8f836d5fc0f0",
+       "start": 0.3,
+       "end": 0.933,
+       "status": "tentative",
+       "text": "I can"
+      }
+     ]
+    }
+   },
+   {
+    "at": 2179,
+    "event": {
+     "event_id": "evt_742c20dc7335372cd0",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring",
+     "segments": [
+      {
+       "id": "seg_97779c115f9bb57ac9",
+       "start": 0.3,
+       "end": 1.267,
+       "status": "tentative",
+       "text": "I can bring"
+      }
+     ]
+    }
+   },
+   {
+    "at": 2512,
+    "event": {
+     "event_id": "evt_fa94f9de343c6d861b",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them",
+     "segments": [
+      {
+       "id": "seg_42e2a718c0c19a62c2",
+       "start": 0.3,
+       "end": 1.6,
+       "status": "tentative",
+       "text": "I can bring them"
+      }
+     ]
+    }
+   },
+   {
+    "at": 2840,
+    "event": {
+     "event_id": "evt_23eb5cbe1551b22ce1",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on",
+     "segments": [
+      {
+       "id": "seg_d62aea1ce810d2f1bc",
+       "start": 0.3,
+       "end": 1.933,
+       "status": "tentative",
+       "text": "I can bring them on"
+      }
+     ]
+    }
+   },
+   {
+    "at": 3176,
+    "event": {
+     "event_id": "evt_bdc5c8a895dba70688",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday.",
+     "segments": [
+      {
+       "id": "seg_68753bf6d0036fba6f",
+       "start": 0.3,
+       "end": 2.267,
+       "status": "tentative",
+       "text": "I can bring them on Friday."
+      }
+     ]
+    }
+   },
+   {
+    "at": 3519,
+    "event": {
+     "event_id": "evt_af9b3ec78a76855fac",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "tentative",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_4ec4fbef132485e5ee",
+       "start": 2.4,
+       "end": 2.6,
+       "status": "tentative",
+       "text": "Who"
+      }
+     ]
+    }
+   },
+   {
+    "at": 3846,
+    "event": {
+     "event_id": "evt_d9f89394a6fcabdd0a",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "tentative",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_b495aa9ca1ad7805a0",
+       "start": 2.4,
+       "end": 2.933,
+       "status": "tentative",
+       "text": "Who is"
+      }
+     ]
+    }
+   },
+   {
+    "at": 4176,
+    "event": {
+     "event_id": "evt_5e6d3af11ac493d97e",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "tentative",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_0fe0e6c5ba21a55969",
+       "start": 2.4,
+       "end": 3.267,
+       "status": "tentative",
+       "text": "Who is free to"
+      }
+     ]
+    }
+   },
+   {
+    "at": 4513,
+    "event": {
+     "event_id": "evt_13231875c9f2a0d538",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "tentative",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_dd163ac73bab957a22",
+       "start": 2.4,
+       "end": 3.6,
+       "status": "tentative",
+       "text": "Who is free to help"
+      }
+     ]
+    }
+   },
+   {
+    "at": 4852,
+    "event": {
+     "event_id": "evt_dd51f46d5c7ce61113",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "tentative",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_1bb0b40e904c500385",
+       "start": 2.4,
+       "end": 3.933,
+       "status": "tentative",
+       "text": "Who is free to help me"
+      }
+     ]
+    }
+   },
+   {
+    "at": 5177,
+    "event": {
+     "event_id": "evt_eac66fd4fd6bb7eb28",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me put",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "finalizing",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_65c1bb4ca8dae7ebce",
+       "start": 2.4,
+       "end": 4.267,
+       "status": "tentative",
+       "text": "Who is free to help me put"
+      }
+     ]
+    }
+   },
+   {
+    "at": 5314,
+    "event": {
+     "event_id": "evt_6b17c171ad19032ea3",
+     "client_event_id": null,
+     "type": "sign_activity_detection.activity",
+     "state": "idle"
+    }
+   },
+   {
+    "at": 5512,
+    "event": {
+     "event_id": "evt_9a81840d0deab189c1",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me put them",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "finalizing",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_625f4b711f48100479",
+       "start": 2.4,
+       "end": 4.6,
+       "status": "tentative",
+       "text": "Who is free to help me put them"
+      }
+     ]
+    }
+   },
+   {
+    "at": 5842,
+    "event": {
+     "event_id": "evt_04a3af8581d2dadd72",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me put them up?",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "final",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_bf87fc085c450bdc0b",
+       "start": 2.4,
+       "end": 4.933,
+       "status": "tentative",
+       "text": "Who is free to help me put them up?"
+      }
+     ]
+    }
+   },
+   {
+    "at": 6175,
+    "event": {
+     "event_id": "evt_36fe63c7b2f3d0e1a2",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me put them up?",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "final",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_8b412fc4ddc3e31a88",
+       "start": 2.4,
+       "end": 5,
+       "status": "tentative",
+       "text": "Who is free to help me put them up?"
+      }
+     ]
+    }
+   },
+   {
+    "at": 6505,
+    "event": {
+     "event_id": "evt_83fc3d2741583247c6",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me put them up?",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "final",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_8b412fc4ddc3e31a88",
+       "start": 2.4,
+       "end": 5,
+       "status": "tentative",
+       "text": "Who is free to help me put them up?"
+      }
+     ]
+    }
+   },
+   {
+    "at": 6853,
+    "event": {
+     "event_id": "evt_878a26b09092e64fd6",
+     "client_event_id": null,
+     "type": "slr.transcript.delta",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me put them up?",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "final",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_8b412fc4ddc3e31a88",
+       "start": 2.4,
+       "end": 5,
+       "status": "tentative",
+       "text": "Who is free to help me put them up?"
+      }
+     ]
+    }
+   },
+   {
+    "at": 7223,
+    "event": {
+     "event_id": "evt_6d5197882003746fe5",
+     "client_event_id": null,
+     "type": "slr.transcript.done",
+     "item_id": "item_86e3460104e9d4eac6",
+     "model": "iris.5.glance",
+     "text": "I can bring them on Friday. Who is free to help me put them up?",
+     "segments": [
+      {
+       "id": "seg_f8088a436449319dbb",
+       "start": 0.3,
+       "end": 2.4,
+       "status": "final",
+       "text": "I can bring them on Friday."
+      },
+      {
+       "id": "seg_8b412fc4ddc3e31a88",
+       "start": 2.4,
+       "end": 5,
+       "status": "final",
+       "text": "Who is free to help me put them up?"
+      }
+     ],
+     "confidence": 0.5
+    }
+   },
+   {
+    "at": 7223,
+    "event": {
+     "event_id": "evt_c2bfca863da84251c0",
+     "client_event_id": null,
+     "type": "usage.update",
+     "usage": {
+      "input_seconds": 11.6
+     }
+    }
+   }
+  ]
+ ],
+ "speech": {
+  "Sam is signing. You will hear an AI translation. It can make mistakes.": "/recording/1.mp3",
+  "Sam is signing.": "/recording/2.mp3",
+  "One moment, please. Sam hasn't finished.": "/recording/3.mp3",
+  "Correction. Please ignore that last part.": "/recording/4.mp3",
+  "Wait, please.": "/recording/5.mp3",
+  "The posters arrived this morning.": "/recording/6.mp3",
+  "We do not need to move the open day.": "/recording/7.mp3",
+  "I can bring them on Friday.": "/recording/8.mp3",
+  "Who is free to help me put them up?": "/recording/9.mp3"
+ }
+}

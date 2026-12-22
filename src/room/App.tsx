@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { mountPanel } from "../core/panel.ts";
+import type { Recording } from "../core/recording.ts";
 import type { Turnlight } from "../core/turnlight.ts";
 import type { Person, PracticeMeeting } from "./meeting.ts";
 import { usePractice, type Camera, type Outcome } from "./usePractice.ts";
@@ -52,13 +53,24 @@ function Practice() {
   const [camera, setCamera] = useState<Camera>("sample");
   const [mode, setMode] = useState<"idle" | "mock" | "live" | "off">("idle");
   const [codeNeeded, setCodeNeeded] = useState(false);
-  const { settings, change, room, running, outcome, error } = p;
+  const { settings, change, room, running, outcome, error, recording } = p;
+  const saved = running === "with" || outcome === "heard" ? (room?.turnlight.saved ?? null) : null;
+  const watch = () => {
+    setCamera("sample");
+    void p.start("with", "sample", recording);
+  };
   const stage = useRef<HTMLDivElement>(null);
+  const alert = useRef<HTMLDivElement>(null);
 
   // On a phone the meeting starts below the fold: bring the tiles into view so the light can be seen moving.
   useEffect(() => {
     if (running) stage.current?.scrollIntoView({ block: "start" });
   }, [running]);
+
+  // By then the page has scrolled past the place where a problem is explained.
+  useEffect(() => {
+    if (error) alert.current?.scrollIntoView({ block: "center" });
+  }, [error]);
 
   useEffect(() => {
     fetch("/api/status")
@@ -102,10 +114,26 @@ function Practice() {
       )}
       {mode === "off" && (
         <Note>
-          <strong>Not connected yet.</strong> This copy has no Sign-Speak key. You can run the meeting without Turnlight, but signing can't be read.
+          <strong>Not connected.</strong> This copy can't reach Sign-Speak, so signing can't be read live. You can still run the meeting without Turnlight.
+          {recording && !running && <SavedRun recording={recording} onWatch={watch} />}
         </Note>
       )}
-      {error && <Note alert>{error}</Note>}
+      <div ref={alert}>
+        {error && (
+          <Note alert>
+            {error}
+            {recording && mode !== "off" && <SavedRun recording={recording} onWatch={watch} />}
+          </Note>
+        )}
+      </div>
+      {saved && (
+        <Note>
+          <strong>{saved.source === "mock" ? "Scripted test recording." : `Saved run from ${day(saved.when)}.`}</strong>{" "}
+          {saved.source === "mock"
+            ? "Nothing here was read by the real API."
+            : "IRIS 5 read the signing that day, not now. The phrases and their timing are as they came. The buttons work; only new words can't be spoken."}
+        </Note>
+      )}
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_390px] lg:grid-rows-[auto_1fr] lg:gap-x-5">
         <div ref={stage} className="min-w-0 scroll-mt-3">
@@ -346,7 +374,7 @@ function Result({ outcome, camera, turnlight, mock }: { outcome: Outcome; camera
           <p>
             <strong className="text-lg">The open day stays in February.</strong> The light moved, the talking stopped, and the answer was heard.
           </p>
-          {first && (
+          {first && !turnlight?.saved && (
             <p className="mt-2">
               In this run, the meeting heard the announcement {seconds(first.floorMs)} after signing was noticed
               {first.firstPhraseMs !== null && <>, and the first translated phrase after {seconds(first.firstPhraseMs)}</>}.
@@ -356,6 +384,19 @@ function Result({ outcome, camera, turnlight, mock }: { outcome: Outcome; camera
         </>
       )}
     </div>
+  );
+}
+
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+function SavedRun({ recording, onWatch }: { recording: Recording; onWatch: () => void }) {
+  return (
+    <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <button type="button" onClick={onWatch} className="min-h-12 cursor-pointer rounded-lg border-[1.5px] border-ink bg-paper px-5 py-2.5 font-bold text-ink hover:bg-ground">
+        Watch a saved run
+      </button>
+      <span>The same meeting, as {recording.source === "mock" ? "scripted for tests" : `IRIS 5 read it on ${day(recording.when)}`}.</span>
+    </span>
   );
 }
 

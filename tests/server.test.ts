@@ -101,6 +101,40 @@ describe("speech and feedback", () => {
   });
 });
 
+describe("spending", () => {
+  const spent = (...rows: object[]) => Response.json({ object: "usage_report", data: rows });
+  it("starts nothing real on a public host without an access code", async () => {
+    expect(await code(await post("/api/session", {}, { ...live, VERCEL: "1" }))).toEqual([503, "not_configured"]);
+    expect(upstream).not.toHaveBeenCalled();
+    expect((await post("/api/session", { code: "open-day" }, { ...live, VERCEL: "1", ACCESS_CODE: "open-day" })).status).toBe(200);
+  });
+  it("stops for the day at the daily limit, counting only the page's own key", async () => {
+    const env = { ...live, DAILY_CREDITS: "10", SIGN_SPEAK_KEY_ID: "key_site" };
+    upstream.mockResolvedValueOnce(spent({ api_key: "key_site", credits: 6 }, { api_key: "key_test", credits: 50 }, { api_key: "key_site", credits: 3.9 }));
+    expect((await post("/api/session", {}, env)).status).toBe(200);
+    const query = new URL(upstream.mock.calls[0]![0]).searchParams;
+    expect([Number(query.get("start_time")) % 86400, query.get("group_by")]).toEqual([0, "api_key"]);
+    upstream.mockResolvedValueOnce(spent({ api_key: "key_site", credits: 10 }));
+    expect(await code(await post("/api/session", {}, env))).toEqual([429, "daily_limit"]);
+    upstream.mockResolvedValueOnce(spent({ credits: 7 }, { credits: 4 }));
+    expect(await code(await post("/api/session", {}, { ...live, DAILY_CREDITS: "10" }))).toEqual([429, "daily_limit"]);
+  });
+  it("lets people in when the count can't be read, because the key has its own limit", async () => {
+    upstream.mockResolvedValueOnce(refusal(500, "internal_error"));
+    expect((await post("/api/session", {}, { ...live, DAILY_CREDITS: "10" })).status).toBe(200);
+  });
+  it("stops one session from speaking without end", async () => {
+    const pass = makePass(KEY, Date.now() + 61_000);
+    for (let i = 0; i < 300; i++) await post("/api/speech", { text: "Hello.", pass });
+    expect(await code(await post("/api/speech", { text: "Hello.", pass }))).toEqual([429, "too_many_lines"]);
+  });
+  it("says plainly that the credit is gone", async () => {
+    upstream.mockResolvedValueOnce(refusal(429, "quota_exceeded"));
+    expect(((await (await post("/api/session", {})).json()) as { error: { message: string } }).error.message).toBe("Turnlight has used up its Sign-Speak credit for now.");
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("when something is wrong", () => {
   it("tries again only when that is safe", async () => {
     upstream.mockResolvedValueOnce(refusal(503, "overloaded")).mockResolvedValueOnce(refusal(429, "rate_limited"));

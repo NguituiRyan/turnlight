@@ -1,6 +1,7 @@
 // Runs the practice meeting: who talks when, what the sample signer signs, and when Turnlight is on.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Recording } from "../core/recording.ts";
 import { sampleLines } from "../core/script.ts";
 import { defaultSettings, Turnlight, webApi, type Settings } from "../core/turnlight.ts";
 import { PracticeMeeting, wait } from "./meeting.ts";
@@ -32,9 +33,18 @@ export function usePractice() {
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [error, setError] = useState("");
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [recording, setRecording] = useState<Recording | null>(null);
   const [, repaint] = useState(0);
   const run = useRef(0);
   const camera = useRef<MediaStream | null>(null);
+
+  // A saved run may exist for when there is no credit. Without one the page works as before.
+  useEffect(() => {
+    fetch("/recording/run.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setRecording)
+      .catch(() => {});
+  }, []);
 
   const change = useCallback((patch: Partial<Settings>) => {
     setSettings((old) => {
@@ -70,7 +80,7 @@ export function usePractice() {
   }, [room]);
 
   const start = useCallback(
-    async (mode: "with" | "without", source: Camera) => {
+    async (mode: "with" | "without", source: Camera, saved: Recording | null = null) => {
       const mine = ++run.current;
       const still = () => mine === run.current;
       setError("");
@@ -82,7 +92,7 @@ export function usePractice() {
         const { turnlight, meeting, sample } = at;
         await turnlight.voice.context.resume();
         meeting.reset();
-        turnlight.configure(settings);
+        turnlight.configure(saved ? { ...settings, name: saved.name, trigger: "hands-free" } : settings);
         turnlight.timings = [];
         turnlight.engine.history = [];
 
@@ -98,7 +108,7 @@ export function usePractice() {
         if (!track) throw new Error("No camera picture.");
 
         if (mode === "with") {
-          await turnlight.start(track);
+          await turnlight.start(track, saved);
           while (still() && turnlight.status !== "live") {
             if (turnlight.status === "off") throw new Error(turnlight.detail || "Sign-Speak closed the session.");
             await wait(100);
@@ -106,20 +116,28 @@ export function usePractice() {
         }
         if (!still()) return;
 
+        /** The call can drop in the middle, for example when the credit runs out. Then say so, and claim nothing. */
+        const stillLive = () => {
+          if (mode === "with" && turnlight.status === "off") throw new Error(turnlight.detail || "Sign-Speak closed the session.");
+        };
+        const byButton = mode === "with" && !saved && settings.trigger === "manual";
         const sign = async (index: number) => {
           const line = sampleLines[index];
           if (!line || !still()) return;
-          if (mode === "with" && settings.trigger === "manual") turnlight.toggleSigning();
+          performance.mark(`signing-${index}`); // read by tests/e2e/live.ts
+          if (byButton) turnlight.toggleSigning();
+          else if (mode === "with" && saved) turnlight.replay(index);
           else if (mode === "with" && turnlight.mockOrigin) {
             await fetch(`${turnlight.mockOrigin}/__mock/play`, { method: "POST", body: JSON.stringify({ call_id: turnlight.callId, line: index }) });
           }
           await sample.play(line.id);
-          if (still() && mode === "with" && settings.trigger === "manual") turnlight.toggleSigning();
+          if (still() && byButton) turnlight.toggleSigning();
         };
         const turnOver = async (before: number) => {
           while (still() && turnlight.status === "live" && (turnlight.engine.phase !== "idle" || turnlight.engine.history.length <= before || turnlight.voice.current)) {
             await wait(100);
           }
+          if (still()) stillLive();
           await wait(500);
         };
 
@@ -127,6 +145,7 @@ export function usePractice() {
           if (source === "sample" && line.id === "ben-2") void sign(0);
         });
         if (!still()) return;
+        stillLive();
         if (result === "finished") {
           setOutcome(mode === "without" ? "missed" : "nobody");
           if (mode === "without" || source === "sample") stop();
@@ -151,6 +170,9 @@ export function usePractice() {
       } catch (problem) {
         if (!still()) return;
         at?.meeting.stop();
+        at?.turnlight.stop();
+        for (const t of camera.current?.getTracks() ?? []) t.stop();
+        camera.current = null;
         setRunning(null);
         setError(friendly(problem));
       }
@@ -166,8 +188,8 @@ export function usePractice() {
   }, [room]);
 
   return useMemo(
-    () => ({ settings, change, room, running, outcome, error, stream, start, stop }),
-    [settings, change, room, running, outcome, error, stream, start, stop],
+    () => ({ settings, change, room, running, outcome, error, stream, recording, start, stop }),
+    [settings, change, room, running, outcome, error, stream, recording, start, stop],
   );
 }
 

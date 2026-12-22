@@ -43,6 +43,9 @@ With a key: copy `.env.example` to `.env`, fill in `SIGN_SPEAK_API_KEY`, and run
 **The add-on:** `npm run build:extension`, then load `extension/dist` at chrome://extensions with Developer mode on.
 `TURNLIGHT_ORIGIN=http://localhost:5180` in the environment points it at your own copy.
 
+**On a public host:** a real key is only used if `ACCESS_CODE` is set too, so strangers can't spend the credit. Give that key its own credit
+limit in the Sign-Speak portal: it is the hard cap on everything the code can spend. `DAILY_CREDITS` also stops new sessions for the day.
+
 ## How it is built
 ```
 your camera ──WebRTC──> Sign-Speak (IRIS 5) ──events──> turn engine ──> voice ──> your meeting microphone
@@ -56,6 +59,7 @@ your camera ──WebRTC──> Sign-Speak (IRIS 5) ──events──> turn eng
 - `server/` keeps the key. The browser only gets a one-use client secret and a pass that expires.
 - `src/core/panel.ts` is the signer's panel. The page and the add-on share it.
 - `extension/microphone.ts` gives the meeting its microphone. `extension/content.ts` runs the rest beside it.
+- `src/core/recording.ts` plays a saved run when there is no credit left. The page then says so, and gives the date of the run.
 - `mock/server.ts` stands in for the API.
 
 **Recognition settings:** `iris.5.glance` final, `iris.5.glimpse` interim at 3 a second, 30 frames a second, continuous, with Sign Activity
@@ -71,17 +75,18 @@ Detection starting and stopping it. "More careful" swaps in `iris.5.view`.
 | Ben and Chloe | Recorded with Kokoro. They stop talking once your tile has been lit for 0.6 seconds: that is scripted |
 | The active-speaker light | Real rule on the real sound levels, written for the practice meeting. Real apps have their own rules |
 | The sample signer | Will be Sign-Speak's own avatar. Until those clips exist, a card says "Placeholder signer" |
+| "Watch a saved run" | Not there yet. It will play events saved from the real API. The one in `tests/fixtures/` came from the mock and says so |
 | Google Meet | Not tested yet. The add-on is tested on a stand-in page with a real call between two ends |
 
 ## Tests
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
-npm test            # 39 tests: turn engine, server, and both sides against those contracts
-npm run test:e2e    # four browser runs, about three minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
+npm test            # 46 tests: turn engine, server, and both sides against those contracts
+npm run test:e2e    # five browser runs, about four minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
 npm run check:live  # with a real key: plays the practice meeting and saves every event in runs/
 ```
 The browser runs check, among other things, that the signer never gets the light without Turnlight and does with it; that in "Ask me
-first" the meeting hears exactly the approved phrases; and that with the add-on on, the far end of the call hears Turnlight and
+first" the meeting hears exactly the approved phrases; that a phrase nobody heard is never shown as said; and that with the add-on on, the far end of the call hears Turnlight and
 not the signer's own microphone.
 
 ## Limits
