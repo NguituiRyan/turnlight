@@ -110,16 +110,19 @@ const askFirst = async () => {
   await page.getByText("The open day stays in February.").waitFor({ timeout: 40_000 });
 
   const said = (await captions()).filter((c) => /^(Sam|Turnlight)/.test(c)).map((c) => c.replace(/^(Sam, by Turnlight|Turnlight): /, ""));
+  const lines = said.filter((s) => !s.startsWith("One moment") && !s.startsWith("(two soft notes"));
+  // Taken back while it sounded, so its caption ends where the voice did.
+  const takenBack = lines[4] ?? "";
+  check("the caption of what was taken back claims no more than was heard", takenBack.endsWith(" \u2026") && "I can bring them tomorrow.".startsWith(takenBack.slice(0, -2)), takenBack);
   const wanted = [
     "Sam is signing. You will hear an AI translation. It can make mistakes.",
     "They arrived",
     "The posters are already here.",
     "Sam is signing.",
-    "I can bring them tomorrow.",
+    takenBack,
     "Correction. Please ignore that last part.",
     "Who is free to help me put them up?",
   ];
-  const lines = said.filter((s) => !s.startsWith("One moment") && !s.startsWith("(two soft notes"));
   check("the end of each turn is captioned too", said.filter((s) => s.startsWith("(two soft notes")).length === 2);
   check("the meeting heard exactly what the signer approved", lines.join("|") === wanted.join("|"), lines.join(" | "));
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
