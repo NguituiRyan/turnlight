@@ -23,17 +23,17 @@ try {
   await panel.getByText("You have the floor").waitFor({ timeout: 2000 });
   check("with a button: signing starts and the floor is taken", true);
 
-  await row("Wait, please.").getByText("Waiting for you").waitFor({ timeout: 15_000 });
+  await row("They arrived").getByText("Waiting for you").waitFor({ timeout: 15_000 });
   await page.waitForTimeout(2000);
-  check("ask first: nothing is said without a yes", !(await captions()).some((c) => c.includes("Wait, please.")));
+  check("ask first: nothing is said without a yes", !(await captions()).some((c) => c.includes("They arrived")));
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/ask-phone.png` });
-  await row("Wait, please.").getByRole("button", { name: "Say it", exact: true }).click();
-  await row("Wait, please.").getByText("Said", { exact: true }).waitFor({ timeout: 8000 });
+  await row("They arrived").getByRole("button", { name: "Say it", exact: true }).click();
+  await row("They arrived").getByText("Said", { exact: true }).waitFor({ timeout: 8000 });
 
-  await row("The posters arrived").getByRole("button", { name: "Don't say it" }).click({ timeout: 15_000 });
-  await row("The posters arrived").getByText("Not said").waitFor();
+  await row("this morning.").getByRole("button", { name: "Don't say it" }).click({ timeout: 15_000 });
+  await row("this morning.").getByText("Not said").waitFor();
 
-  await row("We do not need").getByRole("button", { name: "Fix" }).click({ timeout: 15_000 });
+  await row("We don't need").getByRole("button", { name: "Fix" }).click({ timeout: 15_000 });
   await panel.getByLabel("What you meant").fill("The posters are already here.");
   await panel.getByText("Also send this fix to Sign-Speak").click();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/fix-phone.png` });
@@ -41,18 +41,18 @@ try {
   await row("The posters are already here.").getByText("Said, corrected").waitFor({ timeout: 10_000 });
   check("fix: the correction went to Sign-Speak's feedback endpoint", feedback.join() === "200", feedback.join());
 
-  await row("I can bring them on Friday.").getByRole("button", { name: "Say it", exact: true }).click({ timeout: 40_000 });
-  await row("I can bring them on Friday.").getByRole("button", { name: "Take back" }).click({ timeout: 15_000 });
+  await row("I can bring them tomorrow.").getByRole("button", { name: "Say it", exact: true }).click({ timeout: 40_000 });
+  await row("I can bring them tomorrow.").getByRole("button", { name: "Take back" }).click({ timeout: 15_000 });
   await row("Who is free").getByRole("button", { name: "Say it", exact: true }).click({ timeout: 15_000 });
   await page.getByText("The open day stays in February.").waitFor({ timeout: 40_000 });
 
   const said = (await captions()).filter((c) => c.startsWith("Sam")).map((c) => c.replace("Sam, by Turnlight: ", ""));
   const wanted = [
     "Sam is signing. You will hear an AI translation. It can make mistakes.",
-    "Wait, please.",
+    "They arrived",
     "The posters are already here.",
     "Sam is signing.",
-    "I can bring them on Friday.",
+    "I can bring them tomorrow.",
     "Correction. Please ignore that last part.",
     "Who is free to help me put them up?",
   ];

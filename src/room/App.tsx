@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { mountPanel } from "../core/panel.ts";
 import type { Recording } from "../core/recording.ts";
 import type { Turnlight } from "../core/turnlight.ts";
 import type { Person, PracticeMeeting } from "./meeting.ts";
-import { usePractice, type Camera, type Outcome } from "./usePractice.ts";
+import { usePractice, type Camera, type Outcome, type Told } from "./usePractice.ts";
 
 const REPO = "https://github.com/NguituiRyan/turnlight";
 
@@ -138,7 +138,7 @@ function Practice() {
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_390px] lg:grid-rows-[auto_1fr] lg:gap-x-5">
         <div ref={stage} className="min-w-0 scroll-mt-3">
           <Tiles meeting={room?.meeting ?? null} stream={p.stream} name={settings.name} camera={camera} />
-          <Result outcome={outcome} camera={camera} turnlight={room?.turnlight ?? null} mock={mode === "mock"} />
+          <Result outcome={outcome} camera={camera} turnlight={room?.turnlight ?? null} mock={mode === "mock"} told={p.told} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:row-span-2">
           {running === "with" && room ? <Panel turnlight={room.turnlight} /> : null}
@@ -231,8 +231,8 @@ function Setup({
             value={settings.pace}
             onChange={(pace) => change({ pace })}
             options={[
-              ["faster", "Faster", "Speaks sooner (IRIS 5 Glance)"],
-              ["careful", "More careful", "Waits longer (IRIS 5 View)"],
+              ["careful", "More careful", "Reads more before it speaks (IRIS 5 View)"],
+              ["faster", "Faster", "Speaks sooner, with more mistakes (IRIS 5 Glance)"],
             ]}
           />
         </div>
@@ -291,7 +291,7 @@ function Tiles({ meeting, stream, name, camera }: { meeting: PracticeMeeting | n
   const you = name.trim() || "You";
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Tile person="You" active={active} label={camera === "sample" ? `${you} (sample signer)` : `${you} (you)`} wide>
+      <Tile person="You" active={active} label={camera === "sample" ? `${you} (avatar)` : `${you} (you)`} wide>
         <video ref={video} autoPlay muted playsInline className={`size-full object-cover ${stream ? "" : "invisible"} ${camera === "mine" ? "-scale-x-100" : ""}`} />
         {!stream && <p className="absolute inset-0 grid place-items-center p-6 text-center text-white">The meeting hasn't started.</p>}
       </Tile>
@@ -351,7 +351,7 @@ function Captions({ meeting, name }: { meeting: PracticeMeeting | null; name: st
   );
 }
 
-function Result({ outcome, camera, turnlight, mock }: { outcome: Outcome; camera: Camera; turnlight: Turnlight | null; mock: boolean }) {
+function Result({ outcome, camera, turnlight, mock, told }: { outcome: Outcome; camera: Camera; turnlight: Turnlight | null; mock: boolean; told: Told[] }) {
   if (!outcome) return null;
   const seconds = (ms: number | null) => (ms === null ? null : `${(ms / 1000).toFixed(1)} s`);
   const first = turnlight?.timings[0];
@@ -369,6 +369,12 @@ function Result({ outcome, camera, turnlight, mock }: { outcome: Outcome; camera
           {camera === "mine" ? "Try again with your hands and face in view, or choose" : "Try again, or choose"} "With a button" under More settings.
         </p>
       )}
+      {outcome === "unclear" && (
+        <p>
+          <strong className="text-lg">The light moved, but the words came out wrong.</strong> The meeting stopped and listened, and still didn't get the answer. In a
+          real meeting you would see the wrong words first: press Fix, or choose "Ask me first".
+        </p>
+      )}
       {outcome === "heard" && (
         <>
           <p>
@@ -382,6 +388,18 @@ function Result({ outcome, camera, turnlight, mock }: { outcome: Outcome; camera
             </p>
           )}
         </>
+      )}
+      {told.length > 0 && (
+        <dl className="mt-3 grid gap-x-3 gap-y-1 border-t border-line pt-3 text-base sm:grid-cols-[auto_1fr]" data-testid="told">
+          {told.map(({ signed, heard }, i) => (
+            <Fragment key={i}>
+              <dt className={`font-semibold ${i ? "mt-2" : ""}`}>The avatar was given</dt>
+              <dd className={i ? "sm:mt-2" : ""}>{signed}</dd>
+              <dt className="font-semibold">The meeting heard</dt>
+              <dd>{heard || "(nothing)"}</dd>
+            </Fragment>
+          ))}
+        </dl>
       )}
     </div>
   );

@@ -40,6 +40,8 @@ export interface TurnOptions {
   releaseAfterMs: number;
   /** Give up waiting for the final text after this long. */
   finalTimeoutMs: number;
+  /** Hands-free only: end the turn when "signing" goes on this long with nothing new read, for example with the hands left in the air. */
+  stallMs: number;
   /** Someone must talk over the signer for this long before the "still signing" cue. */
   overlapMs: number;
   /** Least time between two "still signing" cues. */
@@ -52,6 +54,7 @@ export const defaultOptions: TurnOptions = {
   claimAfterMs: 250,
   releaseAfterMs: 1800,
   finalTimeoutMs: 9000,
+  stallMs: 7000,
   overlapMs: 1500,
   stillEveryMs: 12000,
 };
@@ -61,6 +64,7 @@ export type Effect =
   | { do: "speak"; key: string; text: string }
   | { do: "say"; text: string }
   | { do: "stop" }
+  | { do: "finish" }
   | { do: "release" };
 
 const STILL_PER_TURN = 2;
@@ -71,6 +75,8 @@ export class TurnEngine {
   history: Turn[] = [];
   held = false;
   options: TurnOptions;
+  /** The last turn was ended because nothing new was read, though the camera still saw signing. */
+  stalled = false;
 
   private signing = false;
   private signingSince: number | null = null;
@@ -82,6 +88,9 @@ export class TurnEngine {
   private lastStill = -Infinity;
   private stillCount = 0;
   private turnCount = 0;
+  private detected = false;
+  private lastText = "";
+  private changedAt = 0;
 
   constructor(options: Partial<TurnOptions> = {}) {
     this.options = { ...defaultOptions, ...options };
@@ -91,6 +100,8 @@ export class TurnEngine {
   onEvent(event: ServerEvent, now: number): Effect[] {
     switch (event.type) {
       case "sign_activity_detection.activity":
+        this.detected = true;
+        this.stalled = false;
         return event.state === "signing" ? this.signingStarted(now) : this.signingStopped(now);
       case "slr.started":
         return this.signingStarted(now);
@@ -128,6 +139,10 @@ export class TurnEngine {
       this.othersSince = null;
     }
 
+    if (this.phase === "signing" && this.detected && now - this.changedAt >= this.options.stallMs) {
+      this.stalled = true;
+      out.push(...this.signingStopped(now), { do: "finish" });
+    }
     if (this.phase === "finishing") {
       if (this.awaitingFinal && now - this.quietSince >= this.options.finalTimeoutMs) this.awaitingFinal = false;
       if (!this.pending() && now - this.quietSince >= this.options.releaseAfterMs) out.push(...this.release());
@@ -257,6 +272,8 @@ export class TurnEngine {
     this.stillCount = 0;
     this.othersSince = null;
     this.quietSince = now;
+    this.changedAt = now;
+    this.lastText = "";
     return [{ do: "cue", cue: this.turnCount === 1 ? "claim-first" : "claim" }];
   }
 
@@ -281,6 +298,9 @@ export class TurnEngine {
     }
     if (this.phase === "idle" || !this.turn) return out;
     this.quietSince = now;
+    const text = words.map((s) => s.text).join(" ");
+    if (text !== this.lastText) this.changedAt = now;
+    this.lastText = text;
 
     const prefix = `${itemId}:`;
     const others = this.turn.phrases.filter((p) => !p.key.startsWith(prefix));

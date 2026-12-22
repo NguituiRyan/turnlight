@@ -1,8 +1,9 @@
 // Records every fixed line with the local Kokoro voice: the two hearing people in the practice meeting (public/voices)
 // and the mock's stand-in speech (mock/audio). Needs Python with kokoro-onnx, and ffmpeg.
-//   KOKORO_PYTHON=... node scripts/make-voices.ts
+//   KOKORO_PYTHON=... node scripts/make-voices.ts        only the lines that have no recording yet; --all for every line
 
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { slug } from "../mock/server.ts";
@@ -16,7 +17,7 @@ const jobs = [
     const text = cueText(c, "Sam");
     return { text, voice: "af_heart", out: `mock/audio/${slug(text)}.mp3` };
   }),
-];
+].filter((job) => process.argv.includes("--all") || !existsSync(job.out));
 const python = String.raw`
 import json, subprocess, sys
 from kokoro_onnx import Kokoro

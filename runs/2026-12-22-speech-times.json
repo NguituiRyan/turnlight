@@ -1,0 +1,43 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T08:52:12Z",
+ "what": "POST /audio/speech from Nairobi, one call at a time",
+ "calls": [
+  {
+   "text": "Sam is signing.",
+   "first_byte_ms": 2028,
+   "all_ms": 2029,
+   "bytes": 6768
+  },
+  {
+   "text": "They arrived this morning, so we don't need to change the date.",
+   "first_byte_ms": 2765,
+   "all_ms": 2765,
+   "bytes": 16128
+  },
+  {
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "first_byte_ms": 2120,
+   "all_ms": 2120,
+   "bytes": 17568
+  },
+  {
+   "text": "Sam is signing.",
+   "first_byte_ms": 1540,
+   "all_ms": 1540,
+   "bytes": 7056
+  },
+  {
+   "text": "They arrived this morning, so we don't need to change the date.",
+   "first_byte_ms": 2088,
+   "all_ms": 2088,
+   "bytes": 17424
+  },
+  {
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "first_byte_ms": 2570,
+   "all_ms": 2571,
+   "bytes": 17136
+  }
+ ]
+}

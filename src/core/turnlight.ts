@@ -26,7 +26,7 @@ export const defaultSettings: Settings = {
   name: "Sam",
   voice: "default-female",
   trigger: "hands-free",
-  pace: "faster",
+  pace: "careful", // it speaks in someone's name, so the more accurate model comes first
   mode: "flow",
   code: "",
 };
@@ -65,6 +65,7 @@ export class Turnlight {
   private endsAt = Infinity;
   private signedAt: number | null = null;
   private run = 0;
+  private readonly fetched = new Set<string>();
 
   constructor(api: Api, context: AudioContext, settings: Partial<Settings> = {}) {
     this.api = api;
@@ -217,6 +218,12 @@ export class Turnlight {
   private tick(): void {
     const now = performance.now();
     this.apply(this.engine.tick(now));
+    // Fetch each phrase during the pause before it is spoken, so the meeting doesn't wait for the network as well.
+    for (const phrase of this.engine.turn?.phrases ?? []) {
+      if (phrase.voice !== "waiting" || phrase.speakAt === null || this.fetched.has(phrase.text)) continue;
+      this.fetched.add(phrase.text);
+      void this.voice.prepare(phrase.text);
+    }
     this.voice.readLevel();
     if (now > this.endsAt && this.engine.phase === "idle") {
       this.stop(`Paused after ${this.grant?.maxMinutes} minutes to save credit. Start again to go on.`);
@@ -239,6 +246,9 @@ export class Turnlight {
           break;
         case "stop":
           this.voice.stop();
+          break;
+        case "finish":
+          this.session?.stopSigning();
           break;
         case "release":
           this.voice.chime();

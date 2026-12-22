@@ -1,0 +1,39 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T08:44:43.096Z",
+ "model": "iris.5.view",
+ "trigger": "hands-free",
+ "signer": "Sign-Speak's avatar",
+ "readings": [
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 952,
+   "finalMs": 9474,
+   "text": "They arrived this morning, so we don't need to change the date."
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 859,
+   "finalMs": 8122,
+   "text": "They arrived this morning, so we don't need to change the date."
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 1631,
+   "finalMs": 8095,
+   "text": "They arrived this morning, and we don't need to change the date."
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 838,
+   "finalMs": 7898,
+   "text": "They arrived this morning and we don't need to change the date."
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 836,
+   "finalMs": 8757,
+   "text": "They arrived this morning, so we don't need to change the date."
+  }
+ ]
+}

@@ -9,8 +9,9 @@ phrase, and holds your turn until the last phrase is out.
 
 Built for the [IRIS 5 Hackathon by Sign-Speak](https://www.sign-speak.com/hackathon), December 2026.
 
-> **Where it stands (22 Dec 2026).** Everything runs end to end against a mock of the Sign-Speak API. It has not yet run against
-> the real API, because the key is still to come. No real signing has been read so far, and nothing here claims otherwise.
+> **Where it stands (22 Dec 2026).** The practice meeting runs from start to finish on the real Sign-Speak API, hands-free. The signer
+> in it is Sign-Speak's own avatar, so this shows the path working, not how well real people are read. No person's signing has been tested yet,
+> and the add-on has not been in a real Google Meet. The runs are in [`runs/`](runs/README.md), including ones that went wrong.
 
 ## Two ways to use it
 - **A practice meeting** in the browser. Two recorded voices are about to decide something wrong, and you know the answer. Run it
@@ -28,6 +29,18 @@ Built for the [IRIS 5 Hackathon by Sign-Speak](https://www.sign-speak.com/hackat
 
 **You decide what is said in your name.** You can hold the voice, stop a phrase, fix its words, or take back one the meeting already
 heard; Turnlight then corrects it out loud. In "Ask me first" mode nothing is said without your yes. You see every word it says.
+
+## What the real API showed us
+- **It notices signing fast.** In five live readings of one clip, signing was noticed 0.8 to 1.6 seconds after the clip started. In the saved run the meeting heard
+  "Sam is signing" 0.3 seconds after that. The first translated phrase came after 11 seconds: about 7 while the avatar signed, 1 for the final text, and 3 for the
+  pause and the voice.
+- **It can lose a "not".** The avatar signed "We don't need to change the date." The faster model, `iris.5.glance`, read it right in 6 of 8 live readings,
+  and as "we need to" or "we had to" in the other 2. The more careful `iris.5.view` had it right in 6 of 6, so it is now the default. These are small counts, on one clip that we
+  picked because it read well.
+- **So the practice meeting listens too.** It only changes its plan if the words it heard really say so. If they don't, it asks again, and the page
+  shows what was signed next to what was heard.
+- **Hands left in the air never stop "signing".** One run got stuck that way. Turnlight now ends the turn after 7 seconds with nothing new, and tells the
+  signer. The stuck run is one of the tests.
 
 ## Run it
 You need Node 22.18 or newer.
@@ -62,8 +75,8 @@ your camera ──WebRTC──> Sign-Speak (IRIS 5) ──events──> turn eng
 - `src/core/recording.ts` plays a saved run when there is no credit left. The page then says so, and gives the date of the run.
 - `mock/server.ts` stands in for the API.
 
-**Recognition settings:** `iris.5.glance` final, `iris.5.glimpse` interim at 3 a second, 30 frames a second, continuous, with Sign Activity
-Detection starting and stopping it. "More careful" swaps in `iris.5.view`.
+**Recognition settings:** `iris.5.view` final, `iris.5.glimpse` interim at 3 a second, 30 frames a second, continuous, with Sign Activity
+Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 
 ## What is real and what is not
 | Part | State |
@@ -74,24 +87,25 @@ Detection starting and stopping it. "More careful" swaps in `iris.5.view`.
 | Turnlight's voice in Test mode | Lines recorded with Kokoro, a local voice. With a key it is Sign-Speak's `/audio/speech` |
 | Ben and Chloe | Recorded with Kokoro. They stop talking once your tile has been lit for 0.6 seconds: that is scripted |
 | The active-speaker light | Real rule on the real sound levels, written for the practice meeting. Real apps have their own rules |
-| The sample signer | Will be Sign-Speak's own avatar, not a person. It can show the whole path working, but not how well real people are read. Until those clips exist, a card says "Placeholder signer" |
-| "Watch a saved run" | Not there yet. It will play events saved from the real API. The one in `tests/fixtures/` came from the mock and says so |
+| The sample signer | Sign-Speak's own avatar, not a person. Its two clips were made with `/sign/generations`, from lines we chose after trying sixteen wordings. With a key, IRIS 5 reads them live |
+| "Watch a saved run" | Real events and Sign-Speak's voice, saved from the real API on 22 December 2026. The one in `tests/fixtures/` came from the mock and says so |
 | Google Meet | Not tested yet. The add-on is tested on a stand-in page with a real call between two ends |
 
 ## Tests
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
-npm test            # 46 tests: turn engine, server, and both sides against those contracts
-npm run test:e2e    # five browser runs, about four minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
+npm test            # 52 tests: turn engine, server, and both sides against those contracts
+npm run test:e2e    # seven browser runs, about eight minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
 npm run check:live  # with a real key: plays the practice meeting and saves every event in runs/
 ```
 The browser runs check, among other things, that the signer never gets the light without Turnlight and does with it; that in "Ask me
-first" the meeting hears exactly the approved phrases; that a phrase nobody heard is never shown as said; and that with the add-on on, the far end of the call hears Turnlight and
-not the signer's own microphone.
+first" the meeting hears exactly the approved phrases; that a phrase nobody heard is never shown as said; that a wrong reading never counts as the
+right answer; and that with the add-on on, the far end of the call hears Turnlight and not the signer's own microphone.
+`node tests/e2e/reading.ts` plays a clip to the real API several times, to see how steady the readings are.
 
 ## Limits
 - It reads **American Sign Language only**. Other sign languages, such as Kenyan Sign Language, are different languages.
-- It is **not an interpreter**. The translation is made by a machine and can be wrong.
+- It is **not an interpreter**. The translation is made by a machine and can be wrong, even saying the opposite.
 - Sign-Speak's terms rule out medical emergencies and diagnosis, contact with police, and loan decisions. You must be 13 or over.
 - Your camera video goes to Sign-Speak, whose [terms](https://www.sign-speak.com/legal/customer) let them keep it and use it to improve
   their models. Turnlight asks before sending it, and its own server keeps no video, sound or text.

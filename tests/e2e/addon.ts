@@ -131,7 +131,7 @@ try {
 
   await panel.getByText("Look at the camera and sign.").waitFor({ timeout: 30_000 });
   const phrases = await panel.locator(".phrase").evaluateAll((rows) => rows.map((r) => `${r.querySelector(".words")?.textContent}=${r.querySelector(".state")?.textContent}`));
-  check("every phrase was said once", phrases.join("|") === "Wait, please.=Said|The posters arrived this morning.=Said|We do not need to move the open day.=Said", phrases.join(" "));
+  check("every phrase was said once", phrases.join("|") === "They arrived=Said|this morning.=Said|We don't need to change the date.=Said", phrases.join(" "));
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/addon.png` });
 
   call?.play(1);

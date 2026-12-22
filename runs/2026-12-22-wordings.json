@@ -1,0 +1,141 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22",
+ "what": "Sixteen wordings signed by the avatar (default-female, slg.3.md, timed segments) and read back with POST /sign/translations. Used to choose the practice meeting's lines, so this is not a fair measure of accuracy.",
+ "results": [
+  {
+   "id": "w0",
+   "signed": "Wait, please. The posters arrived this morning. We do not need to move the open day.",
+   "seconds": 6.625,
+   "read": {
+    "glance": "Wait, please. The mail arrived this morning. We need to move the open day.",
+    "view": "Please wait. The post arrives this morning. We need to move the open day."
+   }
+  },
+  {
+   "id": "w1",
+   "signed": "Wait. The posters came this morning. We can keep the open day in February.",
+   "seconds": 7.95,
+   "read": {
+    "glance": "The post came this morning. We can keep an open day in February.",
+    "view": "The post came this morning at 1:00. We can keep an open day in February."
+   }
+  },
+  {
+   "id": "w2",
+   "signed": "I have news. The posters arrived today. The open day can stay in February.",
+   "seconds": 7.175,
+   "read": {
+    "glance": "I have news to share today: the open day can stay in February.",
+    "view": "I have news to post today: the open day can stay in February."
+   }
+  },
+  {
+   "id": "w3",
+   "signed": "Stop, please. I have the posters. They came this morning. Keep the February date.",
+   "seconds": 7.55,
+   "read": {
+    "glance": "Stop, please. I have a post. They came this morning. Keep Facebook dating.",
+    "view": "Stop, please. I have a postcard that came this morning. Keep on Facebook dating."
+   }
+  },
+  {
+   "id": "w4",
+   "signed": "The posters are here. I saw them this morning. We don't need to change the date.",
+   "seconds": 6.875,
+   "read": {
+    "glance": "I'll post here at 1 p.m. I saw you all this morning. We don't need to change the date.",
+    "view": "I saw them this morning. We don't need to change the date."
+   }
+  },
+  {
+   "id": "w5",
+   "signed": "Wait, please. The posters came this morning. The open day is still in February.",
+   "seconds": 6.575,
+   "read": {
+    "glance": "Wait, please. The post is coming this morning. The opening day is still in February.",
+    "view": "Please wait for the post to come this morning. The open day is still in February."
+   }
+  },
+  {
+   "id": "v1",
+   "signed": "Wait, please. They arrived this morning. We don't need to change the date.",
+   "seconds": 6.025,
+   "read": {
+    "glance": "Wait, please. One of them arrived this morning. We don't need to change the date."
+   }
+  },
+  {
+   "id": "v2",
+   "signed": "Wait, please. They came this morning. The open day can stay in February.",
+   "seconds": 7.175,
+   "read": {
+    "glance": "Wait, please! They're coming this morning. Open day can stay in February."
+   }
+  },
+  {
+   "id": "v3",
+   "signed": "Stop, please. They arrived this morning. I have them. We can stay in February.",
+   "seconds": 6.925,
+   "read": {
+    "glance": "Please stop. They'll arrive this morning. I have them."
+   }
+  },
+  {
+   "id": "v4",
+   "signed": "Wait, please. I have them. They came this morning. The open day can stay in February.",
+   "seconds": 8.5,
+   "read": {
+    "glance": "Wait, please. I have a qualified candidate coming this morning. Open day—you can stay in February."
+   }
+  },
+  {
+   "id": "v5",
+   "signed": "I can bring them on Friday. Who is free to help me put them up?",
+   "seconds": 5.625,
+   "read": {
+    "glance": "I can bring them on Wednesday. Who is free to help me put them up?"
+   }
+  },
+  {
+   "id": "v6",
+   "signed": "I can bring them on Friday. Who can help me put them up?",
+   "seconds": 5.35,
+   "read": {
+    "glance": "I can bring it on Wednesday. Who can help me put this up?"
+   }
+  },
+  {
+   "id": "x1",
+   "signed": "They arrived this morning. We don't need to change the date.",
+   "seconds": 4.3,
+   "read": {
+    "glance": "They arrived this morning, so we don't need to change the date."
+   }
+  },
+  {
+   "id": "x2",
+   "signed": "I can bring them tomorrow. Who is free to help me put them up?",
+   "seconds": 5.2,
+   "read": {
+    "glance": "I can bring them tomorrow. Who's free to help me put them up?"
+   }
+  },
+  {
+   "id": "x3",
+   "signed": "They arrived this morning. The open day can stay in February.",
+   "seconds": 5.45,
+   "read": {
+    "glance": "They arrived this morning, and they can stay until February."
+   }
+  },
+  {
+   "id": "x4",
+   "signed": "They came this morning. We can keep the February date.",
+   "seconds": 4.65,
+   "read": {
+    "glance": "They came this morning. We can keep Facebook dates."
+   }
+  }
+ ]
+}

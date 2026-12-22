@@ -8,7 +8,13 @@ import { PracticeMeeting, wait } from "./meeting.ts";
 import { SampleCamera } from "./sample.ts";
 
 export type Camera = "sample" | "mine";
-export type Outcome = "missed" | "heard" | "nobody" | null;
+export type Outcome = "missed" | "heard" | "unclear" | "nobody" | null;
+
+/** One turn of the sample signer: the English the avatar signed, and the words the meeting heard. */
+export interface Told {
+  signed: string;
+  heard: string;
+}
 
 export interface Room {
   turnlight: Turnlight;
@@ -34,6 +40,7 @@ export function usePractice() {
   const [error, setError] = useState("");
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
+  const [told, setTold] = useState<Told[]>([]);
   const [, repaint] = useState(0);
   const run = useRef(0);
   const camera = useRef<MediaStream | null>(null);
@@ -85,6 +92,7 @@ export function usePractice() {
       const still = () => mine === run.current;
       setError("");
       setOutcome(null);
+      setTold([]);
       setRunning(mode);
       let at: Room | null = null;
       try {
@@ -131,14 +139,44 @@ export function usePractice() {
             await fetch(`${turnlight.mockOrigin}/__mock/play`, { method: "POST", body: JSON.stringify({ call_id: turnlight.callId, line: index }) });
           }
           await sample.play(line.id);
-          if (still() && byButton) turnlight.toggleSigning();
+          if (still() && byButton) {
+            await wait(400); // as a person would: hands down first, then the button
+            turnlight.toggleSigning();
+          }
         };
-        const turnOver = async (before: number) => {
+        /** Resolves when the signer's turn is over: everything read, said, and the floor given back. False if no turn began. */
+        const turnOver = async (before: number): Promise<boolean> => {
+          let busyAt = performance.now();
           while (still() && turnlight.status === "live" && (turnlight.engine.phase !== "idle" || turnlight.engine.history.length <= before || turnlight.voice.current)) {
+            if (turnlight.engine.phase !== "idle") busyAt = performance.now();
+            if (source === "sample" && performance.now() - busyAt > 8000) return false;
             await wait(100);
           }
           if (still()) stillLive();
           await wait(500);
+          return true;
+        };
+
+        /** What the meeting made of the last turn. It asks once more if the point didn't come through. */
+        const gotAcross = async (index: number): Promise<boolean> => {
+          const line = sampleLines[index]!;
+          for (let again = 0; ; again++) {
+            const heard = (turnlight.engine.history.at(-1)?.phrases ?? []).filter((p) => p.voice === "spoken").map((p) => p.text);
+            setTold((all) => [...all, { signed: line.text, heard: heard.join(" ") }]);
+            if (line.gotAcross(heard.join(" "))) return true;
+            if (again > 0) return false;
+            await meeting.reply(3);
+            await wait(900);
+            const before = turnlight.engine.history.length;
+            await sign(index);
+            if (!(await turnOver(before)) || !still()) return false;
+          }
+        };
+        const finish = (how: Outcome) => {
+          if (!still()) return;
+          setOutcome(how);
+          turnlight.stop("The practice meeting is over.");
+          setRunning(null);
         };
 
         const result = await meeting.discuss((line) => {
@@ -157,16 +195,16 @@ export function usePractice() {
           await meeting.reply(2);
           return;
         }
+        if (!(await gotAcross(0))) return finish("unclear");
         await meeting.reply(0);
         await wait(900);
+        const before = turnlight.engine.history.length;
         await sign(1);
-        await turnOver(1);
+        if (!(await turnOver(before))) return finish("nobody");
         if (!still()) return;
+        if (!(await gotAcross(1))) return finish("unclear");
         await meeting.reply(1);
-        if (!still()) return;
-        setOutcome("heard");
-        turnlight.stop("The practice meeting is over.");
-        setRunning(null);
+        finish("heard");
       } catch (problem) {
         if (!still()) return;
         at?.meeting.stop();
@@ -188,8 +226,8 @@ export function usePractice() {
   }, [room]);
 
   return useMemo(
-    () => ({ settings, change, room, running, outcome, error, stream, recording, start, stop }),
-    [settings, change, room, running, outcome, error, stream, recording, start, stop],
+    () => ({ settings, change, room, running, outcome, error, stream, recording, told, start, stop }),
+    [settings, change, room, running, outcome, error, stream, recording, told, start, stop],
   );
 }
 

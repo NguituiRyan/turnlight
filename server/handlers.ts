@@ -63,7 +63,7 @@ async function startSession(body: Record<string, unknown>, config: SignSpeakConf
   }
   if (!allow(`session:${client}`, SESSIONS_PER_WINDOW, WINDOW_MS)) return fail(429, "too_many_sessions", "Too many sessions from here. Wait ten minutes and try again.");
   if (await dayIsSpent(config, env)) return fail(429, "daily_limit", "Turnlight has used up its Sign-Speak credit for today. It starts again at midnight UTC.");
-  const secret = await mintClientSecret(config, body.trigger === "manual" ? "manual" : "hands-free", body.pace === "careful" ? "careful" : "faster");
+  const secret = await mintClientSecret(config, body.trigger === "manual" ? "manual" : "hands-free", body.pace === "faster" ? "faster" : "careful");
   const grant: SessionGrant = {
     secret,
     apiBase: config.baseUrl,

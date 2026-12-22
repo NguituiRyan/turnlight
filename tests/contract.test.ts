@@ -117,7 +117,7 @@ describe.skipIf(!ready)("against Sign-Speak's published contracts", () => {
   it("makes avatar clips as a background job", async () => {
     exchanges.length = 0;
     const headers = { Authorization: `Bearer ${mock.key}`, "Content-Type": "application/json" };
-    const body = JSON.stringify({ model: "slg.3.md", input: { text: "Wait, please." }, avatar: "default-female" });
+    const body = JSON.stringify({ model: "slg.3.md", input: { text: "They arrived this morning." }, avatar: "default-female" });
     const { id } = (await (await fetch(`${mock.baseUrl}/sign/generations`, { method: "POST", headers, body })).json()) as { id: string };
     checkExchange(exchanges[0]!);
     for (const pause of [0, 200, 400]) {
@@ -211,7 +211,7 @@ describe.skipIf(!ready)("against Sign-Speak's published contracts", () => {
         if (s.status === "final") final.set(s.id, s.text);
       }
     }
-    expect([...final.values()]).toEqual(["I can bring them on Friday.", "Who is free to help me put them up?"]);
+    expect([...final.values()]).toEqual(["I can bring them tomorrow.", "Who is free to help me put them up?"]);
 
     exchanges.length = 0;
     await fetch(new URL(location, mock.baseUrl), { method: "DELETE", headers: { Authorization: `Bearer ${secret}` } });

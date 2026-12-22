@@ -36,7 +36,7 @@ const during = async () => {
   await page.waitForTimeout(800); // the announcements are fetched at the start
   app.mock.creditGone = true;
   creditGone.resolve();
-  const row = panel.locator(".phrase", { hasText: "Wait, please." });
+  const row = panel.locator(".phrase", { hasText: "They arrived" });
   await row.getByText("Couldn't be said").waitFor({ timeout: 40_000 });
   check("during a call: a phrase nobody heard is not shown as said", await row.getByRole("button", { name: "Try again" }).isVisible());
   check("during a call: the panel says the meeting didn't hear it", await panel.getByText("The meeting didn't hear that.").isVisible());
@@ -60,7 +60,7 @@ const beforeStart = async () => {
   await page.getByText("Scripted test recording.").waitFor();
   await page.getByText("The open day stays in February.").waitFor({ timeout: 70_000 });
   const said = (await page.locator("ol li strong").locator("..").allTextContents()).filter((c) => c.startsWith("Sam")).map((c) => c.replace("Sam, by Turnlight: ", ""));
-  const wanted = ["Wait, please.", "The posters arrived this morning.", "We do not need to move the open day.", "I can bring them on Friday.", "Who is free to help me put them up?"];
+  const wanted = ["They arrived", "this morning.", "We don't need to change the date.", "I can bring them tomorrow.", "Who is free to help me put them up?"];
   check("saved run: every phrase is spoken, in order", said.filter((s) => wanted.includes(s)).join("|") === wanted.join("|"), said.join(" | "));
   check("saved run: its source stays on screen", await page.getByText("Scripted test recording.").isVisible());
   check("saved run: no live timings are claimed", !(await page.getByText("In this run, the meeting heard").isVisible()));

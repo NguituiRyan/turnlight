@@ -1,0 +1,45 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T08:27:06.888Z",
+ "model": "iris.5.glance",
+ "trigger": "hands-free",
+ "signer": "Sign-Speak's avatar",
+ "readings": [
+  {
+   "clip": "arrived.mp4",
+   "noticedMs": 2083,
+   "finalMs": 10003,
+   "text": "They arrived in the morning, so we don't need to change the date."
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1851,
+   "finalMs": 8958,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?"
+  },
+  {
+   "clip": "arrived.mp4",
+   "noticedMs": 1212,
+   "finalMs": 8626,
+   "text": "He arrived this morning, and we don't need to change the date."
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1840,
+   "finalMs": 10121,
+   "text": "I can bring them tomorrow. Who's free to help me put them in?"
+  },
+  {
+   "clip": "arrived.mp4",
+   "noticedMs": 1045,
+   "finalMs": 8750,
+   "text": "They arrived this morning, and we don't need to change the date."
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1919,
+   "finalMs": 8544,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?"
+  }
+ ]
+}

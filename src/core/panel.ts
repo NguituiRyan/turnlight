@@ -26,6 +26,8 @@ export interface PanelOptions {
   warning?: () => string;
 }
 
+const STALLED = "Nothing new was signed for a while, so your turn has ended. Lower your hands, then sign again.";
+
 export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: PanelOptions = {}): () => void {
   const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
   const style = h("style");
@@ -130,7 +132,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     const [title, line] = headline(turnlight);
     if (status.textContent !== title) status.textContent = title;
     if (hint.textContent !== line) hint.textContent = line;
-    const warn = turnlight.status === "live" ? turnlight.voiceProblem || (options.warning?.() ?? "") : "";
+    const warn = turnlight.status === "live" ? turnlight.voiceProblem || (turnlight.engine.stalled ? STALLED : (options.warning?.() ?? "")) : "";
     if (warning.textContent !== warn) warning.textContent = warn;
 
     const lit = Math.min(bars.length, Math.round(voice.level * 60));

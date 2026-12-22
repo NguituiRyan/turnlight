@@ -65,8 +65,8 @@ const withIt = async (width: number, height: number, label: string) => {
   const seen = await moments(page);
   const spoken = (text: string) => seen.some((m) => m.phrases.includes(`${text}=Said`));
   check(`${label}: the light moved to the signer`, seen.some((m) => m.light === "You"));
-  check(`${label}: the first turn was spoken in full`, ["Wait, please.", "The posters arrived this morning.", "We do not need to move the open day."].every(spoken));
-  check(`${label}: the second turn was spoken in full`, ["I can bring them on Friday.", "Who is free to help me put them up?"].every(spoken));
+  check(`${label}: the first turn was spoken in full`, ["They arrived", "this morning.", "We don't need to change the date."].every(spoken));
+  check(`${label}: the second turn was spoken in full`, ["I can bring them tomorrow.", "Who is free to help me put them up?"].every(spoken));
   check(`${label}: the turn was held after the hands stopped`, seen.some((m) => m.title === "Still your turn"));
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check(`${label}: no sideways scrolling`, wide <= 0, `${wide}px`);

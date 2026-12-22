@@ -7,8 +7,12 @@ export interface SampleManifest {
   /** "sign-speak" only when the clips came from the real API. */
   source: "sign-speak" | "none";
   avatar?: string;
+  /** The avatar with its hands low, shown between clips. Clips can start and end with the hands up, which counts as signing. */
+  rest?: string;
   clips: { id: string; file: string }[];
 }
+
+const FADE_MS = 250;
 
 export class SampleCamera {
   readonly canvas = document.createElement("canvas");
@@ -18,7 +22,10 @@ export class SampleCamera {
 
   private readonly draw: CanvasRenderingContext2D;
   private readonly videos = new Map<string, HTMLVideoElement>();
+  private rest: HTMLImageElement | null = null;
   private readonly timer: ReturnType<typeof setInterval>;
+  private readonly last = Object.assign(document.createElement("canvas"), { width: 640, height: 480 });
+  private fadeFrom = -Infinity;
   private frame = 0;
 
   constructor() {
@@ -45,24 +52,39 @@ export class SampleCamera {
         this.videos.set(id, video);
       }),
     );
+    if (manifest.rest) {
+      const rest = Object.assign(new Image(), { src: `/samples/${manifest.rest}` });
+      await rest.decode();
+      this.rest = rest;
+    }
     this.manifest = manifest;
   }
 
   /** Sign one sample line. Resolves when the hands stop. */
   async play(id: string): Promise<void> {
-    this.signing = id;
     const video = this.videos.get(id);
     if (video) {
       video.currentTime = 0;
       await video.play();
+      this.signing = id;
+      this.fade();
       await new Promise<void>((resolve) => {
         video.onended = () => resolve();
       });
+      this.signing = null;
+      this.fade();
     } else {
+      this.signing = id;
       const seconds = sampleLines.find((l) => l.id === id)?.mock.at(-1)?.end ?? 4;
       await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
     }
     this.signing = null;
+  }
+
+  /** Blend from the picture shown now into the next one. */
+  private fade(): void {
+    this.last.getContext("2d")!.drawImage(this.canvas, 0, 0);
+    this.fadeFrom = performance.now();
   }
 
   close(): void {
@@ -73,13 +95,20 @@ export class SampleCamera {
   private paint(): void {
     const { draw: g, canvas } = this;
     this.frame += 1;
-    const first = this.manifest.clips[0]?.id ?? "";
-    const video = this.videos.get(this.signing ?? first);
-    if (video) {
-      const scale = Math.max(canvas.width / video.videoWidth, canvas.height / video.videoHeight);
-      const w = video.videoWidth * scale;
-      const h = video.videoHeight * scale;
-      g.drawImage(video, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    const video = this.videos.get(this.signing ?? "");
+    const picture = video ?? this.rest;
+    if (picture) {
+      const [pw, ph] = picture instanceof HTMLVideoElement ? [picture.videoWidth, picture.videoHeight] : [picture.naturalWidth, picture.naturalHeight];
+      const scale = Math.max(canvas.width / pw, canvas.height / ph);
+      const w = pw * scale;
+      const h = ph * scale;
+      g.drawImage(picture, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      const left = 1 - (performance.now() - this.fadeFrom) / FADE_MS;
+      if (left > 0) {
+        g.globalAlpha = left;
+        g.drawImage(this.last, 0, 0);
+        g.globalAlpha = 1;
+      }
       return;
     }
     g.fillStyle = "#2b3a4a";

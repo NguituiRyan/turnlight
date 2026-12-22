@@ -34,6 +34,10 @@ interface Timed {
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const spoken = new Map<string, Promise<Buffer>>();
+  let pace = "";
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/session")) pace = (r.postDataJSON() as { pace: string }).pace;
+  });
   page.on("response", (r) => {
     if (r.url().endsWith("/api/speech") && r.ok()) spoken.set((r.request().postDataJSON() as { text: string }).text, r.body());
   });
@@ -52,10 +56,13 @@ try {
     await page.getByText("With a button", { exact: true }).click();
   }
   await page.getByRole("button", { name: "With Turnlight" }).click();
-  const ending = page.locator('[role="status"], [role="alert"]', { hasText: /open day stays|No signing was noticed|Sign-Speak|server|session/ });
-  await ending.first().waitFor({ timeout: 100_000 });
-  const outcome = (await ending.first().textContent())?.trim();
+  const ending = page.locator('[role="status"], [role="alert"]', { hasText: /open day stays|words came out wrong|No signing was noticed|Sign-Speak|server|session/ });
+  // Whatever happens, save what was seen: a run that got stuck is the one worth reading.
+  const ended = await ending.first().waitFor({ timeout: 85_000 }).then(() => true, () => false);
+  const outcome = ended ? (await ending.first().textContent())?.trim() : "The run didn't end in time.";
+  check("the run finished", ended);
   const events = (await page.evaluate(() => (window as unknown as { events: unknown[] }).events)) as Timed[];
+  const told = await page.getByTestId("told").locator("dd").allTextContents();
   const said = await page.locator("ol li strong").locator("..").allTextContents();
 
   const read = events.flatMap(({ event: e }) => (e.type === "slr.transcript.done" ? [e.text] : []));
@@ -64,16 +71,22 @@ try {
     source: mock ? "mock: scripted, proves nothing about the real API" : "api.sign-speak.com",
     when: new Date().toISOString(),
     mode: values.button ? "button" : "hands-free",
-    signed: sampleLines.map((l) => l.text),
+    model: pace === "faster" ? "iris.5.glance" : "iris.5.view",
+    signed: sampleLines.map((l) => l.text), // a line is signed again if the meeting didn't follow it
+    timings: await page.getByText("In this run, the meeting heard").textContent({ timeout: 500 }).catch(() => null),
+    phrases: await page.evaluate(() => [...document.querySelectorAll('[data-testid="panel"]')].flatMap((p) => [...(p.shadowRoot ?? p).querySelectorAll(".phrase")].map((e) => e.textContent))),
+    title: await page.getByTestId("panel").textContent({ timeout: 500 }).catch(() => null),
     read,
     outcome,
+    told,
     said,
     events,
   };
   await mkdir(values.out, { recursive: true });
   const file = `${values.out}/${run.when.slice(0, 19).replaceAll(":", "-")}-${run.mode}${mock ? "-mock" : ""}.json`;
   await writeFile(file, JSON.stringify(run, null, 1));
-  if (values.publish && read.length >= 2) {
+  if (values.publish && !outcome?.startsWith("The open day stays")) console.log("     Not published: the answer didn't get across in this run.");
+  else if (values.publish && read.length === 2) {
     const starts = await page.evaluate(() => [0, 1].map((i) => performance.getEntriesByName(`signing-${i}`)[0]?.startTime ?? 0));
     const recording: Recording = {
       source: mock ? "mock" : "sign-speak",
@@ -92,8 +105,8 @@ try {
   }
   check("signing was noticed", noticed > 0, `${noticed} times`);
   check("both lines came back as text", read.length >= 2);
-  for (const [i, line] of run.signed.entries()) console.log(`     signed: ${line}\n     read:   ${read[i] ?? "(nothing)"}`);
-  console.log(`     ${outcome}\n     Saved: ${file}`);
+  for (const [i, text] of told.entries()) console.log(`     ${i % 2 ? "heard: " : "signed:"} ${text}`);
+  console.log(`     ${outcome?.split("The avatar was given")[0]}\n     Saved: ${file}`);
 } catch (error) {
   check("the run finished", false, String(error).split("\n")[0]);
 } finally {

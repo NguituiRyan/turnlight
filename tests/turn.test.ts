@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TurnEngine, type Effect, type TurnOptions } from "../src/core/turn.ts";
 import type { Segment, SegmentStatus, ServerEvent } from "../src/core/types.ts";
@@ -41,6 +42,60 @@ class Rig {
     return all.find((p) => p.text === text)!.key;
   }
 }
+
+describe("hands left in the air", () => {
+  it("ends the turn when nothing new is read, and starts again on new signing", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "All done.", 0, "final")]));
+    for (let i = 0; i < 40; i++) {
+      r.wait(300);
+      if (!r.log.includes("finish")) r.send(delta([seg("a", "All done.", 0, "final")]));
+    }
+    expect(r.log.filter((l) => l === "finish")).toHaveLength(1);
+    expect(r.engine.stalled).toBe(true);
+    r.send(done([seg("a", "All done.", 0, "final")]));
+    r.wait(4000);
+    expect(r.log.filter((l) => l.startsWith("speak:"))).toEqual(["speak:All done."]);
+    expect(r.engine.phase).toBe("idle");
+    r.send(activity("idle"));
+    r.send(activity("signing"));
+    r.wait(500);
+    expect([r.engine.phase, r.engine.stalled]).toEqual(["signing", false]);
+  });
+  it("ends the turn that got stuck in a real run", () => {
+    const run = JSON.parse(readFileSync("runs/2026-12-22T08-13-22-hands-free-stuck.json", "utf8")) as { events: { at: number; event: ServerEvent }[] };
+    const from = run.events[0]!.at;
+    const r = new Rig();
+    let last = 0;
+    for (const { at, event } of run.events) {
+      r.wait(at - from - r.now);
+      if (r.log.includes("finish")) break; // from here on the API would have been told to stop
+      r.send(event);
+      last = r.now;
+    }
+    expect((run.events.at(-1)!.at - from) / 1000).toBeGreaterThan(75); // it went on until the test gave up
+    expect(last / 1000).toBeLessThan(28);
+    r.wait(12_000);
+    expect(r.engine.phase).toBe("idle");
+    expect(r.log.filter((l) => l.startsWith("speak:"))).toHaveLength(1);
+    expect(r.log.at(-1)).toBe("release");
+  });
+  it("does not cut in while text is still changing, or when the signer uses the button", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    for (let i = 0; i < 10; i++) {
+      r.wait(2000);
+      r.send(delta([seg("a", `Part ${i}`, 0, "tentative")]));
+    }
+    expect(r.log).not.toContain("finish");
+    const manual = new Rig();
+    manual.send({ type: "slr.started", event_id: "e", client_event_id: null });
+    manual.wait(20_000);
+    expect(manual.log).not.toContain("finish");
+  });
+});
 
 describe("when the voice fails", () => {
   it("never shows a phrase as said when nothing was heard, goes on, and can try again", () => {

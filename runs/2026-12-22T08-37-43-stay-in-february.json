@@ -1,0 +1,39 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T08:37:43.173Z",
+ "model": "iris.5.glance",
+ "trigger": "hands-free",
+ "signer": "Sign-Speak's avatar",
+ "readings": [
+  {
+   "clip": "x3.mp4",
+   "noticedMs": 1179,
+   "finalMs": 9428,
+   "text": "They arrived this morning, and it was opening day and could stay in February."
+  },
+  {
+   "clip": "x3.mp4",
+   "noticedMs": 845,
+   "finalMs": 10068,
+   "text": "They arrived this morning, on the open day, and they can stay through February."
+  },
+  {
+   "clip": "x3.mp4",
+   "noticedMs": 870,
+   "finalMs": 9381,
+   "text": "They arrived this morning and will be staying until February."
+  },
+  {
+   "clip": "x3.mp4",
+   "noticedMs": 1044,
+   "finalMs": 9509,
+   "text": "They arrived this morning and opened and they can stay until February."
+  },
+  {
+   "clip": "x3.mp4",
+   "noticedMs": 1037,
+   "finalMs": 9771,
+   "text": "They arrived this morning, they can stay until February."
+  }
+ ]
+}

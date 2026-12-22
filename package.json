@@ -13,7 +13,7 @@
     "build:vercel": "npm run build && node scripts/build-vercel.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "node tests/e2e/practice.ts && node tests/e2e/controls.ts && node tests/e2e/camera.ts && node tests/e2e/nocredit.ts && node tests/e2e/addon.ts",
+    "test:e2e": "node tests/e2e/practice.ts && node tests/e2e/controls.ts && node tests/e2e/camera.ts && node tests/e2e/nocredit.ts && node tests/e2e/misread.ts && node tests/e2e/savedrun.ts && node tests/e2e/addon.ts",
     "check:live": "node tests/e2e/live.ts",
     "contract": "node scripts/fetch-contract.ts",
     "samples": "node scripts/make-samples.ts"

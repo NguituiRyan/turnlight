@@ -56,7 +56,12 @@ describe("starting a session", () => {
     const { url, init, body } = sent();
     expect(url).toBe("https://api.sign-speak.com/v1/realtime/client_secrets");
     expect(new Headers(init.headers).get("Sign-Speak-Beta")).toBe("slr-continuous, sign-activity-detection");
-    expect(body.session.slr).toMatchObject({ model: "iris.5.glance", continuous: true, sign_activity_detection: { enabled: true, autotrigger: true } });
+    expect(body.session.slr).toMatchObject({ model: "iris.5.view", continuous: true, sign_activity_detection: { enabled: true, autotrigger: true } });
+  });
+  it("uses the careful model unless the signer asks for the faster one", async () => {
+    const asked = [undefined, "careful", "faster"];
+    for (const pace of asked) await post("/api/session", { trigger: "hands-free", pace });
+    expect(asked.map((_, i) => sent(i).body.session.slr.model)).toEqual(["iris.5.view", "iris.5.view", "iris.5.glance"]);
   });
   it("leaves activity detection out when the signer uses a button", async () => {
     await post("/api/session", { trigger: "manual", pace: "careful" });

@@ -1,0 +1,2552 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T08:13:22.641Z",
+ "mode": "hands-free",
+ "model": "iris.5.glance",
+ "signed": [
+  "Wait, please. They arrived this morning. We don't need to change the date.",
+  "I can bring them on Friday. Who is free to help me put them up?"
+ ],
+ "timings": null,
+ "phrases": [
+  "Wait, please. They arrived this morning. We don't need to change the date.SaidTake backFix"
+ ],
+ "title": "",
+ "read": [],
+ "outcome": "The run didn't end in time.",
+ "said": [
+  "Ben: So, the open day. The print shop is two weeks behind, and we still have no posters.",
+  "Chloe: Right. Without posters nobody will know about it.",
+  "Ben: Then I think we move it to March. It's a pain, but I don't see another way.",
+  "Sam, by Turnlight: Sam is signing. You will hear an AI translation. It can make mistakes.",
+  "Sam, by Turnlight: Wait, please. They arrived this morning. We don't need to change the date."
+ ],
+ "events": [
+  {
+   "at": 12105,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_9b9ea25ba4c0459094fdb313e953f97c",
+    "session": {
+     "config": {
+      "modalities": [
+       "slr"
+      ],
+      "slr": {
+       "continuous": true,
+       "eagerness": "balanced",
+       "fps": 30,
+       "interim": {
+        "model": "iris.5.glimpse",
+        "rate_hz": 3
+       },
+       "model": "iris.5.glance",
+       "sign_activity_detection": {
+        "autotrigger": true,
+        "enabled": true
+       }
+      }
+     },
+     "created_at": 1797927120,
+     "expires_at": null,
+     "id": "call_62f5a4f4873d49c29b0a727ae1879531",
+     "object": "realtime.session",
+     "status": "waiting"
+    },
+    "type": "session.created"
+   }
+  },
+  {
+   "at": 12106,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_06c28156541d4c6dab573472ec5979f5",
+    "session": {
+     "config": {
+      "modalities": [
+       "slr"
+      ],
+      "slr": {
+       "continuous": true,
+       "eagerness": "balanced",
+       "fps": 30,
+       "interim": {
+        "model": "iris.5.glimpse",
+        "rate_hz": 3
+       },
+       "model": "iris.5.glance",
+       "sign_activity_detection": {
+        "autotrigger": true,
+        "enabled": true
+       }
+      }
+     },
+     "created_at": 1797927120,
+     "expires_at": null,
+     "id": "call_62f5a4f4873d49c29b0a727ae1879531",
+     "object": "realtime.session",
+     "status": "active"
+    },
+    "type": "session.admitted"
+   }
+  },
+  {
+   "at": 15219,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_75c1945b1fde4b35bc4874e9340cb873",
+    "state": "idle",
+    "type": "sign_activity_detection.activity"
+   }
+  },
+  {
+   "at": 22306,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_b36b61a04a304b80bde468faf54761f7",
+    "state": "signing",
+    "type": "sign_activity_detection.activity"
+   }
+  },
+  {
+   "at": 25638,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_11ff5594ba7c46dca3e2d64fa9b04bef",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 2.633,
+      "id": "seg_c85393a6433843aeae42c5fe4dcbb5d9",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please."
+     }
+    ],
+    "text": "Wait, please.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 26270,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_7e928822358b45fd89c61100f6968e7b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 3.067,
+      "id": "seg_77f0ac61b9114c07905158b993908b6f",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please."
+     }
+    ],
+    "text": "Wait, please.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 26589,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_2339b69ea965467fbad7b6a3cbe45af3",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 4.967,
+      "id": "seg_72f34fbb257048d0a11d9d98b1797c0f",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please."
+     }
+    ],
+    "text": "Wait, please.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 26655,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_17ee4829d9174e22a6dad739247c2b10",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 4.967,
+      "id": "seg_3d431850f2d64156860b6200bbac77f3",
+      "start": 0,
+      "status": "tentative",
+      "text": "Sadly, please."
+     }
+    ],
+    "text": "Sadly, please.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 27626,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_50ffddf67b4a49d389b02a258769451f",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 5.367,
+      "id": "seg_2c4f0094953e44078621feb0d2208ba6",
+      "start": 0,
+      "status": "tentative",
+      "text": "Sadly, please."
+     }
+    ],
+    "text": "Sadly, please.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 27968,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_26b4ede518bc4ef5b53e895d317dc21b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 5.367,
+      "id": "seg_be1d3ca4c17747af857bdb51b1ea5afb",
+      "start": 0,
+      "status": "tentative",
+      "text": "Please wait, please. They arrived this morning."
+     }
+    ],
+    "text": "Please wait, please. They arrived this morning.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 28095,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_45d1d7fb5f604d97b3dadd4321317fea",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 6.667,
+      "id": "seg_805d3f43780541608742e766b79a301c",
+      "start": 0,
+      "status": "tentative",
+      "text": "Please wait, please. They arrived this morning."
+     }
+    ],
+    "text": "Please wait, please. They arrived this morning.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 28572,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_b9015bc21e224f66989583c2d34e5b3d",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d05fae14b5874497ba175581b1f20091",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please. They arrived this morning."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 28898,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_c5e02ad544b149729dc3a0ccf27df11e",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.933,
+      "id": "seg_773cac88ce7f49119287d42508223d9f",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please. They arrived this morning."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 29250,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_42f6c83fddac440184bc7e47d6724ab2",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 8.367,
+      "id": "seg_df89d71e8e05466db4e7809ed7a8da02",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please. They arrived this morning."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 29541,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_6098432ce31845459c9201e5b337a902",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 8.767,
+      "id": "seg_5d330cc6525441528f50acb660bf6ec0",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 29940,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_25f8c5a640194d4981a564f08a4439ad",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 8.767,
+      "id": "seg_5d330cc6525441528f50acb660bf6ec0",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 30403,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_ff3e9fd719c3479a962b255bd13c5487",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 8.767,
+      "id": "seg_5d330cc6525441528f50acb660bf6ec0",
+      "start": 0,
+      "status": "tentative",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 30759,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0b4400f7d356453d9e79a4a25d4814f5",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_9b828c07552745b4bc0d1cbdba51d9c3",
+      "start": 1.133,
+      "status": "finalizing",
+      "text": "Wait, please. They arrived this morning, and we don't need to change the dates."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning, and we don't need to change the dates.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 31156,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_3681ca032c59413abacd722aa8e978d7",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 31353,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_9d83409cf7af4f64a9d1a93e1dc6a60f",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 31692,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_838c9f50caa24107a01d314eac85b107",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 32075,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_eb7a5f2ee665457191e5de3bc089783a",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 32461,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0dd45d2cf5ab493e814bdc39940317ff",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 32671,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_5415a67733724dbfbfff9521435f6ae9",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 33136,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_dceb81e8fd1e40a0955a5fb510ed9f4c",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 33371,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0db980e9ccde4c94a47aa9396e6dba51",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 33757,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_cc2b9a27241d4bb2b7e2508cbb241b5a",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 34176,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_2250920a2a554f9082bd74cc6d079e7c",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 34420,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_1fd05078d4b44f2ba31645c50c8fa9ef",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 34762,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_201dc6321bfa47778080885ecd168110",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 35136,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_ba5151d9978848bbb02846029b8482f8",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 35549,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_1291afbb4cf445ca8ce5ba1945e248fe",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 35680,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_cd7bc12b46fc413cb9a1442c1ffb3825",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 36072,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_5da23742c6e0418c9d0c368fa78289cf",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 36423,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a7dea049d8dd48a8a0a3f8bd624295b9",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 36784,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0822298605174a98a539b3df1de64c79",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 37180,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_6069f5d65222490daa90ff7547329352",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 37408,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_843ba92786124f2a934469a1bc632ea5",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 37818,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_22d4bdea6c6441dfbbf71b5afa409fa7",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 38137,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_3252ca336b874c068f9a0091c229bf89",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 38433,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_96dca5f3c9664ce0818535c5a919f336",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 38801,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_740d9780a0b34818920c4f20fc10260e",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 39218,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_1d5971372f024efa9fc04db6ee853ff2",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 39454,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_3db2bd48e59149bb9e7a2c3360a5881d",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 39845,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0015a74e2f45498d8ca8dc1586b3328f",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 40246,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_64d18a72b57542bca9e510840a7dcba5",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 40508,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_eb29bdf67c7548789bbb6b48590189af",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 41021,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_33258d276b97402d89efd59a2c00de43",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 41370,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_3598a541e7d34159934690c61edce377",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 41769,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_ffffa0f967fc444c9b928c5aea435dd0",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 42066,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_5232842f0f894f6fbdbed4f403969cd8",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 42443,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_3092db6aea854bd5a538a90fa69db227",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 42797,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_20c3795320d74180bbcc6e79eab2ce30",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 43111,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_4bc9b5f3ae8643fe825f97a1cb55fb11",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 43489,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_23cbae23a0244b4aad22ce21b8134da2",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 43887,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_c01c4c430dfa483fa2bdd506e64da3c8",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 44291,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_54196da66450472bbbd79d3c3e6d7656",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 44701,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_7571246dc66f46cc97552c7a78f0b1cd",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 45111,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_3636101a7a604e0aa953e9f69bd9f98b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 45490,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_423385bda4a04c9e874e5ecedbc7d71e",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 45892,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_de0efe298f2b458482bd150cee0d9606",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 46332,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_cd114fbcf00b4f25b23f78babbdd5990",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 46749,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a81a6719463f4db3a4aaa75b4c31d788",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 47198,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_08bc6a558d34428a8c3fffd7d88d832b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 47578,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a5a98aca40e5460ab05d0a6c8fbcc653",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 47945,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0ecec5f1c20a48f19bb6a2203200cad3",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 48357,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_ba0624f863e24e04aaf2e91f64f020e8",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 48762,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_86537892b2254812b6c9b3e7da44bf1b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 49121,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_1326c2f54c374fc796fd65fc059a6954",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 49622,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a7fa547f601745e3b7e0e3d1d858ca96",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 50028,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_20909bba6b974d8db9e191f7c4f12e3c",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 50433,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_f26079a13a804e85be42aa64b9c0666f",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 50839,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_4a3d1d7f07fd4f4b9a3e97c0ff25b115",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 51291,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_be71b0b0a4f44b9398a9c4eb05e6119f",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 51802,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_dea1e6aac85148729f2aefb445ab4534",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 52224,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_6d2ca61b78424b5bb08096b47ab16b9e",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 52654,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_98fa0fd6cfbe436a912e4cdd8c5076c5",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 53079,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_ff9f1c4c4b2e4ad2b8bae57f9b0d7820",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 53518,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_58310dcf45ed4e6187e9632f7c575a0e",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 53976,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_94f8d687bbdc48858d1cb1d5df221241",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 54507,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_91075507b4e4489792cf88dbe1e87eb9",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 54958,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_6966b403076a468ab7f1a2abb3ef3245",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 55522,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_c6b77f2495944536aa4f119432f1827b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 55985,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a348b5dcc7314f189e540a006f6250c2",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 56555,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_e950b936d4c9441fb6521f2360ff808c",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 57121,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_647affbed22247dca834b49aa0fd8a11",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 57628,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_e36ca73f4ad8416191e46b5417b6ae50",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 58164,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a68b7cfa00de435683a6043d60038e54",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 58697,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_fc253317ec6b4288bb492ffbcc328ba7",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 59164,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0ed918e988d649bb9b9a32d773f613fe",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 59679,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_cc27dabd01a249de9f15489a66e250b9",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 60244,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_9e1be9d798af4b03bf69cade7e708669",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 60768,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_8c77bbc5650a467c87984eeb0790c922",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 61344,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_c36557d194c44a5b8d9ee8702e468917",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 61949,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_d402183de80e48debb1c0032d38bd06b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 62558,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_771a9a8869fa48a690f0ef7e571f87fa",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 63218,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_279116b2e9414f1ea61b3dd33334d462",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 63849,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_4b10cb6946de42dd8085bbad422c5ff2",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 64443,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_9142fb460afc403982fcf4226d2e6680",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 65030,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_caa8b9757e84450ab430f2710547c6d2",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 65622,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_8701e4f799b34fd8a8165510496aef73",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 66254,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_bad5d46a8c46488b8b2bfc6cdc9230e6",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 66863,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_cc92841e51dc4d8d88072e9d67cf9b4e",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 67484,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_147d8ae0b4594665bebf3702a2369f7a",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 68169,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_8ce3f97042b54b2c8d885038c77c511b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 68851,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_47f7dececc9f425cad493e37593625af",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 69471,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_cd1b541ca0db4fb9aba56af773303a9d",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 70137,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_067171be697f4ebfafb84ee0d8315118",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 70884,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_746697e5c5a0451f9db349f519d1aa5c",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 71578,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_cf97d0877b014b1c89df2d76b8460fc6",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 72327,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a034436d3e384ae4a20467f42797f1b6",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 73006,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_c5854e6dfa5d4a7296f240ab7c00a89d",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 73754,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_afb27346dbea4e1f8596b44354413b7a",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 74554,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_53f6b533454f4d4f8d14dc706a04eb18",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 75314,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_d9fb98d760e149da8ec1bd7604e2f484",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 76134,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_f7af9f6ff12e4e01ba6997ffdd8144fc",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 77153,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_9393745dcfce4773956e26ab28387b82",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 78402,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_ae3e7f807e8f4e9281806e286bf6bb1b",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 79873,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_abf9f5d10b2b429ea7e827783160c011",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 80935,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_0dae0ad64d8443659dc53f6777b5c626",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 81976,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_1eab7d3c822e48e293e54e436a7a5baf",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 82939,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_ce137d4566bc4185919cfca18ed84ccc",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 83944,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_43cd88bf4de945e296025a3c61d46e30",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 85040,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_986b71c76b5c4f19ad58b4d11f916b35",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 86041,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a76994a2a7214060a21d6117927c960e",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  },
+  {
+   "at": 87617,
+   "event": {
+    "client_event_id": null,
+    "event_id": "evt_a8ac720e71554b5588957502612ef4fd",
+    "item_id": "item_51370e0f54c74c2bbf601418479c76f5",
+    "model": "iris.5.glance",
+    "segments": [
+     {
+      "end": 7.3,
+      "id": "seg_d9d50e59da0f46d698aa36bba2f3d5f7",
+      "start": 0,
+      "status": "final",
+      "text": "Wait, please. They arrived this morning. We don't need to change the date."
+     }
+    ],
+    "text": "Wait, please. They arrived this morning. We don't need to change the date.",
+    "type": "slr.transcript.delta"
+   }
+  }
+ ]
+}

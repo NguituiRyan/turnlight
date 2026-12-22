@@ -1,0 +1,39 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-22T08:24:57.696Z",
+ "model": "iris.5.glance",
+ "trigger": "hands-free",
+ "signer": "Sign-Speak's avatar",
+ "readings": [
+  {
+   "clip": "arrived.mp4",
+   "noticedMs": 84,
+   "finalMs": null,
+   "text": ""
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": null,
+   "finalMs": null,
+   "text": ""
+  },
+  {
+   "clip": "arrived.mp4",
+   "noticedMs": null,
+   "finalMs": null,
+   "text": ""
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": null,
+   "finalMs": null,
+   "text": ""
+  },
+  {
+   "clip": "arrived.mp4",
+   "noticedMs": null,
+   "finalMs": null,
+   "text": ""
+  }
+ ]
+}

@@ -104,9 +104,12 @@ class Call {
     this.end("quota_exceeded");
   }
 
+  /** How many of the next signed lines come back with the wrong meaning. */
+  misread = 0;
+
   /** Hands-free: pretend the camera saw this line being signed. */
   play(line: number): void {
-    const phrases = sampleLines[line]?.mock ?? [];
+    const phrases = this.misread-- > 0 ? [{ text: "We need to change the date.", start: 0.3, end: 3 }] : (sampleLines[line]?.mock ?? []);
     const itemId = id("item");
     const length = phrases.at(-1)?.end ?? 0;
     this.emit({ type: "sign_activity_detection.activity", state: "signing" });
