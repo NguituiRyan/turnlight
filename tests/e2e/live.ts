@@ -19,7 +19,7 @@ const { values } = parseArgs({ options: { button: { type: "boolean", default: fa
 if (existsSync(".env")) process.loadEnvFile(".env");
 const mock = values.mock ? await startMock(5491) : null;
 if (mock) Object.assign(process.env, { SIGN_SPEAK_API_KEY: mock.key, SIGN_SPEAK_BASE_URL: mock.baseUrl });
-const config = configFrom(process.env);
+const config = configFrom({ ...process.env, TURNLIGHT_LOCAL: "1" });
 if (!config) throw new Error("Put SIGN_SPEAK_API_KEY in .env first.");
 if (isMock(config) && !mock) throw new Error("SIGN_SPEAK_BASE_URL points at a mock. Clear it, or pass --mock.");
 if (!mock && !existsSync("public/samples/manifest.json")) throw new Error("Run `npm run samples` first: the sample signer has no clips yet.");

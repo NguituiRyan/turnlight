@@ -35,7 +35,7 @@ export class SignSession implements Session {
     this.channel = this.pc.createDataChannel("sign-speak-events");
     this.channel.onmessage = (message) => this.receive(String(message.data));
     this.pc.onconnectionstatechange = () => {
-      if (this.pc.connectionState === "failed") this.finish("The connection to Sign-Speak was lost.");
+      if (this.pc.connectionState === "failed") this.close("The connection to Sign-Speak was lost.");
     };
   }
 
@@ -44,6 +44,7 @@ export class SignSession implements Session {
     try {
       await session.connect(grant.apiBase, camera);
     } catch (error) {
+      session.hangUp(); // Sign-Speak may have taken the call before it failed here
       session.pc.close();
       throw error;
     }
@@ -73,13 +74,16 @@ export class SignSession implements Session {
     return null;
   }
 
-  close(): void {
+  close(reason?: string): void {
     if (this.status === "ended") return;
-    if (this.callUrl) {
-      // keepalive: the hang-up still goes out when the page is closing, so the call stops billing.
-      void fetch(this.callUrl, { method: "DELETE", headers: { Authorization: `Bearer ${this.secret}` }, keepalive: true }).catch(() => {});
-    }
-    this.finish();
+    this.hangUp();
+    this.finish(reason);
+  }
+
+  private hangUp(): void {
+    if (!this.callUrl) return;
+    // keepalive: the hang-up still goes out when the page is closing, so the call stops billing.
+    void fetch(this.callUrl, { method: "DELETE", headers: { Authorization: `Bearer ${this.secret}` }, keepalive: true }).catch(() => {});
   }
 
   private async connect(apiBase: string, camera: MediaStreamTrack): Promise<void> {

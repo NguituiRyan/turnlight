@@ -13,7 +13,9 @@ export interface SampleLine {
 }
 
 /** Readings that say the opposite of the point: the posters aren't here, or the date has to move. */
-const OPPOSITE = /(?<!n.t |not |no )\b(need|have|had|ought) to (change|move)|\b(must|should) (change|move)|(n.t|not|never)( \w+)? (arrived?|come|came|here|have|stay|keep)\b/i;
+const OPPOSITE = /(?<!n.t |not |no )\b(need|have|had|ought) to (change|move)|\b(must|should) (change|move)|(n.t|not|never)( \w+)? (arrived?|come|came|here|have|stay|keep)\b|\b(missing|lost|delayed|cancell?ed)\b/i;
+/** "I don't need help" has the word in it, and isn't a request. */
+const NO_HELP = /(\bno|n.t|\bnot|\bnever|\bnobody|\bwithout)\b[^.?!]*\bhelp\b/i;
 
 // Chosen after trying nineteen wordings with the real API (runs/). It read "posters" wrongly, and it sometimes lost a
 // "not", which turned the sentence around. So the first line carries its point without one.
@@ -27,7 +29,7 @@ export const sampleLines: SampleLine[] = [
     ],
     // Signers can fix a phrase in their own words, so any way of saying it counts. The opposite never does.
     gotAcross: (heard) =>
-      !OPPOSITE.test(heard) && /\b(they|posters?)\b.*\b(arrived?|came|are here)\b|\bhave (them|the posters)\b|(don.?t|do not|no) need|\bkeep\b.*(february|date)|posters? (are|have)\b/i.test(heard),
+      !OPPOSITE.test(heard) && /\b(they|posters?)\b.*\b(arrived?|came|are here)\b|\bhave (them|the posters)\b|(don.?t|do not|no) need to (change|move)|\bkeep\b.*(february|date)|posters? (are|have) (already )?(here|arrived|come|ready)\b/i.test(heard),
     mock: [
       { text: "They arrived", start: 0.3, end: 1.4 },
       { text: "this morning.", start: 1.4, end: 2.6 },
@@ -41,7 +43,7 @@ export const sampleLines: SampleLine[] = [
       { text: "I can bring them tomorrow.", start: 0.2, end: 2.3 },
       { text: "Who is free to help me put them up?", start: 2.65, end: 6.43 },
     ],
-    gotAcross: (heard) => /\bhelp\b/i.test(heard) && !/\b(\w+sday|monday|friday|saturday|sunday|today|yesterday)s?\b/i.test(heard),
+    gotAcross: (heard) => /\bhelp\b/i.test(heard) && !NO_HELP.test(heard) && !/\b(\w+sday|monday|friday|saturday|sunday|today|yesterday)s?\b/i.test(heard),
     mock: [
       { text: "I can bring them tomorrow.", start: 0.3, end: 2.4 },
       { text: "Who is free to help me put them up?", start: 2.4, end: 5.0 },

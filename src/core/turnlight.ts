@@ -62,7 +62,7 @@ export class Turnlight {
   billedSeconds = 0;
   timings: TurnTiming[] = [];
   signingByHand = false;
-  /** What the signer typed instead of signing, in this session. */
+  /** What the signer typed and the meeting heard to the end, in this session. */
   typedLines: string[] = [];
   /** Set while the voice isn't getting through. The signer can't hear that it is silent, so the panel must say it. */
   voiceProblem = "";
@@ -237,7 +237,7 @@ export class Turnlight {
 
   /** "Fix" opened on a phrase, or closed again. The voice waits meanwhile. */
   edit(key: string | null): void {
-    this.engine.edit(key, performance.now());
+    this.apply(this.engine.edit(key, performance.now()));
     this.changed();
   }
 
@@ -262,12 +262,13 @@ export class Turnlight {
     const words = text.trim();
     if (!words || this.status !== "live" || this.engine.muted) return false;
     this.engine.typed();
-    this.typedLines.push(words);
-    this.voice.say(words);
+    this.voice.say(words, { onEnd: (ok) => ok && this.typedLines.push(words) });
     return true;
   }
 
-  correct(phrase: Phrase, words: string, tellSignSpeak: boolean): void {
+  /** False if it can't be done now, because the voice is on hold or muted. Nothing is lost then. */
+  correct(phrase: Phrase, words: string, tellSignSpeak: boolean): boolean {
+    if (!this.engine.canCorrect(phrase.key)) return false;
     const effects = this.engine.correct(phrase.key, words, performance.now());
     this.apply(effects);
     this.changed();
@@ -276,6 +277,7 @@ export class Turnlight {
         .json("/api/feedback", { segment_id: phrase.segmentId, rating: "bad", correction: words.trim(), pass: this.grant.pass })
         .catch(() => {});
     }
+    return true;
   }
 
   // ---- internals ----
@@ -414,6 +416,7 @@ export class Turnlight {
     this.session = null;
     this.signingByHand = false;
     this.endsAt = Infinity;
+    this.voice.stop(); // typed words and corrections too, whatever the turn engine knows of
     this.apply(this.engine.end());
     this.setStatus("off", detail);
   }

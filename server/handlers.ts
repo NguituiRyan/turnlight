@@ -13,8 +13,8 @@ export interface Env {
   DAILY_CREDITS?: string;
   /** Count only this key's use towards DAILY_CREDITS, not the whole account's. */
   SIGN_SPEAK_KEY_ID?: string;
-  /** Set by Vercel itself. */
-  VERCEL?: string;
+  /** Set by `npm run dev` and the scripts, which only this computer can reach. A real key then works without a code. */
+  TURNLIGHT_LOCAL?: string;
   MAX_SESSION_MINUTES?: string;
 }
 
@@ -101,8 +101,8 @@ export function configFrom(env: Env): SignSpeakConfig | null {
   const apiKey = env.SIGN_SPEAK_API_KEY?.trim();
   if (!apiKey) return null;
   const config = { apiKey, baseUrl: (env.SIGN_SPEAK_BASE_URL?.trim() || OFFICIAL_BASE).replace(/\/+$/, "") };
-  // A public page without a code would let anyone spend the credit, so it stays off.
-  return env.VERCEL && !env.ACCESS_CODE && !isMock(config) ? null : config;
+  // A public page without a code would let anyone spend the credit, so it stays off. Only the tools on your own computer say `TURNLIGHT_LOCAL`.
+  return !env.TURNLIGHT_LOCAL && !env.ACCESS_CODE && !isMock(config) ? null : config;
 }
 
 /** Anything that isn't Sign-Speak's own host is a mock, whatever it says about itself. */

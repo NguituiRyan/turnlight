@@ -5,7 +5,7 @@ import { checkPass, handle, isMock, makePass, type Env } from "../server/handler
 import type { SessionGrant } from "../src/core/types.ts";
 
 const KEY = "s8k_sk_test_only";
-const live: Env = { SIGN_SPEAK_API_KEY: KEY };
+const live: Env = { SIGN_SPEAK_API_KEY: KEY, TURNLIGHT_LOCAL: "1" };
 const minted = {
   id: "cs_1",
   object: "realtime.client_secret",
@@ -111,9 +111,10 @@ describe("speech and feedback", () => {
 describe("spending", () => {
   const spent = (...rows: object[]) => Response.json({ object: "usage_report", data: rows });
   it("starts nothing real on a public host without an access code", async () => {
-    expect(await code(await post("/api/session", {}, { ...live, VERCEL: "1" }))).toEqual([503, "not_configured"]);
+    const online = { ...live, TURNLIGHT_LOCAL: undefined }; // on any host, not only on Vercel
+    expect(await code(await post("/api/session", {}, online))).toEqual([503, "not_configured"]);
     expect(upstream).not.toHaveBeenCalled();
-    expect((await post("/api/session", { code: "open-day" }, { ...live, VERCEL: "1", ACCESS_CODE: "open-day" })).status).toBe(200);
+    expect((await post("/api/session", { code: "open-day" }, { ...online, ACCESS_CODE: "open-day" })).status).toBe(200);
   });
   it("stops for the day at the daily limit, counting only the page's own key", async () => {
     const env = { ...live, DAILY_CREDITS: "10", SIGN_SPEAK_KEY_ID: "key_site" };

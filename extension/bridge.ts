@@ -7,7 +7,7 @@ export interface Bridge {
   element: HTMLAudioElement;
   /**
    * Set by the add-on. "on": Turnlight's voice replaces the real microphone. "off": the real microphone passes through.
-   * "silent": neither. Turnlight stopped by itself, and a signer must never be live without knowing it.
+   * "silent": neither. Turnlight has stopped, and a signer must never be live without having chosen it.
    */
   power: "on" | "silent" | "off";
   /** Set by the add-on: keep the signer's own microphone in the mix. */

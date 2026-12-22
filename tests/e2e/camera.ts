@@ -1,5 +1,5 @@
 // "Me": the visitor's own camera (a fake one here) at phone width, and the 404 page. The mock is told when signing
-// happens, as if the camera had shown it. Takes about 30 seconds.
+// happens, as if the camera had shown it. Takes about a minute.
 import { check, launch, startApp } from "./browser.ts";
 
 const app = await startApp(5590);
@@ -35,6 +35,26 @@ try {
   await page.waitForTimeout(500);
   const off = await page.evaluate(() => (window as unknown as { camera: MediaStream }).camera.getTracks().every((t) => t.readyState === "ended"));
   check("stop: the camera is off and the call hung up", off && app.mock.calls.size === 0);
+
+  await page.getByRole("button", { name: "Agree and start with Turnlight" }).click();
+  await panel.getByText("Look at the camera and sign.").waitFor({ timeout: 15_000 });
+  app.mock.calls.values().next().value?.end("expired");
+  await page.waitForTimeout(700);
+  const ended = await page.evaluate(() => (window as unknown as { camera: MediaStream }).camera.getTracks().every((t) => t.readyState === "ended"));
+  check("the session ends by itself: the camera is off too", ended);
+  app.mock.calls.clear();
+  await page.getByRole("alert").waitFor({ timeout: 40_000 }); // the talk goes on to its end first
+
+  // Sign-Speak takes the call, and then it fails on this side.
+  await page.route("**/v1/realtime/calls", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    await route.fulfill({ response: await route.fetch(), body: "not an answer" });
+  });
+  await page.getByRole("button", { name: "Agree and start with Turnlight" }).click();
+  await page.getByRole("alert").waitFor({ state: "detached" });
+  await page.getByRole("alert").waitFor({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  check("a call that fails after it was taken is hung up", app.mock.calls.size === 0, `${app.mock.calls.size} left open`);
 
   await page.goto(`${app.url}404.html`);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

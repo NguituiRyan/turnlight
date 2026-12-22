@@ -43,7 +43,7 @@
 .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 form { grid-column: 1 / -1; display: grid; gap: 10px; }
 .typing { flex: none; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 18px 0; border-top: 1px solid var(--line); }
-.typing[hidden] { display: none; }
+.typing[hidden], .doubt[hidden] { display: none; }
 .typing:not([hidden]) + .controls { border-top: 0; padding-top: 8px; }
 input[type="text"] { width: 100%; padding: 10px 12px; font: inherit; color: inherit; background: #fff; border: 2px solid var(--ink); border-radius: 8px; }
 .typing input[type="text"] { min-width: 0; border: 1.5px solid #8495a3; }

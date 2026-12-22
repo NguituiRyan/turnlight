@@ -20,21 +20,26 @@ export function disagree(draft: string, final: string): boolean {
   return a.some((x) => !b.includes(x)) && b.some((x) => !a.includes(x));
 }
 
-/** The part of a draft that became phrase `i`, found by lining up the words. A draft isn't split where the final phrases are. */
+/**
+ * The part of a draft that became phrase `i`, found by lining up the words. A draft isn't split where the final phrases are.
+ * When a word fits on either side of an edge, the end of a sentence decides. Without one, both phrases get the word: better
+ * to ask about two than to miss a "not".
+ */
 export function partOf(draft: string, phrases: string[], i: number): string {
   const d = draft.trim().split(/\s+/);
   const w = phrases.flatMap((p) => p.trim().split(/\s+/));
   const from = phrases.slice(0, i).reduce((n, p) => n + count(p), 0);
-  const edges = [from, from + count(phrases[i]!)].map((edge) => {
-    if (edge === 0) return 0;
-    if (edge === w.length) return d.length;
+  const [start, end] = [from, from + count(phrases[i]!)].map((edge) => {
+    if (edge === 0) return [0];
+    if (edge === w.length) return [d.length];
     const [before, after] = [distances(d, w.slice(0, edge)), distances([...d].reverse(), w.slice(edge).reverse())];
-    let best = 0;
-    const cost = (at: number) => before[at]! + after[d.length - at]!;
-    for (let at = 0; at <= d.length; at++) if (cost(at) < cost(best) || (cost(at) === cost(best) && Math.abs(at - edge) < Math.abs(best - edge))) best = at;
-    return best;
-  });
-  return d.slice(edges[0], edges[1]).join(" ");
+    const costs = Array.from({ length: d.length + 1 }, (_, at) => before[at]! + after[d.length - at]!);
+    const least = Math.min(...costs);
+    const best = costs.flatMap((cost, at) => (cost === least ? [at] : []));
+    const ends = best.filter((at) => /[.!?]$/.test(d[at - 1] ?? ""));
+    return ends.length ? ends : best;
+  }) as [number[], number[]];
+  return d.slice(start[0], end.at(-1)).join(" ");
 }
 
 /** For every length n: how many words differ between the first n of `a` and all of `b`. */

@@ -11,7 +11,7 @@ import { check, launch } from "./browser.ts";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { rounds: { type: "string", default: "3" }, careful: { type: "boolean", default: false }, name: { type: "string", default: "readings" } } });
 process.loadEnvFile(".env");
-const config = configFrom(process.env);
+const config = configFrom({ ...process.env, TURNLIGHT_LOCAL: "1" });
 if (!config || isMock(config)) throw new Error("This needs the real key in .env.");
 const pace = values.careful ? "careful" : "faster";
 

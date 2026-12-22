@@ -87,6 +87,8 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
       const meant = phrase.doubt ? turnlight.saved?.signed?.[0]?.text : null;
       const input = h("input", { type: "text", value: meant ?? phrase.text, "aria-label": "What you meant", maxlength: 600, readonly: meant ? true : null });
       const share = h("input", { type: "checkbox" });
+      const onHold = h("span", { class: "doubt", role: "status" }, "Your voice is on hold or muted. Let it speak first, then press this again.");
+      onHold.hidden = true;
       const close = () => {
         editing = editRow = null;
         shown = "";
@@ -99,11 +101,15 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
           {
             onSubmit: (event: Event) => {
               event.preventDefault();
-              if (input.value.trim()) turnlight.correct(phrase, input.value, share.checked);
+              if (input.value.trim() && !turnlight.correct(phrase, input.value, share.checked)) {
+                onHold.hidden = false; // what was typed stays
+                return;
+              }
               close();
             },
           },
           input,
+          onHold,
           !turnlight.saved && h("label", { class: "share" }, share, "Also send this fix to Sign-Speak, to improve their model"),
           h(
             "span",
@@ -125,7 +131,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     row.append(h("span", { class: "words" }, phrase.text), h("span", { class: "state" }, stateLabel(phrase, turnlight)));
     if (phrase.original && phrase.original !== phrase.text) row.append(h("span", { class: "was" }, `First read as: ${phrase.original}`));
     if (phrase.doubt !== null && phrase.voice === "waiting") {
-      const why = phrase.doubt ? ["IRIS 5 read this two ways. A late draft was: ", h("q", {}, phrase.doubt)] : ["IRIS 5 never finished reading this. Is it right?"];
+      const why = phrase.doubt ? ["IRIS 5 read this two ways. A late draft was: ", h("q", {}, phrase.doubt)] : ["This was never finished, or it may belong to something you dropped. Should the meeting hear it?"];
       row.append(h("span", { class: "doubt" }, ...why));
     }
     const edit = () => {
@@ -135,11 +141,15 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
       turnlight.edit(phrase.key); // the voice waits from this moment
       render();
     };
-    if (past) {
-      const again = () => turnlight.correct(phrase, phrase.text, false);
-      if (phrase.voice === "spoken" && !turnlight.engine.muted) row.append(h("span", { class: "actions" }, act("Change", edit)));
-      if (phrase.voice === "failed" && turnlight.status === "live") row.append(h("span", { class: "actions" }, act("Try again", again)));
-      if (phrase.correction === "failed" && turnlight.status === "live") row.append(h("span", { class: "actions" }, act("Try again", () => turnlight.pull(phrase.key))));
+    // The meeting heard words that aren't taken back yet.
+    const owed = phrase.voice === "pulled" && phrase.heard && (phrase.correction === null || phrase.correction === "failed");
+    const free = turnlight.status === "live" && !turnlight.engine.quiet;
+    if (owed) {
+      if (turnlight.status === "live") row.append(h("span", { class: "actions" }, act("Take back", () => turnlight.pull(phrase.key), "main")));
+    } else if (past) {
+      const again = () => void turnlight.correct(phrase, phrase.text, false);
+      if (phrase.voice === "spoken" && !turnlight.engine.quiet) row.append(h("span", { class: "actions" }, act("Change", edit)));
+      if (phrase.voice === "failed" && free) row.append(h("span", { class: "actions" }, act("Try again", again)));
     } else if (phrase.voice === "waiting") {
       const ask = phrase.speakAt === null && !turnlight.engine.held && !turnlight.engine.muted;
       row.append(
@@ -151,11 +161,9 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
           act("Fix", edit),
         ),
       );
-    } else if (phrase.voice === "pulled" && phrase.correction === "failed") {
-      row.append(h("span", { class: "actions" }, act("Try again", () => turnlight.pull(phrase.key), "main")));
     } else if (phrase.voice === "failed") {
       row.append(h("span", { class: "actions" }, act("Try again", () => turnlight.approve(phrase.key), "main")));
-    } else if ((phrase.voice === "speaking" || phrase.voice === "spoken") && !turnlight.engine.muted) {
+    } else if ((phrase.voice === "speaking" || phrase.voice === "spoken") && !turnlight.engine.quiet) {
       row.append(h("span", { class: "actions" }, act(phrase.heard ? "Take back" : "Don't say it", () => turnlight.pull(phrase.key)), act("Fix", edit)));
     }
     return row;
@@ -275,7 +283,8 @@ function stateLabel(phrase: Phrase, { engine }: Turnlight): string {
       return phrase.original ? "Said, corrected" : "Said";
     case "pulled":
       if (!phrase.heard) return "Not said";
-      return { saying: "Taking it back", said: "Taken back", failed: "The correction wasn't heard" }[phrase.correction ?? "said"];
+      if (phrase.correction === null) return "Cut off: part was heard";
+      return { waiting: "Taken back after the hold", saying: "Taking it back", said: "Taken back", failed: "The correction wasn't heard" }[phrase.correction];
     case "failed":
       return "Couldn't be said";
   }

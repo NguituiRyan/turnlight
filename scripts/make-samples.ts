@@ -21,7 +21,7 @@ const { values } = parseArgs({
   options: { avatar: { type: "string", default: "default-female" }, model: { type: "string", default: "slg.3.md" }, out: { type: "string", default: "public/samples" }, only: { type: "string" } },
 });
 if (existsSync(".env")) process.loadEnvFile(".env");
-const config = configFrom(process.env);
+const config = configFrom({ ...process.env, TURNLIGHT_LOCAL: "1" });
 if (!config) throw new Error("Put SIGN_SPEAK_API_KEY in .env first.");
 const headers = { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" };
 

@@ -225,7 +225,7 @@ describe("speaking phrases", () => {
     expect(r.log.filter((l) => l === "speak:One")).toHaveLength(1);
   });
 
-  it("waits for approval in ask mode, and approving one phrase approves the ones before it", () => {
+  it("waits for approval in ask mode, and a yes counts for one phrase only", () => {
     const r = new Rig({ mode: "ask" });
     r.send(activity("signing"));
     r.wait(500);
@@ -234,6 +234,9 @@ describe("speaking phrases", () => {
     r.wait(20000);
     expect(r.log.filter((l) => l.startsWith("speak") || l === "release")).toEqual([]);
     r.engine.approve(r.key("Two"), r.now);
+    r.wait(4000);
+    expect(r.log.filter((l) => l.startsWith("speak"))).toEqual([]); // "One" comes first, and has no yes yet
+    r.engine.approve(r.key("One"), r.now);
     r.wait(4000);
     expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:One", "speak:Two"]);
   });
@@ -390,9 +393,16 @@ describe("checking phrase by phrase", () => {
   it("lines a draft up with the phrases it became", () => {
     const phrases = ["They arrived this morning.", "We don't need to change the date."];
     const draft = "They arrived this morning, and we didn't have to change it";
-    expect(partOf(draft, phrases, 0)).toBe("They arrived this morning,");
+    expect(partOf(draft, phrases, 0)).toBe("They arrived this morning, and"); // "and" fits on both sides, so both get it
     expect(partOf(draft, phrases, 1)).toBe("and we didn't have to change it");
     expect(partOf("They arrived", phrases, 1)).toBe("");
+  });
+
+  it("never gives a lost \"not\" at the edge of two phrases only to the wrong one", () => {
+    const phrases = ["I will.", "You can."];
+    const asks = (draft: string) => phrases.map((p, i) => disagree(partOf(draft, phrases, i), p));
+    expect(asks("I will not. You can.")).toEqual([true, false]);
+    expect(asks("I will not you can")).toEqual([true, true]);
   });
 
   it("asks about the phrase that lost its \"not\", not the one before it", () => {
@@ -409,6 +419,100 @@ describe("checking phrase by phrase", () => {
 
   it("notices a lost \"not\" beside another one", () => {
     expect(disagree("No problem. We don't need to change it.", "No problem. We need to change it.")).toBe(true);
+  });
+});
+
+describe("what the signer stopped stays stopped", () => {
+  /** A phrase was handed to the voice, but its sound isn't there yet. */
+  const dispatched = () => {
+    const engine = new TurnEngine();
+    engine.onEvent(activity("signing"), 0);
+    engine.tick(500);
+    engine.onEvent(delta([seg("a", "We should cancel.", 0, "final")]), 600);
+    const effects = engine.tick(2000);
+    expect(effects).toEqual([{ do: "speak", key: "item_1:a", text: "We should cancel." }]);
+    return engine;
+  };
+
+  it("opening Fix calls back a phrase that hasn't sounded yet", () => {
+    const engine = dispatched();
+    expect(engine.edit("item_1:a", 2100)).toEqual([{ do: "stop", key: "item_1:a" }]);
+    expect(engine.turn!.phrases[0]!.voice).toBe("waiting");
+    expect(engine.tick(6000)).toEqual([]);
+    engine.correct("item_1:a", "We should wait.", 6100);
+    expect(engine.tick(6200)).toEqual([{ do: "speak", key: "item_1:a", text: "We should wait." }]);
+  });
+
+  it("opening Fix lets a phrase that is sounding finish", () => {
+    const engine = dispatched();
+    engine.started("item_1:a");
+    expect(engine.edit("item_1:a", 2100)).toEqual([]);
+  });
+
+  it("words of a dropped signing that come late are ignored when nothing was signed since", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(true, r.now));
+    r.wait(500);
+    r.engine.drop(r.now); // nothing was read yet
+    r.send(activity("idle"));
+    r.wait(12_000);
+    r.take(r.engine.setHeld(false, r.now));
+    r.send(done([seg("a", "Not now, dear.", 0)], "late"));
+    r.wait(5000);
+    expect([r.engine.phase, r.log]).toEqual(["idle", ["release quietly"]]);
+  });
+
+  it("words that may belong to a dropped signing need a yes when signing went on", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(true, r.now));
+    r.wait(500);
+    r.engine.drop(r.now);
+    r.send(activity("idle"));
+    r.wait(300);
+    r.send(activity("signing"));
+    r.take(r.engine.setHeld(false, r.now));
+    r.wait(500);
+    r.send(done([seg("a", "Not now, dear.", 0)], "late"));
+    r.send(delta([seg("b", "I agree.", 0, "final")], "next"));
+    r.wait(5000);
+    expect(r.engine.turn!.phrases.map((p) => [p.text, p.doubt])).toEqual([["Not now, dear.", ""], ["I agree.", null]]);
+    r.take(r.engine.pull(r.key("Not now, dear."), r.now));
+    r.wait(300);
+    expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:I agree."]);
+  });
+
+  it("a phrase cut off by hold and then dropped isn't shown as taken back, and can be", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "We should cancel.", 0, "final")]));
+    r.wait(1400); // it is being said
+    r.take(r.engine.setHeld(true, r.now));
+    r.engine.drop(r.now);
+    const phrase = r.engine.turn!.phrases[0]!;
+    expect([phrase.voice, phrase.heard, phrase.correction]).toEqual(["pulled", true, null]);
+    r.take(r.engine.pull(phrase.key, r.now)); // still on hold, so the correction waits
+    expect([phrase.correction, r.log.includes("cue:correction")]).toEqual(["waiting", false]);
+    r.take(r.engine.setHeld(false, r.now));
+    expect([phrase.correction, r.log.at(-1)]).toEqual(["saying", "cue:correction"]);
+  });
+
+  it("on hold, words the meeting heard can't be replaced, and nothing is lost", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One.", 0, "final")]));
+    r.wait(2600);
+    r.take(r.engine.setHeld(true, r.now));
+    expect(r.engine.canCorrect(r.key("One."))).toBe(false);
+    expect(r.engine.correct(r.key("One."), "Won.", r.now)).toEqual([]);
+    expect(r.engine.turn!.phrases[0]!.text).toBe("One.");
+  });
+
+  it("the end of a session stops everything, between turns too", () => {
+    expect(new TurnEngine().end()).toEqual([{ do: "stop", key: null }]);
   });
 });
 

@@ -45,6 +45,11 @@ export function usePractice() {
   const [, repaint] = useState(0);
   const run = useRef(0);
   const camera = useRef<MediaStream | null>(null);
+  /** The visitor's own camera is only on while a live meeting uses it. */
+  const cameraOff = useCallback(() => {
+    for (const track of camera.current?.getTracks() ?? []) track.stop();
+    camera.current = null;
+  }, []);
 
   // A saved run may exist for when there is no credit. Without one the page works as before.
   useEffect(() => {
@@ -77,6 +82,7 @@ export function usePractice() {
       turnlight.setOthersTalking(meeting.othersTalking);
       if (status === turnlight.status) return;
       status = turnlight.status;
+      if (status === "off") cameraOff(); // however it ended: stopped, timed out or cut off
       repaint((n) => n + 1);
     });
     meeting.onChange = () => repaint((n) => n + 1);
@@ -84,21 +90,22 @@ export function usePractice() {
     const built = { turnlight, meeting, sample };
     setRoom(built);
     return built;
-  }, [settings]);
+  }, [settings, cameraOff]);
 
   const stop = useCallback(() => {
     run.current += 1;
     room?.turnlight.stop();
     room?.meeting.stop();
-    for (const track of camera.current?.getTracks() ?? []) track.stop();
-    camera.current = null;
+    cameraOff();
     setRunning(null);
-  }, [room]);
+  }, [room, cameraOff]);
 
   const start = useCallback(
     async (mode: "with" | "without", source: Camera, saved: Recording | null = null) => {
       const mine = ++run.current;
       const still = () => mine === run.current;
+      room?.turnlight.stop(); // before anything new is opened
+      cameraOff();
       setError("");
       setOutcome(null);
       setTold([]);
@@ -117,14 +124,13 @@ export function usePractice() {
 
         let video = sample.stream;
         if (source === "mine") {
-          video = camera.current = await navigator.mediaDevices.getUserMedia({
+          video = await navigator.mediaDevices.getUserMedia({
             video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
           });
+          if (still()) camera.current = video;
+          else for (const t of video.getTracks()) t.stop(); // stopped while the browser was asking
         }
-        if (!still()) {
-          if (source === "mine") for (const t of video.getTracks()) t.stop(); // stopped while the browser was asking
-          return;
-        }
+        if (!still()) return;
         setStream(video);
         const [track] = video.getVideoTracks();
         if (!track) throw new Error("No camera picture.");
@@ -164,7 +170,7 @@ export function usePractice() {
         /** Resolves when the signer's turn is over: everything read, said, and the floor given back. False if no turn began. */
         const turnOver = async (before: number): Promise<boolean> => {
           let busyAt = performance.now();
-          while (still() && turnlight.status === "live" && (turnlight.engine.phase !== "idle" || turnlight.engine.history.length <= before || turnlight.voice.current)) {
+          while (still() && turnlight.status === "live" && (turnlight.engine.phase !== "idle" || turnlight.engine.history.length <= before || turnlight.voice.talking)) {
             if (turnlight.engine.phase !== "idle") busyAt = performance.now();
             if (source === "sample" && performance.now() - busyAt > 8000) return false;
             await wait(100);
@@ -240,13 +246,12 @@ export function usePractice() {
         if (!still()) return;
         at?.meeting.stop();
         at?.turnlight.stop();
-        for (const t of camera.current?.getTracks() ?? []) t.stop();
-        camera.current = null;
+        cameraOff();
         setRunning(null);
         setError(friendly(problem));
       }
     },
-    [build, room, settings, stop],
+    [build, room, settings, stop, cameraOff],
   );
 
   // Hang up when the page closes, so a forgotten tab stops billing.

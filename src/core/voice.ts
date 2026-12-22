@@ -78,6 +78,11 @@ export class VoiceQueue {
     this.cache.clear();
   }
 
+  /** Something is being said, fetched or waiting to be said. */
+  get talking(): boolean {
+    return this.busy;
+  }
+
   readLevel(): number {
     this.meter.getFloatTimeDomainData(this.samples);
     this.level = rms(this.samples);

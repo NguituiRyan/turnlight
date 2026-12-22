@@ -144,17 +144,23 @@ try {
 
   await panel.getByRole("button", { name: "Stop" }).click();
   await panel.getByRole("button", { name: "Start Turnlight" }).waitFor();
+  await page.waitForTimeout(300);
   const after = await during(2500);
-  check("stopped: the signer's own microphone is back", after > 0.01, near(after));
+  check("stopped: the microphone stays silent until the signer chooses", after < 0.002, near(after));
   check("stopped: the call was hung up", app.mock.calls.size === 0);
-  check("stopped: the signer is told that their microphone is live", await panel.getByText("Your own microphone is on in this meeting again.").isVisible());
+  await panel.getByRole("button", { name: "Use my own microphone" }).click();
+  check("the signer is told that their microphone is live", await panel.getByText("Your own microphone is on in this meeting again.").isVisible());
 
   // The session ends without the signer. They must not be live without knowing it.
   const start = async () => {
     await panel.getByRole("button", { name: "Start Turnlight" }).click();
     await panel.getByText("Look at the camera and sign.").waitFor({ timeout: 20_000 });
   };
+  await panel.getByText("Also send my own microphone").click(); // the hard case: it was in the mix
   await start();
+  await page.waitForTimeout(300);
+  const mixed = await during(2500);
+  check("the signer's own microphone is in the mix when they asked for that", mixed > 0.01, near(mixed));
   await page.getByRole("button", { name: "Turnlight", exact: true }).click(); // the panel is closed when it happens
   const [id, running] = [...app.mock.calls][0]!;
   running.end("worker_error");
