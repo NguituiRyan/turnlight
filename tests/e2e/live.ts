@@ -4,6 +4,7 @@
 //   node tests/e2e/live.ts            hands-free: does Sign Activity Detection notice the avatar?
 //   node tests/e2e/live.ts --button   started and stopped by button
 //   --publish=public/recording        also saves the run for the page to play when there is no credit left
+//   --film=film-raw/take-1            also films it, picture and sound (tests/e2e/film.ts)
 import { existsSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -12,10 +13,11 @@ import { startMock } from "../../mock/server.ts";
 import { configFrom, isMock } from "../../server/handlers.ts";
 import type { Recording } from "../../src/core/recording.ts";
 import { sampleLines } from "../../src/core/script.ts";
-import type { ServerEvent } from "../../src/core/types.ts";
 import { check, launch } from "./browser.ts";
+import { keepEvents, keptEvents } from "./events.ts";
+import { film, tapSound } from "./film.ts";
 
-const { values } = parseArgs({ options: { button: { type: "boolean", default: false }, mock: { type: "boolean", default: false }, out: { type: "string", default: "runs" }, publish: { type: "string" } } });
+const { values } = parseArgs({ options: { button: { type: "boolean", default: false }, mock: { type: "boolean", default: false }, out: { type: "string", default: "runs" }, publish: { type: "string" }, film: { type: "string" } } });
 if (existsSync(".env")) process.loadEnvFile(".env");
 const mock = values.mock ? await startMock(5491) : null;
 if (mock) Object.assign(process.env, { SIGN_SPEAK_API_KEY: mock.key, SIGN_SPEAK_BASE_URL: mock.baseUrl });
@@ -27,12 +29,8 @@ if (!mock && !existsSync("public/samples/manifest.json")) throw new Error("Run `
 const vite = await createServer({ logLevel: "error", server: { port: 5490, strictPort: true, hmr: false, watch: null }, cacheDir: "node_modules/.vite" });
 await vite.listen();
 const browser = await launch();
-interface Timed {
-  at: number;
-  event: ServerEvent;
-}
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const page = await browser.newPage(values.film ? { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 } : { viewport: { width: 1280, height: 900 } });
   const spoken = new Map<string, Promise<Buffer>>();
   let pace = "";
   page.on("request", (r) => {
@@ -41,36 +39,26 @@ try {
   page.on("response", (r) => {
     if (r.url().endsWith("/api/speech") && r.ok()) spoken.set((r.request().postDataJSON() as { text: string }).text, r.body());
   });
-  await page.addInitScript(() => {
-    const events = ((window as unknown as { events: unknown[] }).events = []) as unknown[];
-    const make = RTCPeerConnection.prototype.createDataChannel;
-    const pictures = ((window as unknown as { pictures: number[] }).pictures = []) as number[];
-    RTCPeerConnection.prototype.createDataChannel = function (...args) {
-      let before = { n: 0, at: 0 };
-      setInterval(async () => {
-        for (const s of (await this.getStats()).values()) {
-          if (s.type !== "outbound-rtp" || s.kind !== "video" || s.timestamp <= before.at) continue;
-          if (before.at) pictures.push(Math.round(((s.framesEncoded - before.n) * 1000) / (s.timestamp - before.at)));
-          before = { n: s.framesEncoded, at: s.timestamp };
-        }
-      }, 2000);
-      const channel = make.apply(this, args);
-      channel.addEventListener("message", (m) => events.push({ at: Math.round(performance.now()), event: JSON.parse(String(m.data)) }));
-      return channel;
-    };
-  });
+  await keepEvents(page);
+  if (values.film) await tapSound(page);
   await page.goto(`http://localhost:5490/${process.env.ACCESS_CODE ? `#code=${process.env.ACCESS_CODE}` : ""}`);
   if (values.button) {
     await page.getByText("More settings").click();
     await page.getByText("With a button", { exact: true }).click();
   }
+  const cut = values.film ? await film(page, values.film) : null;
   await page.getByRole("button", { name: "With Turnlight" }).click();
   const ending = page.locator('[role="status"], [role="alert"]:not(.warning)', { hasText: /open day stays|words came out wrong|No signing was noticed|Sign-Speak|server|session/ });
   // Whatever happens, save what was seen: a run that got stuck is the one worth reading.
   const ended = await ending.first().waitFor({ timeout: 85_000 }).then(() => true, () => false);
   const outcome = ended ? (await ending.first().textContent())?.trim() : "The run didn't end in time.";
   check("the run finished", ended);
-  const events = (await page.evaluate(() => (window as unknown as { events: unknown[] }).events)) as Timed[];
+  if (cut) {
+    await page.waitForTimeout(2500); // the ending stays in the picture for a moment
+    const take = await cut();
+    console.log(`     filmed: ${take.seconds} s, ${(take.pictures / take.seconds).toFixed(0)} pictures a second`);
+  }
+  const { events, pictures } = await keptEvents(page);
   const told = await page.getByTestId("told").locator("dd").allTextContents();
   const said = await page.locator("ol li strong").locator("..").allTextContents();
 
@@ -88,7 +76,7 @@ try {
     read,
     outcome,
     told,
-    picturesPerSecond: await page.evaluate(() => (window as unknown as { pictures: number[] }).pictures),
+    picturesPerSecond: pictures,
     said,
     events,
   };

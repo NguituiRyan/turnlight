@@ -1,0 +1,37 @@
+# Started by hand. Rehearses scripts/live-turn.ts against our mock, so the turn with the real API goes right the first time.
+# No key is needed, and nothing here says anything about the real API.
+name: Rehearsal
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright-core install --with-deps chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: node scripts/live-turn.ts --mock --count=3
+        env:
+          SHOTS: film-raw
+      - name: Stills from the film, one every four seconds
+        run: mkdir -p film-raw/stills && ffmpeg -loglevel error -i "$(ls film-raw/take-*/take.mp4 | head -1)" -vf fps=1/4,scale=960:-1 film-raw/stills/%02d.jpg && ffprobe -v error -show_entries stream=codec_type,start_time,duration,width,height,r_frame_rate -of compact film-raw/take-*/take.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rehearsal
+          path: |
+            film-raw/**/take.mp4
+            film-raw/**/take.json
+            film-raw/stills
+            film-raw/me.png
+            film-raw/turn.log
+            film-raw/runs
+          retention-days: 7

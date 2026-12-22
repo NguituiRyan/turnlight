@@ -114,7 +114,7 @@ Detection starting and stopping it. "Faster" swaps in `iris.5.glance`.
 GitHub runs all of these against our mock on [every push to main](https://github.com/NguituiRyan/turnlight/actions/workflows/tests.yml), except the live one.
 ```
 npm run contract    # once: downloads Sign-Speak's public OpenAPI and AsyncAPI files
-npm test            # 92 tests: turn engine, server, and both sides against those contracts
+npm test            # 93 tests: turn engine, server, and both sides against those contracts
 npm run test:e2e    # seven browser runs, about nine minutes; needs a Chromium from Playwright, or CHROMIUM_PATH
 npm run check:live  # with a real key: plays the practice meeting and saves every event in runs/
 ```

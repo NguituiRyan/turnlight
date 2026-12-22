@@ -10,6 +10,7 @@ public/turnlight-addon.zip
 test-results/
 playwright-report/
 *.log
+film-raw/
 .DS_Store
 
 # Planning notes, kept out of the public repository. SUBMISSION.md will hold the judges' access code.
