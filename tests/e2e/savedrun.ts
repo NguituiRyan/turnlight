@@ -20,8 +20,10 @@ try {
     return route.fulfill({ status: 503, json: { error: { code: "refused", message: "refused by the test" } } });
   });
   await page.goto(app.url);
-  await page.getByRole("button", { name: "With Turnlight" }).click(); // a live start fails first, then the run is offered
   await page.getByRole("button", { name: "Watch a saved run" }).waitFor({ timeout: 10_000 });
+  check("it is offered before anything is started", true);
+  await page.getByRole("button", { name: "With Turnlight" }).click(); // a live start fails first
+  await page.getByRole("alert").getByText("refused by the test").waitFor({ timeout: 10_000 });
   asked.length = 0;
   await page.getByRole("button", { name: "Watch a saved run" }).click();
   await page.getByText(/^Saved run from \d+ December 2026\.$/).waitFor({ timeout: 10_000 });

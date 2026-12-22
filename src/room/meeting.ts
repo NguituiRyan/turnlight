@@ -6,8 +6,10 @@ import { rms } from "../core/voice.ts";
 
 export type Person = "You" | "Ben" | "Chloe";
 export interface Caption {
-  who: Person;
+  who: Person | "Turnlight";
   text: string;
+  /** Signed, not said: nobody who isn't looking at that tile knows about it. */
+  signed?: boolean;
 }
 
 const LOUD = 0.012;

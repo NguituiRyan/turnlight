@@ -43,6 +43,22 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
   const hears = h("p", { class: "hears" });
   const list = h("ol", { class: "phrases" });
   const controls = h("div", { class: "controls" });
+  const typed = h("input", { type: "text", "aria-label": "Type words for the voice to say", placeholder: "Or type what to say", maxlength: 600, autocomplete: "off" });
+  const typing = h(
+    "form",
+    {
+      class: "typing",
+      onSubmit: (event: Event) => {
+        event.preventDefault();
+        turnlight.sayTyped(typed.value);
+        typed.value = "";
+      },
+    },
+    typed,
+    h("button", { type: "submit" }, "Say it"),
+  );
+  // Meeting apps have shortcuts on plain letters. What is typed here must stay here.
+  for (const type of ["keydown", "keypress", "keyup"]) root.addEventListener(type, (e) => (e.target as HTMLElement).matches("input") && e.stopPropagation());
   const section = h(
     "section",
     { class: "panel", "aria-label": "Turnlight" },
@@ -50,11 +66,13 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     warning,
     h("div", { class: "voice" }, h("span", { class: "label" }, "The meeting hears"), meter, hears),
     list,
+    typing,
     controls,
   );
   root.replaceChildren(style, section);
 
   let editing: string | null = null;
+  let editRow: HTMLElement | null = null; // kept while the signer types, so new phrases can appear around it
   let shown = "";
   let controlsShown = "";
   let inView: string | null = null;
@@ -63,11 +81,14 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     const act = (label: string, run: () => void, kind = "") => h("button", { type: "button", class: kind, onClick: run }, label);
     const row = h("li", { class: `phrase ${phrase.voice}${past ? " past" : ""}` });
     if (editing === phrase.key) {
+      if (editRow) return editRow;
+      editRow = row;
       const input = h("input", { type: "text", value: phrase.text, "aria-label": "What you meant", maxlength: 600 });
       const share = h("input", { type: "checkbox" });
       const close = () => {
-        editing = null;
+        editing = editRow = null;
         shown = "";
+        turnlight.edit(null);
         render();
       };
       row.append(
@@ -76,7 +97,7 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
           {
             onSubmit: (event: Event) => {
               event.preventDefault();
-              turnlight.correct(phrase, input.value, share.checked);
+              if (input.value.trim()) turnlight.correct(phrase, input.value, share.checked);
               close();
             },
           },
@@ -99,17 +120,24 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
       queueMicrotask(() => input.focus());
       return row;
     }
-    row.append(h("span", { class: "words" }, phrase.text), h("span", { class: "state" }, stateLabel(phrase, turnlight.engine.held)));
+    row.append(h("span", { class: "words" }, phrase.text), h("span", { class: "state" }, stateLabel(phrase, turnlight)));
     if (phrase.original && phrase.original !== phrase.text) row.append(h("span", { class: "was" }, `First read as: ${phrase.original}`));
+    if (phrase.doubt && phrase.voice === "waiting") {
+      row.append(h("span", { class: "doubt" }, "IRIS 5 read this two ways. Its last draft was: ", h("q", {}, phrase.doubt)));
+    }
     const edit = () => {
       editing = phrase.key;
+      editRow = null;
       shown = "";
+      turnlight.edit(phrase.key); // the voice waits from this moment
       render();
     };
     if (past) {
-      if (phrase.voice === "spoken") row.append(h("span", { class: "actions" }, act("Change", edit)));
+      const again = () => turnlight.correct(phrase, phrase.text, false);
+      if (phrase.voice === "spoken" && !turnlight.engine.muted) row.append(h("span", { class: "actions" }, act("Change", edit)));
+      if (phrase.voice === "failed" && turnlight.status === "live") row.append(h("span", { class: "actions" }, act("Try again", again)));
     } else if (phrase.voice === "waiting") {
-      const ask = turnlight.settings.mode === "ask" && !turnlight.engine.held;
+      const ask = phrase.speakAt === null && !turnlight.engine.held && !turnlight.engine.muted;
       row.append(
         h(
           "span",
@@ -121,8 +149,8 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
       );
     } else if (phrase.voice === "failed") {
       row.append(h("span", { class: "actions" }, act("Try again", () => turnlight.approve(phrase.key), "main")));
-    } else if (phrase.voice === "speaking" || phrase.voice === "spoken") {
-      row.append(h("span", { class: "actions" }, act("Take back", () => turnlight.pull(phrase.key)), act("Fix", edit)));
+    } else if ((phrase.voice === "speaking" || phrase.voice === "spoken") && !turnlight.engine.muted) {
+      row.append(h("span", { class: "actions" }, act(phrase.heard ? "Take back" : "Don't say it", () => turnlight.pull(phrase.key)), act("Fix", edit)));
     }
     return row;
   };
@@ -146,9 +174,11 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     // Rebuild the list only when it changed, so a button never moves under a finger or loses focus.
     const past = engine.history.slice(-2).flatMap((t) => t.phrases);
     const now = engine.turn?.phrases ?? [];
-    const state = JSON.stringify([past, now, engine.held, turnlight.settings.mode, editing]);
-    if (state !== shown && !(editing && shown && list.querySelector("form"))) {
+    const state = JSON.stringify([past, now, engine.held, engine.muted, turnlight.settings.mode, editing]);
+    if (state !== shown) {
       shown = state;
+      const input = root.activeElement instanceof HTMLInputElement && editRow?.contains(root.activeElement) ? root.activeElement : null;
+      const cursor = input?.type === "text" ? ([input.selectionStart, input.selectionEnd] as const) : null;
       const stick = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
       const rows = now.map((p) => phraseRow(p, false));
       list.replaceChildren(...past.map((p) => phraseRow(p, true)), ...rows);
@@ -157,10 +187,16 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
       const spot = turn < 0 ? null : `${now[turn]?.key} ${editing}`;
       if (spot ? spot !== inView : stick) list.scrollTop = spot ? (rows[turn]?.offsetTop ?? 0) : list.scrollHeight;
       inView = spot;
+      if (input) {
+        input.focus({ preventScroll: true }); // moving the row in the page takes the focus away
+        if (cursor) input.setSelectionRange(...cursor);
+      }
     }
 
     const live = turnlight.status === "live";
-    const key = JSON.stringify([turnlight.status, engine.held, turnlight.settings.mode, turnlight.settings.trigger, turnlight.signingByHand]);
+    typing.hidden = !live || Boolean(turnlight.saved); // a saved run has no voice for new words
+    const turn = live && engine.phase !== "idle";
+    const key = JSON.stringify([turnlight.status, engine.held, turn, turnlight.settings.mode, turnlight.settings.trigger, turnlight.signingByHand]);
     if (key !== controlsShown) {
       controlsShown = key;
       const focused = (root.activeElement as HTMLElement | null)?.dataset.id;
@@ -172,7 +208,9 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
           live &&
             turnlight.settings.trigger === "manual" &&
             button("sign", turnlight.signingByHand ? "I'm done signing" : "Start signing", () => turnlight.toggleSigning(), "main wide", turnlight.signingByHand),
-          live && button("hold", "Hold the voice", () => turnlight.hold(!engine.held), "", engine.held),
+          live && button("hold", "Hold the voice (Esc)", () => turnlight.hold(!engine.held), "", engine.held),
+          turn && engine.held && button("drop", "Not for the meeting", () => turnlight.drop()),
+          turn && !engine.held && button("wait", "Ask them to wait", () => turnlight.askToWait()),
           live && button("ask", "Ask me first", () => turnlight.setMode(asking ? "flow" : "ask"), "", asking),
           turnlight.status === "off"
             ? options.onStart && button("start", "Start Turnlight", options.onStart, "main wide")
@@ -183,10 +221,17 @@ export function mountPanel(host: HTMLElement, turnlight: Turnlight, options: Pan
     }
   };
 
+  // One big key, for when both hands are signing. It only ever makes the voice silent.
+  const silence = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && turnlight.status === "live") turnlight.hold(true);
+  };
+  document.addEventListener("keydown", silence, { capture: true });
+
   render();
   const unsubscribe = turnlight.subscribe(render);
   return () => {
     unsubscribe();
+    document.removeEventListener("keydown", silence, { capture: true });
     root.replaceChildren();
   };
 }
@@ -195,7 +240,9 @@ function headline(t: Turnlight): [string, string] {
   if (t.status === "off") return ["Turnlight is off", t.detail || "Your camera is not being sent anywhere."];
   if (t.status === "connecting") return ["Connecting", "This takes a few seconds."];
   if (t.status === "waiting") return ["Almost ready", t.detail || "Waiting for a free place at Sign-Speak."];
-  if (t.engine.held) return ["Voice on hold", "Keep signing. Press Hold the voice again to let it speak."];
+  if (t.engine.held) return ["Voice on hold", "Nothing is said, not even that you are signing. Press Hold the voice again to let it speak."];
+  const next = t.engine.turn?.phrases.find((p) => p.voice === "waiting");
+  if (next?.speakAt === null && !t.engine.muted) return ["Waiting for your yes", next.doubt ? "This phrase was read two ways. Is it what you signed?" : "Nothing more is said until you choose."];
   switch (t.engine.phase) {
     case "signing":
       return ["You have the floor", "Keep signing. Your words are on their way."];
@@ -206,14 +253,17 @@ function headline(t: Turnlight): [string, string] {
   }
 }
 
-function stateLabel(phrase: Phrase, held: boolean): string {
+function stateLabel(phrase: Phrase, { engine }: Turnlight): string {
   switch (phrase.voice) {
     case "forming":
       return "Still reading";
     case "waiting":
-      return held ? "On hold" : phrase.speakAt === null ? "Waiting for you" : "About to be said";
+      if (engine.held || engine.muted) return "On hold";
+      if (phrase.speakAt === null) return "Waiting for you";
+      // Phrases are said in order, so an approved one can still be behind one that isn't.
+      return engine.turn?.phrases.find((p) => p.voice === "waiting")?.speakAt === null ? "After the one above" : "About to be said";
     case "speaking":
-      return "Being said now";
+      return phrase.heard ? "Being said now" : "About to be said";
     case "spoken":
       return phrase.original ? "Said, corrected" : "Said";
     case "pulled":

@@ -3,8 +3,14 @@
 
 export type FetchSpeech = (text: string) => Promise<ArrayBuffer>;
 
+/** The two notes that end a turn, as a caption. */
+export const CHIME = "(two soft notes: the turn is over)";
+
 interface Line {
   text: string | null; // null is the "your turn" chime
+  /** Lets this one line be stopped, whether it is being said or still waiting behind another. */
+  key?: string;
+  stopped?: boolean;
   onStart?: () => void;
   onEnd?: (ok: boolean) => void;
 }
@@ -27,7 +33,7 @@ export class VoiceQueue {
   private readonly samples: Float32Array<ArrayBuffer>;
   private source: AudioScheduledSourceNode | null = null;
   private busy = false;
-  private generation = 0;
+  private line: Line | null = null;
 
   constructor(context: AudioContext, fetchSpeech: FetchSpeech) {
     this.context = context;
@@ -47,9 +53,9 @@ export class VoiceQueue {
     );
   }
 
-  say(text: string, onEnd?: (ok: boolean) => void, onStart?: () => void): void {
+  say(text: string, line: Omit<Line, "text" | "stopped"> = {}): void {
     void this.prepare(text);
-    this.queue.push({ text, onStart, onEnd });
+    this.queue.push({ ...line, text });
     void this.run();
   }
 
@@ -58,15 +64,13 @@ export class VoiceQueue {
     void this.run();
   }
 
-  /** Stop the line being said now. Lines behind it still play. */
-  stop(): void {
-    this.generation += 1;
-    this.source?.stop();
-  }
-
-  clear(): void {
-    this.queue.length = 0;
-    this.stop();
+  /** Stop the lines with this key, or everything. Whoever stops a line knows it, so its `onEnd` doesn't run. */
+  stop(key?: string): void {
+    for (const line of this.line ? [this.line, ...this.queue] : this.queue) {
+      if (key !== undefined && line.key !== key) continue;
+      line.stopped = true;
+      if (line === this.line) this.source?.stop();
+    }
   }
 
   /** Drop recorded lines, for example when the signer picks another voice. */
@@ -94,27 +98,24 @@ export class VoiceQueue {
     if (this.busy) return;
     this.busy = true;
     for (let line = this.queue.shift(); line; line = this.queue.shift()) {
-      const generation = this.generation;
-      let ok = false;
+      if (line.stopped) continue;
+      this.line = line;
+      let ok = true;
       try {
-        if (line.text === null) {
-          await this.playChime();
-          ok = true;
-        } else {
-          const buffer = await this.load(line.text);
-          if (generation === this.generation) {
-            this.current = line.text;
-            line.onStart?.();
-            this.onSay(line.text);
-            await this.play(buffer);
-            ok = generation === this.generation;
-          }
+        const buffer = line.text === null ? null : await this.load(line.text);
+        if (!line.stopped) {
+          this.current = line.text;
+          line.onStart?.();
+          this.onSay(line.text ?? CHIME);
+          await (buffer ? this.play(buffer) : this.playChime());
         }
       } catch (error) {
-        this.onError(error instanceof Error ? error.message : String(error));
+        ok = false;
+        if (!line.stopped) this.onError(error instanceof Error ? error.message : String(error));
       }
       this.current = null;
-      line.onEnd?.(ok);
+      this.line = null;
+      if (!line.stopped) line.onEnd?.(ok);
     }
     this.busy = false;
   }

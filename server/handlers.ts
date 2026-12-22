@@ -21,6 +21,7 @@ export interface Env {
 const MAX_SPOKEN = 600; // characters in one spoken phrase
 const PASS_MINUTES = 60;
 const SESSIONS_PER_WINDOW = 12;
+const WRONG_CODES = 20;
 const LINES_PER_PASS = 300;
 const WINDOW_MS = 10 * 60_000;
 const recent = new Map<string, number[]>();
@@ -59,6 +60,7 @@ export async function handle(request: Request, env: Env, clientAddress = "local"
 
 async function startSession(body: Record<string, unknown>, config: SignSpeakConfig, env: Env, client: string): Promise<Response> {
   if (env.ACCESS_CODE && !same(String(body.code ?? ""), env.ACCESS_CODE)) {
+    if (!allow(`code:${client}`, WRONG_CODES, WINDOW_MS)) return fail(429, "too_many_tries", "Too many tries from here. Wait ten minutes and try again.");
     return fail(403, "code_needed", "That access code isn't right. Judges: it is in the submission form.");
   }
   if (!allow(`session:${client}`, SESSIONS_PER_WINDOW, WINDOW_MS)) return fail(429, "too_many_sessions", "Too many sessions from here. Wait ten minutes and try again.");

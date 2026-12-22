@@ -55,6 +55,8 @@ function Practice() {
   const [codeNeeded, setCodeNeeded] = useState(false);
   const { settings, change, room, running, outcome, error, recording } = p;
   const saved = running === "with" || outcome === "heard" ? (room?.turnlight.saved ?? null) : null;
+  // Someone who came without a code can still see a real run at once.
+  const savedFirst = Boolean(recording) && camera === "sample" && (mode === "off" || (mode === "live" && codeNeeded && !settings.code));
   const watch = () => {
     setCamera("sample");
     void p.start("with", "sample", recording);
@@ -98,13 +100,14 @@ function Practice() {
           ) : (
             <>
               <Press onClick={() => void p.start("without", camera)}>Without Turnlight</Press>
-              <Press main onClick={() => void p.start("with", camera)}>
+              <Press main={!savedFirst} onClick={() => void p.start("with", camera)}>
                 {camera === "mine" ? "Agree and start with Turnlight" : "With Turnlight"}
               </Press>
             </>
           )}
         </div>
       </div>
+      {recording && !running && <SavedRun recording={recording} onWatch={watch} main={savedFirst} />}
 
       {mode === "mock" && (
         <Note>
@@ -115,17 +118,22 @@ function Practice() {
       {mode === "off" && (
         <Note>
           <strong>Not connected.</strong> This copy can't reach Sign-Speak, so signing can't be read live. You can still run the meeting without Turnlight.
-          {recording && !running && <SavedRun recording={recording} onWatch={watch} />}
+          {recording && !running && " Or watch the saved run."}
         </Note>
       )}
       <div ref={alert}>
         {error && (
           <Note alert>
-            {error}
-            {recording && mode !== "off" && <SavedRun recording={recording} onWatch={watch} />}
+            {error} {recording && "You can still watch the saved run, with the button above."}
           </Note>
         )}
       </div>
+      {running === "with" && room?.turnlight.status === "waiting" && recording && (
+        <Note>
+          <strong>Turnlight is full at the moment.</strong> Two people can use it at once. While you wait, you can watch a run that was saved.
+          <SavedRun recording={recording} onWatch={watch} />
+        </Note>
+      )}
       {saved && (
         <Note>
           <strong>{saved.source === "mock" ? "Scripted test recording." : `Saved run from ${day(saved.when)}.`}</strong>{" "}
@@ -136,11 +144,13 @@ function Practice() {
       )}
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_390px] lg:grid-rows-[auto_1fr] lg:gap-x-5">
-        <div ref={stage} className="min-w-0 scroll-mt-3">
+        <div ref={stage} className="min-w-0 scroll-mt-3 lg:col-start-1">
           <Tiles meeting={room?.meeting ?? null} stream={p.stream} name={settings.name} camera={camera} />
           <Result outcome={outcome} camera={camera} turnlight={room?.turnlight ?? null} mock={mode === "mock"} told={p.told} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 lg:row-span-2">
+        {/* On a phone the captions come right under the tiles, so both are in view with the top of the panel. */}
+        <Captions meeting={room?.meeting ?? null} name={settings.name} running={running} />
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {running === "with" && room ? <Panel turnlight={room.turnlight} /> : null}
           {!running && (
             <Setup camera={camera} setCamera={setCamera} settings={settings} change={change} codeNeeded={codeNeeded} />
@@ -151,7 +161,6 @@ function Practice() {
             </p>
           )}
         </div>
-        <Captions meeting={room?.meeting ?? null} name={settings.name} />
       </div>
     </section>
   );
@@ -183,8 +192,8 @@ function Setup({
       />
       {camera === "mine" && (
         <p className="text-base">
-          Your camera video goes to Sign-Speak to be read. <a href="https://www.sign-speak.com/legal/customer">Their terms</a> let them keep it and use it to
-          improve their models. Your microphone is not used. You must be 13 or over.
+          Your camera video goes to Sign-Speak to be read. <a href="https://www.sign-speak.com/legal/customer">Their terms</a> let them keep it for good and
+          use it to improve their models. Your microphone is not used. You must be 13 or over.
         </p>
       )}
       <label className="grid gap-1.5 font-semibold">
@@ -202,19 +211,28 @@ function Setup({
         onChange={(mode) => change({ mode })}
         options={[
           ["flow", "As I sign", "You get a moment to stop each phrase"],
-          ["ask", "Ask me first", "Nothing is said until you press Say it"],
+          ["ask", "Ask me first", "Each phrase waits until you press Say it"],
         ]}
       />
       <details>
         <summary className="cursor-pointer py-1 font-semibold">More settings</summary>
         <div className="mt-3 grid gap-5">
           <Choice
-            label="Voice"
+            label="Voice (Sign-Speak offers these two)"
             value={settings.voice}
             onChange={(voice) => change({ voice })}
             options={[
               ["default-female", "Female", ""],
               ["default-male", "Male", ""],
+            ]}
+          />
+          <Choice
+            label="Time to stop a phrase"
+            value={String(settings.pause)}
+            onChange={(pause) => change({ pause: Number(pause) })}
+            options={[
+              ["1200", "1.2 seconds", "The meeting hears you sooner"],
+              ["4000", "4 seconds", "Time to put your hands down first"],
             ]}
           />
           <Choice
@@ -293,7 +311,8 @@ function Tiles({ meeting, stream, name, camera }: { meeting: PracticeMeeting | n
     <div className="grid grid-cols-2 gap-3">
       <Tile person="You" active={active} label={camera === "sample" ? `${you} (avatar)` : `${you} (you)`} wide>
         <video ref={video} autoPlay muted playsInline className={`size-full object-cover ${stream ? "" : "invisible"} ${camera === "mine" ? "-scale-x-100" : ""}`} />
-        {!stream && <p className="absolute inset-0 grid place-items-center p-6 text-center text-white">The meeting hasn't started.</p>}
+        {!stream && camera === "sample" && <img src="/samples/rest.jpg" alt="" className="absolute inset-0 size-full object-cover" />}
+        {!stream && camera === "mine" && <p className="absolute inset-0 grid place-items-center p-6 text-center text-white">Your camera is off until you start.</p>}
       </Tile>
       <Tile person="Ben" active={active} label="Ben">
         <Initial letter="B" className="bg-[#6b4f8a]" />
@@ -330,22 +349,29 @@ function Initial({ letter, className }: { letter: string; className: string }) {
   );
 }
 
-function Captions({ meeting, name }: { meeting: PracticeMeeting | null; name: string }) {
+function Captions({ meeting, name, running }: { meeting: PracticeMeeting | null; name: string; running: "with" | "without" | null }) {
   const box = useRef<HTMLOListElement>(null);
   const captions = meeting?.captions ?? [];
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight });
   }, [captions.length]);
+  const you = name.trim() || "You";
   return (
-    <div className="min-w-0 self-start rounded-xl bg-ground p-4">
-      <h3 className="text-base font-semibold text-soft">What is said out loud</h3>
-      <ol ref={box} className="mt-1 h-32 overflow-y-auto">
+    <div className={`min-w-0 self-start rounded-xl bg-ground p-4 lg:col-start-1 ${captions.length || running ? "" : "max-lg:hidden"}`}>
+      <h3 className="text-base font-semibold text-soft">Captions</h3>
+      <ol ref={box} className="mt-1 h-26 overflow-y-auto lg:h-32">
         {captions.length === 0 && <li className="text-soft">Captions appear here, so you can follow without sound.</li>}
-        {captions.map((c, i) => (
-          <li key={i} className="py-0.5">
-            <strong>{c.who === "You" ? `${name.trim() || "You"}, by Turnlight` : c.who}:</strong> {c.text}
-          </li>
-        ))}
+        {captions.map((c, i) =>
+          c.signed ? (
+            <li key={i} className="py-0.5 text-soft italic">
+              {you} signs, without a sound: {c.text}
+            </li>
+          ) : (
+            <li key={i} className="py-0.5">
+              <strong>{c.who === "You" ? `${you}, by Turnlight` : c.who}:</strong> {c.text}
+            </li>
+          ),
+        )}
       </ol>
     </div>
   );
@@ -375,10 +401,17 @@ function Result({ outcome, camera, turnlight, mock, told }: { outcome: Outcome; 
           real meeting you would see the wrong words first: press Fix, or choose "Ask me first".
         </p>
       )}
+      {outcome === "mine" && (
+        <p>
+          <strong className="text-lg">The light moved to you. Did the meeting hear what you signed?</strong> If not, press Take back or Fix beside the phrase. A fix can
+          also go to Sign-Speak, if you tick the box. You can keep signing, or stop the meeting.
+        </p>
+      )}
       {outcome === "heard" && (
         <>
           <p>
-            <strong className="text-lg">The open day stays in February.</strong> The light moved, the talking stopped, and the answer was heard.
+            <strong className="text-lg">The open day stays in February.</strong> The light moved, and the answer was heard. Ben and Chloe are recordings: they stop
+            when the light has been on {turnlight?.settings.name.trim() || "you"} for a moment.
           </p>
           {first && !turnlight?.saved && (
             <p className="mt-2">
@@ -407,13 +440,13 @@ function Result({ outcome, camera, turnlight, mock, told }: { outcome: Outcome; 
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-function SavedRun({ recording, onWatch }: { recording: Recording; onWatch: () => void }) {
+function SavedRun({ recording, onWatch, main }: { recording: Recording; onWatch: () => void; main?: boolean }) {
   return (
     <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <button type="button" onClick={onWatch} className="min-h-12 cursor-pointer rounded-lg border-[1.5px] border-ink bg-paper px-5 py-2.5 font-bold text-ink hover:bg-ground">
+      <button type="button" onClick={onWatch} className={`min-h-12 cursor-pointer rounded-lg border-[1.5px] px-5 py-2.5 font-bold ${main ? "border-deep bg-deep text-white hover:bg-[#0b474d]" : "border-[#8495a3] bg-paper text-ink hover:bg-ground"}`}>
         Watch a saved run
       </button>
-      <span>The same meeting, as {recording.source === "mock" ? "scripted for tests" : `IRIS 5 read it on ${day(recording.when)}`}.</span>
+      <span>The same meeting, as {recording.source === "mock" ? "scripted for tests" : `IRIS 5 read it on ${day(recording.when)}`}. No code, camera or sound needed.</span>
     </span>
   );
 }
@@ -427,8 +460,8 @@ function Panel({ turnlight }: { turnlight: Turnlight }) {
 function Order() {
   const steps: [string, string, string][] = [
     ["At once", "The meeting hears your name", "Turnlight says \u201cSam is signing\u201d into your microphone before any words are read. That sound is what moves the light."],
-    ["While you sign", "Your phrases are spoken one by one", "IRIS 5 locks each phrase while you are still signing. Turnlight never speaks a phrase that can still change."],
-    ["When your hands stop", "Your turn is held", "Reading takes a moment longer than signing. If someone starts talking in that gap, Turnlight asks them to wait."],
+    ["As the words are ready", "Your phrases are spoken one by one", "IRIS 5 writes drafts, then locks the words: sometimes while you are still signing, often just after. Turnlight only speaks locked words. If the last draft said something else about a \u201cnot\u201d, a day or a number, it shows you both and asks first."],
+    ["When your hands stop", "Your turn is held", "Reading takes longer than signing. In our saved run the first words were spoken 8.7 seconds after the signing was noticed. If someone starts talking in that gap, Turnlight asks them to wait."],
     ["When you are done", "Two soft notes", "The meeting knows the floor is open again."],
   ];
   return (
@@ -447,7 +480,12 @@ function Order() {
       </dl>
       <p className="mt-6 max-w-[44em]">
         <strong>You decide what is said in your name.</strong> Each phrase waits a moment, and you can stop it. If the meeting already heard a wrong one, press
-        Take back or Fix, and Turnlight corrects it out loud. Or choose "Ask me first", and nothing is said without your yes.
+        Take back or Fix, and Turnlight corrects it out loud. Or choose "Ask me first": then none of your words are said without your yes, and the meeting is only
+        told that you are signing.
+      </p>
+      <p className="mt-4 max-w-[44em]">
+        <strong>Talking to someone in the room?</strong> Press Escape or "Hold the voice" first. Then nothing is said, not even that you are signing. If it wasn't for
+        the meeting, press "Not for the meeting" and it is dropped.
       </p>
     </section>
   );

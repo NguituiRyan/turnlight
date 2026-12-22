@@ -1,6 +1,7 @@
 // The turn engine: decides when to take the floor, what to say, and when to give the floor back.
 // Pure logic with the time passed in, so every rule can be tested without a camera or a clock.
 
+import { disagree } from "./doubt.ts";
 import type { Segment, ServerEvent } from "./types.ts";
 
 export type Phase = "idle" | "signing" | "finishing";
@@ -19,8 +20,10 @@ export interface Phrase {
   /** The meeting heard at least part of it. */
   heard: boolean;
   voice: VoiceState;
-  /** When a waiting phrase will be spoken by itself. Null in "ask" mode or while the voice is held. */
+  /** When a waiting phrase will be spoken by itself. Null in "ask" mode, while the voice is held, or when it is in doubt. */
   speakAt: number | null;
+  /** The last draft, when it disagreed with the locked words about a "not", a day or a number. Then the signer decides. */
+  doubt: string | null;
 }
 
 export interface Turn {
@@ -61,11 +64,15 @@ export const defaultOptions: TurnOptions = {
 
 export type Effect =
   | { do: "cue"; cue: Cue }
-  | { do: "speak"; key: string; text: string }
-  | { do: "say"; text: string }
-  | { do: "stop" }
+  /** `fix`: the signer's own words, in place of something the meeting already heard. */
+  | { do: "speak"; key: string; text: string; fix?: true }
+  /** Stop one phrase, Turnlight's own announcements ("cue"), or everything (null). */
+  | { do: "stop"; key: string | null }
   | { do: "finish" }
-  | { do: "release" };
+  /** Tell the meeting that something it heard earlier was wrong. */
+  | { do: "take-back"; text: string }
+  /** `quiet`: the meeting was never told about this turn, so it isn't told about the end either. */
+  | { do: "release"; quiet: boolean };
 
 const STILL_PER_TURN = 2;
 
@@ -74,6 +81,10 @@ export class TurnEngine {
   turn: Turn | null = null;
   history: Turn[] = [];
   held = false;
+  /** The meeting app has muted the signer, so nothing would be heard. */
+  muted = false;
+  /** The phrase the signer is fixing. Nothing more is said until they are done. */
+  editing: string | null = null;
   options: TurnOptions;
   /** The last turn was ended because nothing new was read, though the camera still saw signing. */
   stalled = false;
@@ -88,6 +99,15 @@ export class TurnEngine {
   private lastStill = -Infinity;
   private stillCount = 0;
   private turnCount = 0;
+  /** The meeting has heard the long announcement, which says that this is an AI translation. */
+  disclosed = false;
+  /** The voice was on hold when this turn began, or was put on hold since. The meeting may think nobody has the floor. */
+  private unannounced = false;
+  /** The signer said this turn isn't for the meeting. */
+  private dropped = false;
+  private droppedItem = "";
+  private lastItem = "";
+  private lastSaid = "";
   private detected = false;
   private lastText = "";
   private changedAt = 0;
@@ -127,7 +147,8 @@ export class TurnEngine {
     const next = this.nextToSpeak(now);
     if (next) out.push(...this.speak(next));
 
-    if (this.others && !this.speaking) {
+    // By itself only while Turnlight may speak by itself. On hold or in "ask" mode the signer has a button for it.
+    if (this.others && !this.speaking && !this.quiet && this.options.mode === "flow") {
       this.othersSince ??= now;
       const due = now - this.othersSince >= this.options.overlapMs && now - this.lastStill >= this.options.stillEveryMs;
       if (due && this.stillCount < STILL_PER_TURN && this.pending()) {
@@ -150,6 +171,13 @@ export class TurnEngine {
     return out;
   }
 
+  /** The phrase can now be heard. Until then it can still be stopped without a word. */
+  started(key: string): void {
+    const phrase = this.find(key);
+    if (phrase) phrase.heard = true;
+    this.lastSaid = key;
+  }
+
   /** The voice is done with a phrase. `ok` is false when nothing could be said, for example because the credit ran out. */
   spoken(key: string, now: number, ok = true): void {
     const phrase = this.find(key);
@@ -170,9 +198,34 @@ export class TurnEngine {
   approve(key: string, now: number): void {
     for (const p of this.turn?.phrases ?? []) {
       if (p.key === key && p.voice === "failed") p.voice = "waiting";
-      if (p.voice === "waiting") p.speakAt = now;
+      if (p.voice === "waiting") {
+        p.speakAt = now;
+        p.doubt = null;
+      }
       if (p.key === key) return;
     }
+  }
+
+  /** "Ask them to wait": the signer's own choice, so it works on hold and in "ask" mode too. */
+  askToWait(now: number): Effect[] {
+    if (this.phase === "idle" || this.muted) return [];
+    this.lastStill = now;
+    this.unannounced = false;
+    return [{ do: "cue", cue: "still" }];
+  }
+
+  /** "Not for the meeting": nothing from this turn is said, not even what is still being read. */
+  drop(now: number): void {
+    if (this.phase === "idle") return;
+    this.dropped = true;
+    this.droppedItem = this.lastItem;
+    this.quietSince = now;
+    for (const p of this.turn?.phrases ?? []) if (p.voice === "waiting") this.discard(p);
+  }
+
+  /** The signer typed something and it was said, so "that last part" now means something else. */
+  typed(): void {
+    this.lastSaid = "";
   }
 
   /** "Don't say it". Silent if the meeting hasn't heard the phrase; a spoken correction if it has. */
@@ -180,13 +233,17 @@ export class TurnEngine {
     const phrase = this.find(key);
     // A forming phrase can't be pulled: its text and id are still changing. Hold the voice instead.
     if (!phrase || phrase.voice === "pulled" || phrase.voice === "forming") return [];
+    if (phrase.heard && this.muted) return []; // the correction wouldn't be heard either
     const wasSpeaking = phrase.voice === "speaking";
     phrase.voice = "pulled";
     phrase.speakAt = null;
     this.quietSince = now;
     if (wasSpeaking) this.speaking = null;
-    if (!phrase.heard) return [];
-    return [...(wasSpeaking ? [{ do: "stop" } as const] : []), { do: "cue", cue: "correction" }];
+    const stop: Effect[] = wasSpeaking ? [{ do: "stop", key }] : [];
+    if (!phrase.heard) return stop;
+    // "That last part" is only clear for the last thing said. Anything earlier is named.
+    const say: Effect = phrase.key === this.lastSaid ? { do: "cue", cue: "correction" } : { do: "take-back", text: phrase.text };
+    return [...stop, say];
   }
 
   /** Replace a phrase with the signer's own words. */
@@ -194,38 +251,72 @@ export class TurnEngine {
     const words = text.trim();
     if (!words) return [];
     const phrase = this.find(key);
-    if (!phrase || phrase.voice === "forming") return [];
+    if (!phrase || phrase.voice === "forming" || (phrase.heard && this.muted)) return [];
+    this.edit(null, now);
     const out = phrase.voice === "waiting" ? [] : this.pull(key, now);
     phrase.original ??= phrase.text;
     phrase.text = words;
+    phrase.doubt = null;
     if (phrase.voice === "waiting") {
       phrase.speakAt = now;
       return [];
     }
-    phrase.voice = "spoken";
-    out.push({ do: "say", text: words });
+    phrase.voice = "speaking";
+    phrase.heard = false; // the new words haven't been
+    this.speaking = phrase.key;
+    out.push({ do: "speak", key: phrase.key, text: words, fix: true });
     return out;
+  }
+
+  /** "Fix" was opened (a key) or closed (null). */
+  edit(key: string | null, now: number): void {
+    if (this.editing === key) return;
+    this.editing = key;
+    if (key) return;
+    // Back to where things were, with a fresh moment to stop each phrase.
+    for (const p of this.turn?.phrases ?? []) {
+      if (p.voice === "waiting" && p.speakAt !== null) p.speakAt = Math.max(p.speakAt, now + this.options.graceMs);
+    }
   }
 
   /** Hold or free the voice. While held, phrases collect but nothing is said. */
   setHeld(held: boolean, now: number): Effect[] {
-    if (this.held === held) return [];
+    const was = this.quiet;
     this.held = held;
+    return this.quiet === was ? [] : this.quietChanged(now);
+  }
+
+  setMuted(muted: boolean, now: number): Effect[] {
+    const was = this.quiet;
+    this.muted = muted;
+    return this.quiet === was ? [] : this.quietChanged(now);
+  }
+
+  private get quiet(): boolean {
+    return this.held || this.muted;
+  }
+
+  private quietChanged(now: number): Effect[] {
     const out: Effect[] = [];
+    if (this.quiet && this.phase !== "idle") {
+      this.unannounced = true;
+      out.push({ do: "stop", key: "cue" });
+    }
+    if (!this.quiet && this.unannounced && !this.dropped && this.phase !== "idle") out.push(...this.announce());
     for (const p of this.turn?.phrases ?? []) {
-      if (held && p.voice === "speaking") {
+      if (this.quiet && p.voice === "speaking") {
         p.voice = "waiting";
         this.speaking = null;
-        out.push({ do: "stop" });
+        out.push({ do: "stop", key: p.key });
       }
-      if (p.voice === "waiting") p.speakAt = held ? null : this.dueAt(now);
+      if (p.voice === "waiting") p.speakAt = this.dueAt(p, now);
     }
     return out;
   }
 
   setMode(mode: TurnOptions["mode"], now: number): void {
     this.options.mode = mode;
-    for (const p of this.turn?.phrases ?? []) if (p.voice === "waiting") p.speakAt = this.dueAt(now);
+    for (const p of this.turn?.phrases ?? []) if (p.voice === "waiting") p.speakAt = this.dueAt(p, now);
   }
 
   /** The connection ended: drop anything still forming and give the floor back. */
@@ -234,13 +325,17 @@ export class TurnEngine {
     this.signingSince = null;
     this.awaitingFinal = false;
     if (this.phase === "idle") return [];
-    this.spoken(this.speaking ?? "", 0); // cut off, but the meeting heard some of it
-    return [{ do: "stop" }, ...this.release()];
+    const cut = this.find(this.speaking ?? "");
+    if (cut) this.spoken(cut.key, 0, cut.heard); // cut off, but the meeting may have heard some of it
+    this.editing = null;
+    return [{ do: "stop", key: null }, ...this.release()];
   }
 
   // ---- internals ----
 
   private signingStarted(now: number): Effect[] {
+    // What follows a dropped turn is a new turn, and the meeting may hear it.
+    const over = this.phase === "finishing" && this.dropped ? this.release() : [];
     if (!this.signing) {
       this.signing = true;
       this.signingSince = now;
@@ -250,7 +345,7 @@ export class TurnEngine {
       this.phase = "signing";
       this.awaitingFinal = false;
     }
-    return [];
+    return over;
   }
 
   private signingStopped(now: number): Effect[] {
@@ -274,20 +369,32 @@ export class TurnEngine {
     this.quietSince = now;
     this.changedAt = now;
     this.lastText = "";
-    return [{ do: "cue", cue: this.turnCount === 1 ? "claim-first" : "claim" }];
+    this.dropped = false;
+    this.unannounced = true;
+    return this.quiet ? [] : this.announce();
+  }
+
+  private announce(): Effect[] {
+    this.unannounced = false;
+    return [{ do: "cue", cue: this.disclosed ? "claim" : "claim-first" }];
   }
 
   private release(): Effect[] {
     if (this.turn && this.turn.phrases.length > 0) this.history.push(this.turn);
+    const quiet = this.unannounced;
+    this.unannounced = this.dropped = false;
     this.turn = null;
     this.phase = "idle";
     this.speaking = null;
-    return [{ do: "release" }];
+    return [{ do: "release", quiet }];
   }
 
   private transcript(itemId: string, segments: Segment[], done: boolean, now: number): Effect[] {
+    if (itemId === this.droppedItem && !this.dropped) return []; // the rest of something that wasn't for the meeting
     const out: Effect[] = [];
-    const words = segments.filter((s) => s.text.trim() !== "");
+    // If the final text comes after the turn was given up, only what wasn't said yet is new.
+    const past = this.history.flatMap((t) => t.phrases).filter((p) => p.locked && p.key.startsWith(`${itemId}:`));
+    const words = segments.filter((s) => s.text.trim() !== "" && !past.some((p) => p.segmentId === s.id || p.start === s.start));
     // Text is proof of signing, even if the activity event was missed.
     if (this.phase === "idle" && words.length > 0) {
       out.push(...this.claim(now));
@@ -299,8 +406,12 @@ export class TurnEngine {
     if (this.phase === "idle" || !this.turn) return out;
     this.quietSince = now;
     const text = words.map((s) => s.text).join(" ");
+    const draft = itemId === this.lastItem ? this.lastText : "";
+    const doubt = disagree(draft, text) ? draft : null;
     if (text !== this.lastText) this.changedAt = now;
     this.lastText = text;
+    this.lastItem = itemId;
+    if (this.dropped) this.droppedItem = itemId;
 
     const prefix = `${itemId}:`;
     const others = this.turn.phrases.filter((p) => !p.key.startsWith(prefix));
@@ -315,7 +426,7 @@ export class TurnEngine {
         if (!known.locked) known.text = s.text;
         if (locked && !known.locked) {
           known.locked = true;
-          if (known.voice === "forming") this.queue(known, now);
+          if (known.voice === "forming") this.queue(known, now, doubt);
         }
         next.push(known);
       } else {
@@ -329,8 +440,9 @@ export class TurnEngine {
           heard: false,
           voice: "forming",
           speakAt: null,
+          doubt: null,
         };
-        if (locked) this.queue(phrase, now);
+        if (locked) this.queue(phrase, now, doubt);
         next.push(phrase);
       }
     }
@@ -345,25 +457,31 @@ export class TurnEngine {
     return out;
   }
 
-  private queue(phrase: Phrase, now: number): void {
+  private queue(phrase: Phrase, now: number, doubt: string | null): void {
+    if (this.dropped) return this.discard(phrase);
     phrase.voice = "waiting";
-    phrase.speakAt = this.dueAt(now);
+    phrase.doubt = doubt;
+    phrase.speakAt = this.dueAt(phrase, now);
   }
 
-  private dueAt(now: number): number | null {
-    return this.held || this.options.mode === "ask" ? null : now + this.options.graceMs;
+  private discard(phrase: Phrase): void {
+    phrase.voice = "pulled";
+    phrase.speakAt = null;
+  }
+
+  private dueAt(phrase: Phrase, now: number): number | null {
+    return this.quiet || phrase.doubt !== null || this.options.mode === "ask" ? null : now + this.options.graceMs;
   }
 
   /** Phrases are spoken strictly in order, one at a time. */
   private nextToSpeak(now: number): Phrase | null {
-    if (this.speaking || this.held) return null;
+    if (this.speaking || this.quiet || this.editing) return null;
     const first = this.turn?.phrases.find((p) => p.voice === "waiting" || p.voice === "forming");
     return first?.voice === "waiting" && first.speakAt !== null && first.speakAt <= now ? first : null;
   }
 
   private speak(phrase: Phrase): Effect[] {
     phrase.voice = "speaking";
-    phrase.heard = true;
     phrase.speakAt = null;
     this.speaking = phrase.key;
     return [{ do: "speak", key: phrase.key, text: phrase.text }];

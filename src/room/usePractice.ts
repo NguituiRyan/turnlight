@@ -8,7 +8,7 @@ import { PracticeMeeting, wait } from "./meeting.ts";
 import { SampleCamera } from "./sample.ts";
 
 export type Camera = "sample" | "mine";
-export type Outcome = "missed" | "heard" | "unclear" | "nobody" | null;
+export type Outcome = "missed" | "heard" | "unclear" | "nobody" | "mine" | null;
 
 /** One turn of the sample signer: the English the avatar signed, and the words the meeting heard. */
 export interface Told {
@@ -68,7 +68,7 @@ export function usePractice() {
     const turnlight = new Turnlight(webApi(), context, settings);
     const meeting = new PracticeMeeting(context, turnlight.voice.output);
     const sample = new SampleCamera();
-    turnlight.voice.onSay = (text) => meeting.hear({ who: "You", text });
+    turnlight.voice.onSay = (text) => meeting.hear({ who: turnlight.isOwn(text) ? "Turnlight" : "You", text });
     turnlight.subscribe(() => turnlight.setOthersTalking(meeting.othersTalking));
     meeting.onChange = () => repaint((n) => n + 1);
     await Promise.all([meeting.load(), sample.load()]);
@@ -128,11 +128,14 @@ export function usePractice() {
         const stillLive = () => {
           if (mode === "with" && turnlight.status === "off") throw new Error(turnlight.detail || "Sign-Speak closed the session.");
         };
+        let typedBefore = 0;
         const byButton = mode === "with" && !saved && settings.trigger === "manual";
         const sign = async (index: number) => {
           const line = sampleLines[index];
           if (!line || !still()) return;
           performance.mark(`signing-${index}`); // read by tests/e2e/live.ts
+          meeting.hear({ who: "You", text: line.text, signed: true });
+          typedBefore = turnlight.typedLines.length;
           if (byButton) turnlight.toggleSigning();
           else if (mode === "with" && saved) turnlight.replay(index);
           else if (mode === "with" && turnlight.mockOrigin) {
@@ -161,7 +164,8 @@ export function usePractice() {
         const gotAcross = async (index: number): Promise<boolean> => {
           const line = sampleLines[index]!;
           for (let again = 0; ; again++) {
-            const heard = (turnlight.engine.history.at(-1)?.phrases ?? []).filter((p) => p.voice === "spoken").map((p) => p.text);
+            const spoken = (turnlight.engine.history.at(-1)?.phrases ?? []).filter((p) => p.voice === "spoken").map((p) => p.text);
+            const heard = [...spoken, ...turnlight.typedLines.slice(typedBefore)];
             setTold((all) => [...all, { signed: line.text, heard: heard.join(" ") }]);
             if (line.gotAcross(heard.join(" "))) return true;
             if (again > 0) return false;
@@ -193,6 +197,7 @@ export function usePractice() {
         if (!still()) return;
         if (source === "mine") {
           await meeting.reply(2);
+          if (still()) setOutcome("mine"); // the call stays open, so the signer can go on
           return;
         }
         if (!(await gotAcross(0))) return finish("unclear");

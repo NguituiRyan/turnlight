@@ -1,5 +1,6 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { disagree } from "../src/core/doubt.ts";
 import { TurnEngine, type Effect, type TurnOptions } from "../src/core/turn.ts";
 import type { Segment, SegmentStatus, ServerEvent } from "../src/core/types.ts";
 
@@ -19,8 +20,15 @@ class Rig {
   }
   take(effects: Effect[]): void {
     for (const e of effects) {
-      this.log.push(e.do === "cue" ? `cue:${e.cue}` : e.do === "speak" || e.do === "say" ? `${e.do}:${e.text}` : e.do);
-      if (e.do === "speak") this.endsAt = { key: e.key, at: this.now + 1000 };
+      if (e.do === "cue") this.log.push(`cue:${e.cue}`);
+      else if (e.do === "speak" || e.do === "take-back") this.log.push(`${e.do}:${e.text}`);
+      else if (e.do === "release") this.log.push(e.quiet ? "release quietly" : "release");
+      else if (e.do !== "stop" || e.key !== "cue") this.log.push(e.do);
+      if (e.do === "cue" && e.cue === "claim-first") this.engine.disclosed = true;
+      if (e.do === "speak") {
+        this.endsAt = { key: e.key, at: this.now + 1000 };
+        this.engine.started(e.key);
+      }
       if (e.do === "stop") this.endsAt = null;
     }
   }
@@ -221,7 +229,141 @@ describe("speaking phrases", () => {
     expect(r.log).toEqual(["cue:claim-first"]);
     r.take(r.engine.setHeld(false, r.now));
     r.wait(1300);
+    expect(r.log.slice(1)).toEqual(["cue:claim", "speak:One"]); // the meeting may have moved on, so the floor is taken again
+  });
+});
+
+describe("silence that the signer asked for", () => {
+  it("doesn't even tell the meeting about a turn that began on hold, and lets go of it without a sound", () => {
+    const r = new Rig();
+    r.take(r.engine.setHeld(true, r.now));
+    r.send(activity("signing"));
+    r.wait(1000);
+    r.engine.setOthersTalking(true);
+    r.wait(5000);
+    r.send(activity("idle"));
+    r.send(done([seg("a", "Just for you.", 0)]));
+    r.wait(5000);
+    expect(r.log).toEqual([]);
+    r.engine.drop(r.now);
+    r.wait(3000);
+    expect(r.log).toEqual(["release quietly"]);
+    r.take(r.engine.setHeld(false, r.now));
+    r.send(delta([seg("b", "And this.", 2, "final")])); // late words of the same signing
+    r.wait(3000);
+    expect(r.log).toEqual(["release quietly"]);
+  });
+
+  it("speaks again on the next signing after something that wasn't for the meeting", () => {
+    const r = new Rig();
+    r.take(r.engine.setHeld(true, r.now));
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "Just for you.", 0, "tentative")]));
+    r.engine.drop(r.now);
+    r.send(activity("idle"));
+    r.take(r.engine.setHeld(false, r.now));
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(done([seg("a", "Just for you.", 0)]));
+    r.send(delta([seg("c", "For all of you.", 0, "final")], "item_2"));
+    r.wait(3000);
+    expect(r.log).toEqual(["release quietly", "cue:claim-first", "speak:For all of you."]);
+  });
+
+  it("asks others to wait by itself only when it may speak by itself", () => {
+    const r = new Rig({ mode: "ask" });
+    r.send(activity("signing"));
+    r.engine.setOthersTalking(true);
+    r.wait(10_000 - 4000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+    r.take(r.engine.askToWait(r.now));
+    expect(r.log.at(-1)).toBe("cue:still");
+  });
+
+  it("keeps everything while the meeting app has the signer muted", () => {
+    const r = new Rig();
+    r.take(r.engine.setMuted(true, r.now));
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One", 0, "final")]));
+    r.wait(4000);
+    expect(r.log).toEqual([]);
+    expect(r.engine.turn!.phrases[0]!.voice).toBe("waiting");
+    r.take(r.engine.setMuted(false, r.now));
+    r.wait(1500);
+    expect(r.log).toEqual(["cue:claim-first", "speak:One"]);
+  });
+
+  it("says nothing more while the signer is fixing a phrase, and gives a fresh moment after a cancel", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "One", 0, "final")]));
+    r.wait(800);
+    r.engine.edit(r.key("One"), r.now);
+    r.send(delta([seg("a", "One", 0, "final"), seg("b", "Two", 1, "final")]));
+    r.wait(5000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+    r.engine.edit(null, r.now);
+    r.wait(1000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+    r.wait(400);
     expect(r.log.at(-1)).toBe("speak:One");
+  });
+});
+
+describe("when the draft and the locked words disagree", () => {
+  it("asks the signer first, and shows both readings", () => {
+    const r = new Rig();
+    r.send(activity("signing"));
+    r.wait(500);
+    r.send(delta([seg("a", "We don't need to change the date", 0, "tentative")]));
+    r.send(activity("idle"));
+    r.send(done([seg("b", "So we need to change the date.", 0)]));
+    r.wait(20_000);
+    expect(r.log).toEqual(["cue:claim-first"]);
+    expect(r.engine.turn!.phrases[0]!.doubt).toBe("We don't need to change the date");
+    r.engine.approve(r.key("So we need to change the date."), r.now);
+    r.wait(200);
+    expect(r.log.at(-1)).toBe("speak:So we need to change the date.");
+  });
+
+  // The counts in runs/README.md come from here.
+  it("would have asked three times in the sixteen real readings we have in full, and two of those were wrong", () => {
+    const asked: string[] = [];
+    let readings = 0;
+    for (const file of readdirSync("runs").filter((f) => /T.*json$/.test(f))) {
+      const { events } = JSON.parse(readFileSync(`runs/${file}`, "utf8")) as { events?: { event: ServerEvent }[] };
+      const drafts = new Map<string, string>();
+      for (const { event: e } of events ?? []) {
+        if (e.type !== "slr.transcript.delta" && e.type !== "slr.transcript.done") continue;
+        const text = e.segments.map((s) => s.text).join(" ");
+        if (e.type === "slr.transcript.done") {
+          readings += 1;
+          if (disagree(drafts.get(e.item_id) ?? "", text)) asked.push(text);
+        }
+        drafts.set(e.item_id, text);
+      }
+    }
+    expect(readings).toBe(16);
+    expect(asked).toEqual([
+      "I can bring them on Friday. Who is free to help me put them up?", // right: the draft was wrong
+      "I can bring them on Wednesday. Who's free to help me put them up?", // Friday was signed
+      "They arrived this morning, so we need to change the date.", // the opposite was signed
+    ]);
+  });
+
+  it.each([
+    ["I will come on Tuesday", "I will come on Thursday.", true],
+    ["We need 14 posters", "We need 40 posters.", true],
+    ["They have not arrived", "They have arrived.", true],
+    ["We need to", "We need to say no to March.", false], // the draft hadn't got that far
+    ["They arrived this", "They arrived this morning.", false],
+    ["", "I can't come.", false],
+    ["I can bring them", "I can bring them tomorrow.", false],
+  ])("%s / %s", (draft, final, expected) => {
+    expect(disagree(draft, final)).toBe(expected);
   });
 });
 
@@ -313,9 +455,35 @@ describe("taking words back", () => {
     r.wait(8000);
     expect(r.engine.phase).toBe("idle");
     r.take(r.engine.correct(r.key("One"), "  Won  ", r.now));
-    expect(r.log.slice(-2)).toEqual(["cue:correction", "say:Won"]);
+    expect(r.log.slice(-2)).toEqual(["cue:correction", "speak:Won"]);
     const phrase = r.engine.history[0]!.phrases[0]!;
     expect([phrase.original, phrase.text, phrase.segmentId]).toEqual(["One", "Won", "a"]);
+  });
+
+  it("takes a phrase back without a word if it hadn't begun to sound", () => {
+    const r = spokenOne();
+    while (!r.log.includes("speak:One")) r.wait(100);
+    r.engine.turn!.phrases[0]!.heard = false; // still being fetched
+    r.take(r.engine.pull(r.key("One"), r.now));
+    expect(r.log.slice(-2)).toEqual(["speak:One", "stop"]);
+  });
+
+  it("names the phrase when it isn't the last thing the meeting heard", () => {
+    const r = spokenOne();
+    r.send(delta([seg("a", "One", 0, "final"), seg("b", "Two", 1, "final")]));
+    r.wait(5000);
+    r.take(r.engine.pull(r.key("One"), r.now));
+    expect(r.log.at(-1)).toBe("take-back:One");
+  });
+
+  it("doesn't say locked words again when the final text comes after the turn was given up", () => {
+    const r = spokenOne();
+    r.send(activity("idle"));
+    r.wait(12_000);
+    expect(r.engine.phase).toBe("idle");
+    r.send(done([seg("a", "One", 0), seg("b", "Two", 1)]));
+    r.wait(5000);
+    expect(r.log.filter((l) => l.startsWith("speak"))).toEqual(["speak:One", "speak:Two"]);
   });
 
   it("speaks the signer's own words when they edit in time, and later updates don't undo it", () => {

@@ -73,6 +73,8 @@ describe("starting a session", () => {
     const env = { ...live, ACCESS_CODE: "open-day" };
     expect(await code(await post("/api/session", {}, env))).toEqual([403, "code_needed"]);
     expect(await code(await post("/api/session", { code: "open-da" }, env))).toEqual([403, "code_needed"]);
+    for (let i = 0; i < 20; i++) await post("/api/session", { code: `guess-${i}` }, env);
+    expect(await code(await post("/api/session", { code: "guess" }, env))).toEqual([429, "too_many_tries"]);
     expect(upstream).not.toHaveBeenCalled();
     expect((await post("/api/session", { code: "open-day" }, env)).status).toBe(200);
   });

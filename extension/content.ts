@@ -46,10 +46,11 @@ async function main(): Promise<void> {
         <label>Voice<select name="voice"><option value="default-female">Female</option><option value="default-male">Male</option></select></label>
         <label>Start and stop<select name="trigger"><option value="hands-free">When I sign</option><option value="manual">With a button</option></select></label>
         </div>
+        <label>Time to stop a phrase before it is said<select name="pause"><option value="1200">1.2 seconds</option><option value="4000">4 seconds</option></select></label>
         <label>Access code, if you have one<input name="code" autocomplete="off"></label>
         <label class="tick"><input type="checkbox" name="ownMic">Also send my own microphone</label>
         <label class="tick"><input type="checkbox" name="agreed" required><span>I agree that my camera video goes to Sign-Speak to be read.
-          <a href="https://www.sign-speak.com/legal/customer" target="_blank" rel="noopener">Their terms</a> let them keep it and use it to improve their models. I am 13 or over.</span></label>
+          <a href="https://www.sign-speak.com/legal/customer" target="_blank" rel="noopener">Their terms</a> let them keep it for good and use it to improve their models. I am 13 or over.</span></label>
         <button type="submit">Start Turnlight</button>
         <p class="error" role="alert"></p>
         <p class="small">Reads American Sign Language only. It makes mistakes and does not replace an interpreter.</p>
@@ -98,6 +99,7 @@ async function main(): Promise<void> {
     link.element.srcObject = out.stream;
     made.subscribe(() => {
       made.setOthersTalking(link.others);
+      made.setMuted(link.muted);
       open.dataset.look = made.status === "live" ? made.engine.phase : "off";
       if (made.settings.mode !== saved.mode) {
         saved.mode = made.settings.mode; // changed with the panel's own buttons
@@ -110,7 +112,7 @@ async function main(): Promise<void> {
     });
     mountPanel(live, made, {
       onStop: stop,
-      warning: () => (link.muted ? "You are muted in Meet, so nobody can hear Turnlight. Unmute yourself. Your own microphone stays silent." : ""),
+      warning: () => (link.muted ? "You are muted in Meet, so nobody can hear Turnlight. Your phrases wait. Unmute yourself: your own microphone stays silent." : ""),
     });
     return made;
   };
@@ -120,6 +122,7 @@ async function main(): Promise<void> {
     const data = new FormData(setup);
     saved.name = String(data.get("name")).trim();
     saved.voice = data.get("voice") === "default-male" ? "default-male" : "default-female";
+    saved.pause = Number(data.get("pause")) || defaultSettings.pause;
     saved.trigger = data.get("trigger") === "manual" ? "manual" : "hands-free";
     saved.code = String(data.get("code")).trim();
     saved.ownMic = data.has("ownMic");

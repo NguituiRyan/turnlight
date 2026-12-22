@@ -5,7 +5,7 @@ import { SavedSession, type Recording } from "./recording.ts";
 import { SignSession, type Session, type SessionHandlers, type SessionStatus } from "./session.ts";
 import { TurnEngine, type Cue, type Effect, type Phrase } from "./turn.ts";
 import type { Pace, SessionGrant, Trigger, Voice } from "./types.ts";
-import { VoiceQueue } from "./voice.ts";
+import { CHIME, VoiceQueue } from "./voice.ts";
 
 /** How requests reach Turnlight's server. The web page uses fetch; the add-on goes through its background worker. */
 export interface Api {
@@ -19,6 +19,8 @@ export interface Settings {
   trigger: Trigger;
   pace: Pace;
   mode: "flow" | "ask";
+  /** How long the signer has to stop a phrase before it is said, in milliseconds. */
+  pause: number;
   code: string;
 }
 
@@ -26,6 +28,7 @@ export const defaultSettings: Settings = {
   name: "Sam",
   voice: "default-female",
   trigger: "hands-free",
+  pause: 1200,
   pace: "careful", // it speaks in someone's name, so the model Sign-Speak rates as more accurate comes first
   mode: "flow",
   code: "",
@@ -41,6 +44,7 @@ export interface TurnTiming {
 
 export type Status = "off" | SessionStatus;
 
+const GRACE_AT_END_MS = 60_000;
 const PICTURES_EVERY_MS = 2000;
 const FEW_PICTURES = 24;
 
@@ -55,6 +59,8 @@ export class Turnlight {
   billedSeconds = 0;
   timings: TurnTiming[] = [];
   signingByHand = false;
+  /** What the signer typed instead of signing, in this session. */
+  typedLines: string[] = [];
   /** Set while the voice isn't getting through. The signer can't hear that it is silent, so the panel must say it. */
   voiceProblem = "";
   /** The saved run being played, instead of a live call. */
@@ -69,6 +75,7 @@ export class Turnlight {
   private signedAt: number | null = null;
   private run = 0;
   private readonly fetched = new Set<string>();
+  private readonly ownLines = new Set<string>();
   /** Pictures a second that reach Sign-Speak. We ask for 30. */
   pictureRate: number | null = null;
   private pictures: { count: number; at: number } | null = null;
@@ -114,10 +121,12 @@ export class Turnlight {
     this.stop();
     const run = ++this.run;
     this.engine.options.mode = this.settings.mode;
+    this.engine.options.graceMs = this.settings.pause;
     this.saved = saved;
     this.voiceProblem = "";
     this.pictures = this.pictureRate = null;
     this.slowChecks = 0;
+    this.typedLines = [];
     this.setStatus("connecting");
     try {
       const { trigger, pace, code } = this.settings;
@@ -126,6 +135,7 @@ export class Turnlight {
       this.grant = grant;
       this.mock = saved ? saved.source === "mock" : grant!.mock;
       this.voice.forget();
+      this.fetched.clear();
       // Fetch the announcements now, so taking the floor never waits for the network.
       for (const cue of ["claim-first", "claim", "still", "correction"] as const) void this.voice.prepare(this.cue(cue));
       const handlers: SessionHandlers = {
@@ -204,6 +214,37 @@ export class Turnlight {
     this.changed();
   }
 
+  /** "Fix" opened on a phrase, or closed again. The voice waits meanwhile. */
+  edit(key: string | null): void {
+    this.engine.edit(key, performance.now());
+    this.changed();
+  }
+
+  askToWait(): void {
+    this.apply(this.engine.askToWait(performance.now()));
+    this.changed();
+  }
+
+  /** This turn was for someone in the room, not for the meeting. */
+  drop(): void {
+    this.engine.drop(performance.now());
+    this.changed();
+  }
+
+  /** The meeting app muted or unmuted the signer. */
+  setMuted(muted: boolean): void {
+    this.apply(this.engine.setMuted(muted, performance.now()));
+  }
+
+  /** Words the signer typed: for a name, a number, or a sentence that was read wrong. */
+  sayTyped(text: string): void {
+    const words = text.trim();
+    if (!words || this.status !== "live" || this.engine.muted) return;
+    this.engine.typed();
+    this.typedLines.push(words);
+    this.voice.say(words);
+  }
+
   correct(phrase: Phrase, words: string, tellSignSpeak: boolean): void {
     const effects = this.engine.correct(phrase.key, words, performance.now());
     this.apply(effects);
@@ -217,8 +258,23 @@ export class Turnlight {
 
   // ---- internals ----
 
+  /** Whether this line is Turnlight speaking about the signer, and not the signer's own words. */
+  isOwn(text: string): boolean {
+    return text === CHIME || this.ownLines.has(text);
+  }
+
   private cue(cue: Cue): string {
-    return cueText(cue, this.settings.name.trim() || "Someone");
+    return this.own(cueText(cue, this.name));
+  }
+
+  private get name(): string {
+    return this.settings.name.trim() || "Someone";
+  }
+
+  /** Marks a line as Turnlight's own. It is said in the other voice, so nobody takes it for the signer's words. */
+  private own(text: string): string {
+    this.ownLines.add(text);
+    return text;
   }
 
   private async fetchSpeech(text: string): Promise<ArrayBuffer> {
@@ -227,7 +283,9 @@ export class Turnlight {
       if (!file) throw new Error("A saved run can't say new words.");
       return (await fetch(file)).arrayBuffer();
     }
-    return this.api.audio("/api/speech", { text, voice: this.settings.voice, pass: this.grant?.pass });
+    const { voice } = this.settings;
+    const other = voice === "default-male" ? "default-female" : "default-male";
+    return this.api.audio("/api/speech", { text, voice: this.ownLines.has(text) ? other : voice, pass: this.grant?.pass });
   }
 
   private tick(): void {
@@ -244,7 +302,8 @@ export class Turnlight {
       this.picturesDue = now + PICTURES_EVERY_MS;
       void this.countPictures(this.session);
     }
-    if (now > this.endsAt && this.engine.phase === "idle") {
+    // A turn may finish first, but a tab left open with an unanswered phrase must not keep a place from others.
+    if (now > this.endsAt + (this.engine.phase === "idle" ? 0 : GRACE_AT_END_MS)) {
       this.stop(`Paused after ${this.grant?.maxMinutes} minutes to save credit. Start again to go on.`);
       return;
     }
@@ -265,26 +324,49 @@ export class Turnlight {
     for (const effect of effects) {
       switch (effect.do) {
         case "cue":
-          this.voice.say(this.cue(effect.cue), undefined, effect.cue.startsWith("claim") ? this.stamp("floorMs") : undefined);
+          this.sayCue(effect.cue);
           break;
-        case "speak":
-          this.voice.say(effect.text, (ok) => this.engine.spoken(effect.key, performance.now(), ok), this.stamp("firstPhraseMs"));
+        case "speak": {
+          const stamp = effect.fix ? null : this.stamp("firstPhraseMs");
+          this.voice.say(effect.text, {
+            key: effect.key,
+            onStart: () => {
+              this.engine.started(effect.key);
+              stamp?.();
+            },
+            onEnd: (ok) => this.engine.spoken(effect.key, performance.now(), ok),
+          });
           break;
-        case "say":
-          this.voice.say(effect.text);
+        }
+        case "take-back":
+          // A saved run has only the words it was saved with.
+          if (this.saved) this.sayCue("correction");
+          else this.voice.say(this.own(`Correction. ${this.name} did not say: ${effect.text}`));
           break;
         case "stop":
-          this.voice.stop();
+          this.voice.stop(effect.key ?? undefined);
           break;
         case "finish":
           this.session?.stopSigning();
           break;
         case "release":
-          this.voice.chime();
+          if (!effect.quiet) this.voice.chime();
           this.signedAt = null;
           break;
       }
     }
+  }
+
+  private sayCue(cue: Cue): void {
+    const claim = cue === "claim-first" || cue === "claim";
+    this.voice.say(this.cue(cue), {
+      // Turnlight's own announcements stop when the signer holds the voice. A correction was asked for, so it goes on.
+      key: cue === "correction" ? undefined : "cue",
+      onStart: claim ? this.stamp("floorMs") : undefined,
+      onEnd: (ok) => {
+        if (cue === "claim-first" && ok) this.engine.disclosed = true;
+      },
+    });
   }
 
   private stamp(field: "floorMs" | "firstPhraseMs"): () => void {

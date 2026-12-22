@@ -92,11 +92,19 @@ export class SignSession implements Session {
     };
     await this.pc.setLocalDescription(await this.pc.createOffer());
 
-    const response = await fetch(`${apiBase}/realtime/calls`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${this.secret}`, "Content-Type": "application/sdp" },
-      body: this.pc.localDescription?.sdp ?? "",
-    });
+    const call = () =>
+      fetch(`${apiBase}/realtime/calls`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${this.secret}`, "Content-Type": "application/sdp" },
+        body: this.pc.localDescription?.sdp ?? "",
+      });
+    let response = await call();
+    // 503: every worker is busy. The docs say to try again shortly, and that the secret still works.
+    for (let tries = 1; response.status === 503 && tries < 4; tries++) {
+      const seconds = Number(response.headers.get("Retry-After")) || tries;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(seconds, 5) * 1000));
+      response = await call();
+    }
     if (response.status !== 201) throw new Error(await errorMessage(response));
     const location = response.headers.get("Location");
     if (!location) throw new Error("Sign-Speak didn't return the call's address.");

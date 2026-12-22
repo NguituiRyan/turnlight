@@ -18,6 +18,11 @@ MediaDevices.prototype.getUserMedia = async function (constraints) {
   return mic ? new MediaStream([...stream.getVideoTracks(), mixed(mic)]) : stream;
 };
 
+// Chrome may keep sound paused until the first click or key press. The meeting can ask for a microphone before that.
+for (const type of ["pointerdown", "keydown"]) {
+  addEventListener(type, () => context.state === "suspended" && void context.resume(), { capture: true });
+}
+
 /** A track carrying the real microphone and Turnlight's voice, that otherwise looks like the real one to the meeting. */
 function mixed(mic: MediaStreamTrack): MediaStreamTrack {
   void context.resume();
