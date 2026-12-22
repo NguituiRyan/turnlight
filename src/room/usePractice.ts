@@ -52,7 +52,7 @@ export function usePractice() {
     const meeting = new PracticeMeeting(context, turnlight.voice.output);
     const sample = new SampleCamera();
     turnlight.voice.onSay = (text) => meeting.hear({ who: "You", text });
-    turnlight.subscribe(() => turnlight.engine.setOthersTalking(meeting.othersTalking));
+    turnlight.subscribe(() => turnlight.setOthersTalking(meeting.othersTalking));
     meeting.onChange = () => repaint((n) => n + 1);
     await Promise.all([meeting.load(), sample.load()]);
     const built = { turnlight, meeting, sample };
@@ -82,8 +82,7 @@ export function usePractice() {
         const { turnlight, meeting, sample } = at;
         await turnlight.voice.context.resume();
         meeting.reset();
-        turnlight.settings = { ...settings };
-        turnlight.engine.options.mode = settings.mode;
+        turnlight.configure(settings);
         turnlight.timings = [];
         turnlight.engine.history = [];
 

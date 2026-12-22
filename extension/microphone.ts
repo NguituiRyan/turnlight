@@ -1,0 +1,92 @@
+// Runs inside the meeting page, before the meeting's own code. When the meeting asks for a microphone, it gets one that
+// Turnlight can speak through. While Turnlight is off, the real microphone passes straight through.
+
+import { rms } from "../src/core/voice.ts";
+import { bridge } from "./bridge.ts";
+
+const link = bridge();
+const context = new AudioContext();
+const microphone = context.createGain();
+const voice = context.createGain();
+let voiceSource: MediaStreamAudioSourceNode | null = null;
+let tracks: MediaStreamTrack[] = [];
+
+const realGetUserMedia = MediaDevices.prototype.getUserMedia;
+MediaDevices.prototype.getUserMedia = async function (constraints) {
+  const stream = await realGetUserMedia.call(this, constraints);
+  const [mic] = stream.getAudioTracks();
+  return mic ? new MediaStream([...stream.getVideoTracks(), mixed(mic)]) : stream;
+};
+
+/** A track carrying the real microphone and Turnlight's voice, that otherwise looks like the real one to the meeting. */
+function mixed(mic: MediaStreamTrack): MediaStreamTrack {
+  void context.resume();
+  const output = context.createMediaStreamDestination();
+  const source = context.createMediaStreamSource(new MediaStream([mic]));
+  source.connect(microphone);
+  microphone.connect(output);
+  voice.connect(output);
+  const track = output.stream.getAudioTracks()[0]!;
+  Object.defineProperties(track, {
+    label: { get: () => mic.label },
+    getSettings: { value: () => mic.getSettings() },
+    getCapabilities: { value: () => mic.getCapabilities() },
+    getConstraints: { value: () => mic.getConstraints() },
+    applyConstraints: { value: (c?: MediaTrackConstraints) => mic.applyConstraints(c) },
+    stop: {
+      value: () => {
+        mic.stop();
+        source.disconnect();
+        voice.disconnect(output);
+        MediaStreamTrack.prototype.stop.call(track);
+        tracks = tracks.filter((t) => t !== track);
+      },
+    },
+    // The meeting may copy the track; a copy must carry the voice too.
+    clone: { value: () => mixed(mic.clone()) },
+  });
+  mic.addEventListener("ended", () => track.dispatchEvent(new Event("ended")));
+  tracks.push(track);
+  return track;
+}
+
+// Listen to the others, so Turnlight knows when someone talks over the signer. Only the loudness is used, and only here.
+const ears = context.createAnalyser();
+ears.fftSize = 512;
+const heard = new Float32Array(ears.fftSize);
+let lastLoud = -Infinity;
+const watched = new WeakSet<RTCPeerConnection>();
+const realSetRemote = RTCPeerConnection.prototype.setRemoteDescription;
+RTCPeerConnection.prototype.setRemoteDescription = function (this: RTCPeerConnection, ...args: [RTCSessionDescriptionInit]) {
+  if (!watched.has(this)) {
+    watched.add(this);
+    this.addEventListener("track", ({ track }) => {
+      if (track.kind === "audio") context.createMediaStreamSource(new MediaStream([track])).connect(ears);
+    });
+  }
+  return (realSetRemote as (...a: [RTCSessionDescriptionInit]) => Promise<void>).apply(this, args);
+} as typeof realSetRemote;
+
+function followSwitch(): void {
+  const on = link.power === "on";
+  const at = context.currentTime;
+  microphone.gain.setTargetAtTime(!on || link.ownMic ? 1 : 0, at, 0.02);
+  voice.gain.setTargetAtTime(on ? 1 : 0, at, 0.02);
+  const stream = link.element.srcObject;
+  if (on && stream instanceof MediaStream && voiceSource?.mediaStream.id !== stream.id) {
+    voiceSource?.disconnect();
+    voiceSource = context.createMediaStreamSource(stream);
+    voiceSource.connect(voice);
+  }
+  if (on) void context.resume();
+}
+new MutationObserver(followSwitch).observe(link.element, { attributes: true, attributeFilter: ["data-power", "data-own-mic"] });
+
+setInterval(() => {
+  const live = tracks.filter((t) => t.readyState === "live");
+  link.ready = live.length > 0;
+  link.muted = live.length > 0 && live.every((t) => !t.enabled);
+  ears.getFloatTimeDomainData(heard);
+  if (rms(heard) > 0.012) lastLoud = performance.now();
+  link.others = performance.now() - lastLoud < 300;
+}, 100);

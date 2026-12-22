@@ -53,6 +53,12 @@ function Practice() {
   const [mode, setMode] = useState<"idle" | "mock" | "live" | "off">("idle");
   const [codeNeeded, setCodeNeeded] = useState(false);
   const { settings, change, room, running, outcome, error } = p;
+  const stage = useRef<HTMLDivElement>(null);
+
+  // On a phone the meeting starts below the fold: bring the tiles into view so the light can be seen moving.
+  useEffect(() => {
+    if (running) stage.current?.scrollIntoView({ block: "start" });
+  }, [running]);
 
   useEffect(() => {
     fetch("/api/status")
@@ -70,8 +76,8 @@ function Practice() {
         <div className="max-w-[38em]">
           <h2 id="practice" className="text-2xl font-bold">Try it: a practice meeting</h2>
           <p className="mt-1">
-            Ben and Chloe are about to move the open day, because they think the posters are late. You know the posters came this morning. Run it both
-            ways.
+            Ben and Chloe (recorded voices) are about to move the open day, because they think the posters are late. You know the posters came this morning.
+            Run it both ways.
           </p>
         </div>
         <div className="flex w-full flex-wrap gap-3 sm:w-auto">
@@ -101,14 +107,13 @@ function Practice() {
       )}
       {error && <Note alert>{error}</Note>}
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_390px]">
-        <div className="min-w-0">
+      <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_390px] lg:grid-rows-[auto_1fr] lg:gap-x-5">
+        <div ref={stage} className="min-w-0 scroll-mt-3">
           <Tiles meeting={room?.meeting ?? null} stream={p.stream} name={settings.name} camera={camera} />
-          <Captions meeting={room?.meeting ?? null} name={settings.name} />
           <Result outcome={outcome} camera={camera} turnlight={room?.turnlight ?? null} mock={mode === "mock"} />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          {running === "with" && room ? <Panel turnlight={room.turnlight} onStop={p.stop} /> : null}
+        <div className="flex min-w-0 flex-col gap-4 lg:row-span-2">
+          {running === "with" && room ? <Panel turnlight={room.turnlight} /> : null}
           {!running && (
             <Setup camera={camera} setCamera={setCamera} settings={settings} change={change} codeNeeded={codeNeeded} />
           )}
@@ -118,6 +123,7 @@ function Practice() {
             </p>
           )}
         </div>
+        <Captions meeting={room?.meeting ?? null} name={settings.name} />
       </div>
     </section>
   );
@@ -261,10 +267,10 @@ function Tiles({ meeting, stream, name, camera }: { meeting: PracticeMeeting | n
         <video ref={video} autoPlay muted playsInline className={`size-full object-cover ${stream ? "" : "invisible"} ${camera === "mine" ? "-scale-x-100" : ""}`} />
         {!stream && <p className="absolute inset-0 grid place-items-center p-6 text-center text-white">The meeting hasn't started.</p>}
       </Tile>
-      <Tile person="Ben" active={active} label="Ben (recorded voice)">
+      <Tile person="Ben" active={active} label="Ben">
         <Initial letter="B" className="bg-[#6b4f8a]" />
       </Tile>
-      <Tile person="Chloe" active={active} label="Chloe (recorded voice)">
+      <Tile person="Chloe" active={active} label="Chloe">
         <Initial letter="C" className="bg-[#2f6d8f]" />
       </Tile>
     </div>
@@ -303,7 +309,7 @@ function Captions({ meeting, name }: { meeting: PracticeMeeting | null; name: st
     box.current?.scrollTo({ top: box.current.scrollHeight });
   }, [captions.length]);
   return (
-    <div className="mt-3 rounded-xl bg-ground p-4">
+    <div className="min-w-0 self-start rounded-xl bg-ground p-4">
       <h3 className="text-base font-semibold text-soft">What is said out loud</h3>
       <ol ref={box} className="mt-1 h-32 overflow-y-auto">
         {captions.length === 0 && <li className="text-soft">Captions appear here, so you can follow without sound.</li>}
@@ -352,10 +358,10 @@ function Result({ outcome, camera, turnlight, mock }: { outcome: Outcome; camera
   );
 }
 
-function Panel({ turnlight, onStop }: { turnlight: Turnlight; onStop: () => void }) {
+function Panel({ turnlight }: { turnlight: Turnlight }) {
   const host = useRef<HTMLDivElement>(null);
-  useEffect(() => mountPanel(host.current!, turnlight, { onStop }), [turnlight, onStop]);
-  return <div ref={host} className="h-[600px]" data-testid="panel" />;
+  useEffect(() => mountPanel(host.current!, turnlight), [turnlight]);
+  return <div ref={host} className="h-[500px] lg:h-[580px]" data-testid="panel" />;
 }
 
 function Order() {

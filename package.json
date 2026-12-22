@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "node scripts/dev.ts",
     "mock": "node mock/server.ts",
-    "build": "npm run typecheck && vite build && npm run build:extension",
+    "build": "npm run typecheck && npm run build:extension && vite build",
     "build:extension": "node scripts/build-extension.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

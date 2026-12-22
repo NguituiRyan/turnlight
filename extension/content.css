@@ -1,0 +1,26 @@
+:host { all: initial; }
+* { box-sizing: border-box; }
+.open, .drawer { position: fixed; z-index: 2147483000; font: 400 16px/1.45 "Segoe UI", system-ui, sans-serif; color: #14202e; }
+.open { right: 0; top: 38%; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 14px; font-weight: 700; background: #fff; border: 1.5px solid #14202e; border-right: 0; border-radius: 10px 0 0 10px; cursor: pointer; }
+.open i { width: 24px; height: 18px; border: 4px solid #8495a3; border-radius: 4px; }
+.open[data-look="idle"] i { border-color: #0f5c63; }
+.open[data-look="signing"], .open[data-look="finishing"] { background: #ffb81c; }
+.open[data-look="signing"] i, .open[data-look="finishing"] i { border-color: #14202e; }
+.drawer { right: 12px; top: 12px; width: min(380px, calc(100vw - 24px)); height: min(640px, calc(100vh - 110px)); }
+.drawer[hidden], .setup[hidden], .live[hidden] { display: none; }
+.drawer:not([hidden]) { display: block; }
+.open[aria-expanded="true"] { top: auto; bottom: 24px; }
+.live { height: 100%; }
+.setup { height: 100%; overflow-y: auto; display: grid; gap: 13px; align-content: start; padding: 18px; background: #fff; border: 1px solid #c9d2da; border-radius: 14px; box-shadow: 0 8px 30px rgb(20 32 46 / .25); }
+h2 { margin: 0; font-size: 22px; }
+label { display: grid; gap: 5px; font-weight: 650; }
+input:not([type="checkbox"]), select { min-height: 44px; width: 100%; padding: 8px 11px; font: inherit; font-weight: 400; color: inherit; background: #fff; border: 1.5px solid #8495a3; border-radius: 8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tick { grid-template-columns: 22px 1fr; gap: 10px; font-weight: 400; }
+.tick input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: #0f5c63; }
+button[type="submit"] { min-height: 48px; font: inherit; font-weight: 700; color: #fff; background: #0f5c63; border: 0; border-radius: 8px; cursor: pointer; }
+:focus-visible { outline: 3px solid #1b6fd1; outline-offset: 2px; }
+.error { margin: 0; padding: 10px 12px; color: #fff; background: #8c1d18; border-radius: 8px; }
+.error:empty { display: none; }
+.small { margin: 0; font-size: 14.5px; color: #47566a; }
+a { color: #0f5c63; }

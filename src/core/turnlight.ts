@@ -64,12 +64,16 @@ export class Turnlight {
   constructor(api: Api, context: AudioContext, settings: Partial<Settings> = {}) {
     this.api = api;
     this.settings = { ...defaultSettings, ...settings };
-    this.engine.options.mode = this.settings.mode;
     this.voice = new VoiceQueue(context, (text) => this.fetchSpeech(text));
     this.voice.onError = (message) => {
       this.detail = `The voice failed: ${message}`;
       this.changed();
     };
+  }
+
+  /** Takes effect at the next start. */
+  configure(settings: Settings): void {
+    this.settings = { ...settings };
   }
 
   /** Runs when anything the signer can see has changed. */
@@ -89,6 +93,7 @@ export class Turnlight {
   async start(camera: MediaStreamTrack): Promise<void> {
     this.stop();
     const run = ++this.run;
+    this.engine.options.mode = this.settings.mode;
     this.setStatus("connecting");
     try {
       const { trigger, pace, code } = this.settings;
@@ -130,6 +135,11 @@ export class Turnlight {
     this.run += 1;
     this.session?.close();
     if (this.status !== "off") this.finish(reason);
+  }
+
+  /** Whether anyone else is talking. Ignored while the voice speaks: people need a moment to hear it and stop. */
+  setOthersTalking(talking: boolean): void {
+    this.engine.setOthersTalking(talking && this.voice.current === null);
   }
 
   // ---- what the signer can do ----

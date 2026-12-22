@@ -53,7 +53,7 @@ export const replies: MeetingLine[] = [
 export function cueText(cue: "claim-first" | "claim" | "still" | "correction", name: string): string {
   switch (cue) {
     case "claim-first":
-      return `${name} is signing. You will hear an A I translation. It can make mistakes.`;
+      return `${name} is signing. You will hear an AI translation. It can make mistakes.`;
     case "claim":
       return `${name} is signing.`;
     case "still":
