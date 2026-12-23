@@ -17,6 +17,9 @@ const OPPOSITE = /(?<!n.t |not |no )\b(need|have|had|ought) to (change|move)|\b(
 /** "I don't need help" has the word in it, and isn't a request. "I can't do it alone, can you help?" is one. */
 const NO_HELP = /(\bno|\bwithout|n.t|\bnot|\bnever|\bnobody)( (really|even))?( (need|needs|want|wants|have to|has to))?( (any|your|more|to))* help\b/i;
 
+/** "I'm free to help you" turns the request around. IRIS 5 read it that way once in 30 live readings (runs/, 23 December). */
+const OFFER = /\bhelp you\b|\bI(.m| am) free to help\b/i;
+
 // Chosen after trying nineteen wordings with the real API (runs/). It read "posters" wrongly, and it sometimes lost a
 // "not", which turned the sentence around. So the first line carries its point without one.
 export const sampleLines: SampleLine[] = [
@@ -43,7 +46,7 @@ export const sampleLines: SampleLine[] = [
       { text: "I can bring them tomorrow.", start: 0.2, end: 2.3 },
       { text: "Who is free to help me put them up?", start: 2.65, end: 6.43 },
     ],
-    gotAcross: (heard) => /\bhelp\b/i.test(heard) && !NO_HELP.test(heard) && !/\b(\w+sday|monday|friday|saturday|sunday|today|yesterday)s?\b/i.test(heard),
+    gotAcross: (heard) => /\bhelp\b/i.test(heard) && !NO_HELP.test(heard) && !OFFER.test(heard) && !/\b(\w+sday|monday|friday|saturday|sunday|today|yesterday)s?\b/i.test(heard),
     mock: [
       { text: "I can bring them tomorrow.", start: 0.3, end: 2.4 },
       { text: "Who is free to help me put them up?", start: 2.4, end: 5.0 },

@@ -14,4 +14,6 @@ it("scores a reading of a sample line the way runs/PLAN-2026-12-23.md says", () 
   expect(score("posters", "")).toBe("lost");
   expect(score("tomorrow", "Who is free to help me put them up?")).toBe("only the point");
   expect(score("tomorrow", "I can bring them on Friday. Who is free to help me?")).toBe("lost");
+  // Found in the count itself: it was scored as right there, and turns the request around.
+  expect(score("tomorrow", "I can bring them tomorrow. I'm free to help you put them up.")).toBe("lost");
 });

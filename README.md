@@ -42,19 +42,21 @@ save credit, when the connection or the credit goes, or when you leave the meeti
 The panel shows every word it says. Turnlight's own announcements are said in the other of Sign-Speak's two voices, so nobody takes them for yours.
 
 ## What the real API showed us
-- **It notices signing fast.** In five live readings of one clip, signing was noticed 0.8 to 1.6 seconds after the clip started; the slowest in any run took 2.9. When clips followed each other with the avatar's hands still up, four of five were not noticed at all. In the saved run the meeting heard
+- **It notices signing fast.** In 60 live readings on 23 December, signing was noticed 0.8 to 2.7 seconds after the clip started; the slowest in any run took 2.9. When clips followed each other with the avatar's hands still up, four of five were not noticed at all. In the saved run the meeting heard
   "Sam is signing" 0.3 seconds after that. The first translated phrase came after 8.7 seconds, and after 11.0 in the other good run with this model. The 8.7 were: 6.2 until the avatar's hands were down, 0.3 for the final text, and 2.2 for
-  the pause and the voice. Since then the pause has grown with the length of the phrase, because 1.2 seconds is too short to read nine words. So first words now come later.
+  the pause and the voice. Since then the pause has grown with the length of the phrase, because 1.2 seconds is too short to read nine words. So longer phrases now come later: in three runs on 23 December the first one was spoken after 8.7, 9.7 and 11.2 seconds.
 - **It can lose a "not", and then the sentence says the opposite.** The avatar signed "We don't need to change the date" in 19 live readings. In 5 of them IRIS 5
   read "we need to" or "we had to", and 2 more came out as something else. It happened with both models, `iris.5.glance` and the more careful `iris.5.view`. View is
   still the default, because Sign-Speak's own benchmark rates it higher; our counts are too small to compare them. The sample signer now says something that doesn't hang
-  on a "not". That new line has been read live only four times. One reading kept both sentences, with "had" for "have". The other three came from an overloaded laptop: two got only the first sentence right,
-  and one was wrong.
+  on a "not".
+- **The sample signer's two lines get across most of the time.** We [fixed the count beforehand](runs/PLAN-2026-12-23.md): 30 live readings of each line. "They arrived this morning. I have them here." kept both
+  sentences in 28 of 30, though 18 of the 30 said "had" for "have". "I can bring them tomorrow. Who is free to help me put them up?" kept both in 28 of 30. One of the two it lost said "I'm free to help you",
+  which turns the request around. These are short lines that we picked because they read well, signed by an avatar. They don't tell how well people are read.
 - **A second look catches some of that.** IRIS 5's own confidence doesn't: it was 0.997 on a sentence that had turned around. But its last draft often said something
-  else. In the 16 readings we have with every event, asking the signer when draft and final disagree about a "not", a day or a number would have stopped 2 of the 4 whose meaning
-  changed, and 1 that was right. We chose the rule after seeing these runs, so expect less from it elsewhere.
+  else. In the 19 readings we have with every event, asking the signer when draft and final disagree about a "not", a day or a number would have stopped 2 of the 4 whose meaning
+  changed, and 1 that was right. We chose the rule after seeing the first 16 of them, so expect less from it elsewhere.
 - **Live video from a busy computer reads worse.** The same clips, sent as files, said that the posters had come in all 18 readings (two dropped the second sentence). Live, from a laptop at its limit, they often didn't, while
-  only 11 to 23 pictures a second went out instead of 30. We haven't proved the cause. Turnlight now counts its own pictures and warns the signer when too few go out.
+  only 11 to 23 pictures a second went out instead of 30. The count above came from the same laptop a day later, with 28 to 30 pictures a second in all but one reading. We haven't proved the cause. Turnlight now counts its own pictures and warns the signer when too few go out.
 - **So the practice meeting listens too.** It only changes its plan if the words it heard really say so. If they don't, it asks again, and the page
   shows what was signed next to what was heard.
 - **Hands left in the air never stop "signing".** One run got stuck that way. After 7 seconds with nothing new, Turnlight now asks for the final words and ends the turn once they are said. It tells the

@@ -385,7 +385,7 @@ describe("when the draft and the locked words disagree", () => {
         drafts.set(e.item_id, text);
       }
     }
-    expect(readings).toBe(16);
+    expect(readings).toBe(19);
     expect(asked).toEqual([
       "I can bring them on Friday. Who is free to help me put them up?", // right: the draft was wrong
       "I can bring them on Wednesday. Who's free to help me put them up?", // Friday was signed

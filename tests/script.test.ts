@@ -37,7 +37,7 @@ describe("what the practice meeting takes from the words it heard", () => {
 
   it("takes the second line as a request for help, and nothing else", () => {
     for (const text of [second!.text, "I'll bring them tomorrow. Can anybody help me?", "I can't put them up alone, can you help tomorrow?"]) expect(second!.gotAcross(text), text).toBe(true);
-    for (const text of ["I don't need help tomorrow.", "I do not want any help.", "We can do it without your help.", "No help, please.", "Nobody has to help.", "I can bring them tomorrow."]) expect(second!.gotAcross(text), text).toBe(false);
+    for (const text of ["I don't need help tomorrow.", "I do not want any help.", "We can do it without your help.", "No help, please.", "Nobody has to help.", "I can bring them tomorrow.", "I can bring them tomorrow. I'm free to help you put them up."]) expect(second!.gotAcross(text), text).toBe(false);
   });
 
   it("is right about every reading saved from the real API", () => {
@@ -50,7 +50,7 @@ describe("what the practice meeting takes from the words it heard", () => {
     const aboutTheDate = readings.filter((t) => /change the date|move to an open day/i.test(t));
     expect(aboutTheDate.length).toBeGreaterThan(15);
     for (const text of aboutTheDate) expect(first!.gotAcross(text), text).toBe(/(don.?t|not) need/i.test(text));
-    // The first wordings signed "Friday". The line says "tomorrow" now, so a reading that names any other day is wrong.
-    for (const text of readings.filter((t) => /bring them/i.test(t))) expect(second!.gotAcross(text), text).toBe(!/friday|wednesday/i.test(text));
+    // The first wordings signed "Friday". The line says "tomorrow" now, so a reading that names any other day is wrong. So is an offer to help.
+    for (const text of readings.filter((t) => /bring them/i.test(t))) expect(second!.gotAcross(text), text).toBe(!/friday|wednesday|help you/i.test(text));
   });
 });

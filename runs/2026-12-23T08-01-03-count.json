@@ -1,0 +1,505 @@
+{
+ "source": "api.sign-speak.com",
+ "when": "2026-12-23T08:01:03.138Z",
+ "model": "iris.5.view",
+ "trigger": "hands-free",
+ "signer": "Sign-Speak's avatar",
+ "plannedForEach": 30,
+ "droppedCalls": 0,
+ "result": {
+  "posters.mp4": {
+   "readings": 30,
+   "both sentences": 28,
+   "only the point": 2,
+   "lost": 0
+  },
+  "tomorrow.mp4": {
+   "readings": 30,
+   "both sentences": 29,
+   "only the point": 0,
+   "lost": 1
+  }
+ },
+ "readings": [
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 1775,
+   "finalMs": 7892,
+   "text": "They arrived this morning and I have them here.",
+   "video": "28 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1884,
+   "finalMs": 9308,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 863,
+   "finalMs": 7160,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1567,
+   "finalMs": 11795,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 853,
+   "finalMs": 7767,
+   "text": "They arrived this morning and I have them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 2027,
+   "finalMs": 9844,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 928,
+   "finalMs": 7428,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1925,
+   "finalMs": 9131,
+   "text": "I can bring them tomorrow. Who is free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 873,
+   "finalMs": 7306,
+   "text": "They arrived this morning and I have them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 2014,
+   "finalMs": 9952,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 887,
+   "finalMs": 7880,
+   "text": "They arrived this morning and I had them here.",
+   "video": "28 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1605,
+   "finalMs": 9096,
+   "text": "I can bring them tomorrow. Who is free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 984,
+   "finalMs": 7768,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1629,
+   "finalMs": 10572,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 793,
+   "finalMs": 7156,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1656,
+   "finalMs": 10926,
+   "text": "I can bring them tomorrow. Who is free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 999,
+   "finalMs": 9246,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1401,
+   "finalMs": 11021,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 862,
+   "finalMs": 9621,
+   "text": "They arrived this morning and are here now.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "only the point"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 2055,
+   "finalMs": 9352,
+   "text": "I can bring them tomorrow. Who is free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 890,
+   "finalMs": 7164,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 2727,
+   "finalMs": 9982,
+   "text": "I can bring you, if you want me to put you in the room.",
+   "video": "21 fps, 640x480, limited by none",
+   "score": "lost"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 940,
+   "finalMs": 7508,
+   "text": "They arrived this morning, and I have them here now.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1981,
+   "finalMs": 9468,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 969,
+   "finalMs": 7469,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 2030,
+   "finalMs": 9143,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 1053,
+   "finalMs": 9690,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1973,
+   "finalMs": 9489,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "29 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 895,
+   "finalMs": 7240,
+   "text": "They arrived this morning, and I have them here.",
+   "video": "29 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1547,
+   "finalMs": 9712,
+   "text": "I can bring them tomorrow. Who is free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 926,
+   "finalMs": 7445,
+   "text": "They arrived this morning, and I have them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1632,
+   "finalMs": 9042,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 881,
+   "finalMs": 8238,
+   "text": "They arrived this morning and I have them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1606,
+   "finalMs": 10778,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 843,
+   "finalMs": 7047,
+   "text": "They arrived this morning and I had them here.",
+   "video": "29 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1623,
+   "finalMs": 9376,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 830,
+   "finalMs": 7131,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1892,
+   "finalMs": 11534,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 839,
+   "finalMs": 10691,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1972,
+   "finalMs": 9828,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 873,
+   "finalMs": 10825,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1797,
+   "finalMs": 10530,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 908,
+   "finalMs": 11289,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1936,
+   "finalMs": 10066,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 908,
+   "finalMs": 7072,
+   "text": "They arrived this morning, and I have them here.",
+   "video": "29 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1620,
+   "finalMs": 9115,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 937,
+   "finalMs": 9924,
+   "text": "They arrived this morning and I have them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1839,
+   "finalMs": 9475,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 940,
+   "finalMs": 7770,
+   "text": "They arrived this morning and we have them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1276,
+   "finalMs": 9835,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 972,
+   "finalMs": 7299,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1711,
+   "finalMs": 10273,
+   "text": "I can bring them tomorrow. I'm free to help you put them up.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 972,
+   "finalMs": 9668,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1681,
+   "finalMs": 12496,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 989,
+   "finalMs": 9289,
+   "text": "They arrived this morning and I'm here.",
+   "video": "29 fps, 640x480, limited by none",
+   "score": "only the point"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1825,
+   "finalMs": 11739,
+   "text": "I can bring them tomorrow. Who is free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 1400,
+   "finalMs": 8506,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 1891,
+   "finalMs": 10428,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "posters.mp4",
+   "noticedMs": 937,
+   "finalMs": 7474,
+   "text": "They arrived this morning and I had them here.",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  },
+  {
+   "clip": "tomorrow.mp4",
+   "noticedMs": 2255,
+   "finalMs": 9460,
+   "text": "I can bring them tomorrow. Who's free to help me put them up?",
+   "video": "30 fps, 640x480, limited by none",
+   "score": "both sentences"
+  }
+ ]
+}

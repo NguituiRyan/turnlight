@@ -1,6 +1,6 @@
 // How reliably does the real API read a clip in a live, hands-free call? One run says little, so this plays each clip
 // many times and saves every reading in runs/. The rules for the count of 23 December are in runs/PLAN-2026-12-23.md.
-// Uses about 0.1 credits and 10 seconds for each reading.
+// Uses about 10 seconds and, with iris.5.view, 0.23 credits for each reading.
 //   node tests/e2e/reading.ts --careful --count=30 public/samples/posters.mp4 public/samples/tomorrow.mp4
 //   --careful uses iris.5.view; --name=... names the file; --minutes=... starts no new call after that; --mock rehearses it
 import { existsSync } from "node:fs";

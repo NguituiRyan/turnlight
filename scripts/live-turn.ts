@@ -1,5 +1,5 @@
 // Everything that needs the real API and a quiet computer, in one go: one browser at a time, at most 45 minutes, at most
-// 15 credits. The rules for the count were fixed beforehand in runs/PLAN-2026-12-23.md.
+// 20 credits. The count alone takes about 14. The rules for the count were fixed beforehand in runs/PLAN-2026-12-23.md.
 //   node scripts/live-turn.ts                       everything
 //   node scripts/live-turn.ts --only=readings,film  some of it
 //   node scripts/live-turn.ts --mock --count=3      a rehearsal against the mock (GitHub: "Rehearsal")
@@ -15,7 +15,7 @@ const { values } = parseArgs({
     only: { type: "string", default: "site,readings,film,me,encode" },
     count: { type: "string", default: "30" },
     minutes: { type: "string", default: "45" },
-    credits: { type: "string", default: "15" },
+    credits: { type: "string", default: "20" },
     mock: { type: "boolean", default: false },
   },
 });
@@ -53,6 +53,11 @@ const spent = async () => {
 
 /** One check in its own process, so its browser and server are gone before the next one starts. */
 async function run(name: string, minutes: number, script: string, args: string[], env: Record<string, string> = {}): Promise<boolean> {
+  // Other work shares this computer: start nothing while memory is short, and wait at most three minutes for it.
+  for (let tries = 0; freemem() / 2 ** 30 < 1.2 && !values.mock; tries++) {
+    if (tries === 18) return log(`\n## ${name}: skipped, only ${(freemem() / 2 ** 30).toFixed(1)} GB of memory is free`), false;
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+  }
   const cost = await spent();
   if (left() < minutes) return log(`\n## ${name}: skipped, ${left().toFixed(0)} minutes left and it may take ${minutes}`), false;
   if (cost !== null && cost >= Number(values.credits)) return log(`\n## ${name}: skipped, ${cost} credits used in this turn`), false;
