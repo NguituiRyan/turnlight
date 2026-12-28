@@ -58,13 +58,15 @@ yy, xx = np.mgrid[0:HH, 0:W].astype(np.float32) * 2; DX, DY = xx - LX, yy - LY; 
 rng = np.random.default_rng(11); CLOUD = []
 for size in (6, 13, 27):                                        # soft noise that wraps round, so it can drift for ever
     CLOUD.append(np.asarray(Image.fromarray(np.tile(rng.random((size, size * 2)).astype(np.float32), (3, 3))).resize((W * 3, HH * 3), Image.BICUBIC))[HH:2 * HH, W:2 * W])
-def light(u, on, t):
+ON_SAM = np.clip((xx - 667) / 14, 0, 1) * np.clip((1254 - xx) / 14, 0, 1) * np.clip((yy - 373) / 14, 0, 1) * np.clip((813 - yy) / 14, 0, 1)
+def light(u, on, t, screen=True):
     """The light in the air: a cone from the lamp to the floor, seen from the side, with haze that drifts through it."""
     axis = np.arctan2(670 * u, 768); half = np.radians(26.6 - 9.6 * abs(u) ** 1.2); far = np.hypot(670 * u, 768)
     k = np.clip((1 - np.abs(ANG - axis) / half) * 1.6, 0, 1); body = k * k * (3 - 2 * k)
     haze = sum(g * np.roll(c, (int(t * v), int(t * h)), (0, 1)) for c, g, v, h in zip(CLOUD, (.5, .3, .2), (5, -8, 11), (9, 15, -12)))
     fall = np.exp(-FAR / far * 1.55) * np.clip(1.12 - FAR / far, 0, .25) * 4
     x = on * body * fall * (.45 + 1.0 * haze) * .74 + on * np.exp(-(FAR / 26) ** 2) * .9 + on * np.exp(-FAR / 90) * .22
+    if screen: x = x * (1 - .8 * ON_SAM * max(0, 1 - abs(u) / .4))          # Sam's own screen outshines the beam, so the picture keeps its blacks
     return np.clip(x[..., None] * np.array([255, 205, 128], np.float32) + rng.normal(0, 1.1, (HH, W, 1)) * (x[..., None] > .01), 0, 255).astype(np.uint8)
 def beam(name, a, b):
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{HH}", "-r", str(FPS), "-i", "-", "-vf", "scale=1920:1080:flags=bicubic:out_color_matrix=bt709",
@@ -77,9 +79,11 @@ room("room-a.mp4", 0, C["s3"] + 1.0); beam("beam-a.mp4", 0, C["s3"] + 1.0)
 room("room-b.mp4", C["s8"] - .5, C["end"]); beam("beam-b.mp4", C["s8"] - .5, C["end"])
 
 # the same room, out of focus, behind the page and the panels: "plate" with the lamp on the middle, "side" with it on the left
-for name, u, blur, gain in (("plate", 0.0, 13, .62), ("side", -1.0, 8, .74)):
-    glow = np.asarray(Image.fromarray(light(u, 1.0, 4.0)).resize(SIZE, Image.BICUBIC), np.float32); base = frame(u, 1.0).astype(np.float32)
-    both = Image.fromarray((255 - (255 - base) * (255 - glow) / 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
+for name, u, blur, gain in (("plate", 0.0, 13, .62), ("side", -.27, 9, .8)):
+    glow = np.asarray(Image.fromarray(light(u, 1.0, 4.0, u == 0)).resize(SIZE, Image.BICUBIC), np.float32); base = frame(u, 1.0).astype(np.float32)
+    both = Image.fromarray((255 - (255 - base) * (255 - glow) / 255).astype(np.uint8))
+    if u: both = both.crop((443, 249, 1920, 1080)).resize(SIZE, Image.LANCZOS)          # closer, so the light falls where the panel stands
+    both = both.filter(ImageFilter.GaussianBlur(blur))
     shade = np.ones((1, SIZE[0], 1), np.float32) if u == 0 else np.interp(np.arange(SIZE[0]), (0, 760, 1150, 1920), (1, 1, .55, .5)).astype(np.float32)[None, :, None]     # darker where the words stand
     Image.fromarray(np.clip(np.asarray(both, np.float32) * gain * shade + np.random.default_rng(1).normal(0, 1.5, (SIZE[1], SIZE[0], 1)), 0, 255).astype(np.uint8)).save(CUT / f"{name}.jpg", quality=92)
 
@@ -89,4 +93,5 @@ for name in ("take1", "take2"):
     run("-ss", s["from"], "-i", A / "take.mp4", "-t", round(s["to"] - s["from"] + .5, 3), "-an", "-vf", "crop=1740:888:90:9,unsharp=5:5:0.5:5:5:0", "-c:v", "libx264", "-preset", "medium", "-crf", 12, "-g", 15, "-pix_fmt", "yuv420p", CUT / f"{name}.mp4")
 # the avatar's clip on the 4:3 picture the page shows it in, at the film's 30 pictures a second
 run("-i", A / "posters.mp4", "-an", "-vf", "crop=682:512,fps=30", "-c:v", "libx264", "-crf", 12, "-g", 15, "-pix_fmt", "yuv420p", CUT / "sam.mp4")
+run("-i", A / "tomorrow.mp4", "-an", "-vf", "crop=682:512,fps=30", "-c:v", "libx264", "-crf", 12, "-g", 15, "-pix_fmt", "yuv420p", CUT / "sam-b.mp4")
 print(*(f"{p.name} {p.stat().st_size // 1000} kB" for p in sorted(CUT.iterdir())))

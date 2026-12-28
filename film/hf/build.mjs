@@ -36,13 +36,15 @@ const pic = (id, src, label) => src && has(src) ? `<img id="${id}" class="shot" 
 const P = { floor: state("run", /^You have the floor/), reading: state("run", /I can bring them tomorrow\.[^|\/]*Still reading/), moment: state("run", /One moment, please/), about: state("run", /I can bring\s[^|\/]*About to be said/), said: state("run", /I can bring\s[^|\/]*Said/) };
 for (const k of ["ask", "fix", "said"]) need(`assets/cap/mistake-${k}.png`);
 const A = C.meet === "A"; for (const f of A ? ["assets/meet/meet.mp4"] : ["assets/cap/addon-form.png", "assets/cap/addon-floor.png"]) need(f);
-for (const f of ["cut/room-a.mp4", "cut/room-b.mp4", "cut/beam-a.mp4", "cut/beam-b.mp4", "cut/plate.jpg", "cut/side.jpg", "cut/take1.mp4", "cut/take2.mp4", "cut/sam.mp4", "rest.jpg"]) need("assets/" + f);
+for (const f of ["cut/room-a.mp4", "cut/room-b.mp4", "cut/beam-a.mp4", "cut/beam-b.mp4", "cut/plate.jpg", "cut/side.jpg", "cut/take1.mp4", "cut/take2.mp4", "cut/sam.mp4", "cut/sam-b.mp4", "rest.jpg"]) need("assets/" + f);
 
 // ---- moments shared with the sound
 const T = { fall: r(N.n7[1].a + .45), heardAs: r(N.n7[2].a - .1), ask: r(N.n8[1].a), doubt: r(N.n8[2].a), fix: r(N.n8[3].a + .5), fixed: r(N.n8[4].a + .1),
   st: [N.n5[0].a + .1, N.n5[0].a + 1.5, N.n5[2].a + .1, N.n5[2].a + 1.9].map(r) };
 fs.writeFileSync(path.join(F, "cues.json"), JSON.stringify({ fall: [T.fall], tick: [...T.st, T.ask, T.fix, T.fixed, N.n4[0].a + .25, N.n4[1].a + .2].map(r).sort((a, b) => a - b) }) + "\n");
 
+// when Sam signs in the room: the first sample line twice, then the second
+const SIGNS = [["sam", C.sign, 3.5], ["sam", C.sign2, 3.5], ["sam-b", C.sign3, Math.min(5.15, C.s3 + .7 - C.sign3)], ["sam-b", C.sign4, 5.15]].map(([f, a, d]) => [f, r(a), r(d)]);
 const video = (id, src, at, d, extra = "", track = 1) => `<video id="${id}" class="clip" muted playsinline data-start="${r(at)}" data-duration="${r(d)}" data-track-index="${track}" src="${src}" ${extra}></video>`;
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const words = (s, cls = "") => s.split(" ").map(w => `<span class="w ${cls}">${esc(w)}</span>`).join(" ");
@@ -56,7 +58,7 @@ const body = `
   ${video("roomA", "assets/cut/room-a.mp4", 0, C.s3 + .9, "", 0)}
   ${video("roomB", "assets/cut/room-b.mp4", C.s8 - .5, C.end - C.s8 + .5, "", 0)}
   ${person("Ben", "B")}${person("Chloe", "C")}
-  <div class="pane" id="pSam"><div class="glass"><div class="face paper"><img src="assets/rest.jpg" alt=""><div id="signs">${video("sam1", "assets/cut/sam.mp4", C.sign, 3.5)}</div><div id="signs2">${video("sam2", "assets/cut/sam.mp4", C.sign2, 3.5)}</div></div><div class="shade"></div></div><div class="name">Sam</div><div class="bars" id="bSam">${"<i></i>".repeat(15)}</div><div class="rim"></div></div>
+  <div class="pane" id="pSam"><div class="glass"><div class="face paper"><img src="assets/rest.jpg" alt="">${SIGNS.map(([f, at, d], i) => `<div class="signs" id="signs${i}">${video("sam" + i, `assets/cut/${f}.mp4`, at, d, "", i % 2 ? 4 : 1)}</div>`).join("")}</div><div class="shade"></div></div><div class="name">Sam (avatar)</div><div class="bars" id="bSam">${"<i></i>".repeat(15)}</div><div class="rim"></div></div>
  <div id="air">${video("beamA", "assets/cut/beam-a.mp4", 0, C.s3 + .9, "", 3)}${video("beamB", "assets/cut/beam-b.mp4", C.s8 - .5, C.end - C.s8 + .5, "", 3)}</div>
  </div>
  <div id="unheard"><div class="small">Signed, without a sound</div><div class="line">They arrived this morning.</div><div class="line">I have them here.</div></div>
@@ -91,7 +93,7 @@ const body = `
 
 <div id="wrong" class="layer three">
  <div class="card" id="wp">${["ask", "fix", "said"].map(k => pic("w" + k, `assets/cap/mistake-${k}.png`, "panel: mistake, " + k)).join("")}</div>
- <div class="side" id="turned"><h2 id="wh">Signed</h2><div class="sent">They arrived this morning.</div><div class="sent" id="s2a">${["We", "don't", "need", "to", "change", "the", "date."].map((w, i) => i === 1 ? `<span class="w hole" id="hole"><span id="q1">${w}</span></span>` : `<span class="w" id="q${i}">${w}</span>`).join("")}</div>
+ <div class="side" id="turned"><h2 id="wh">Signed</h2><div class="sent">They arrived this morning.</div><div class="sent" id="s2a">${["We", "don't", "need", "to", "change", "the", "date."].map((w, i) => i === 1 ? `<span class="w hole" id="hole"><i id="slot"></i><span id="q1">${w}</span></span>` : `<span class="w" id="q${i}">${w}</span>`).join("")}</div>
   <h2 id="wh2">IRIS 5 read</h2><div class="sent" id="s2b">They arrived this morning, <span class="red">so we need to change the date.</span></div>
   <p id="wf1">The “not” was lost in 5 of 19 live readings of this sentence.</p><p id="wf2">That day the wrong sentence was spoken, so we built this check. It would have stopped 2 of the 4 wrong readings we had logged in full.</p></div>
 </div>
@@ -121,7 +123,7 @@ ${css}</style></head>
 <body><div id="root" data-composition-id="main" data-start="0" data-duration="${C.end}" data-width="1920" data-height="1080" data-fps="30">${body}
 </div>
 <script>
-const C = ${JSON.stringify(C)}, N = ${JSON.stringify(N)}, T = ${JSON.stringify(T)}, CAPS = ${JSON.stringify(caps.map(({ a, b, big }) => [a, b, big ? 1 : 0]))};
+const C = ${JSON.stringify(C)}, N = ${JSON.stringify(N)}, T = ${JSON.stringify(T)}, SIGNS = ${JSON.stringify(SIGNS)}, CAPS = ${JSON.stringify(caps.map(({ a, b, big }) => [a, b, big ? 1 : 0]))};
 ${js}</script></body></html>
 `);
 if (missing.length) { console.log("missing:\n  " + missing.join("\n  ")); if (STRICT) process.exit(1); }

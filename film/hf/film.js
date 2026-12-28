@@ -11,10 +11,10 @@ const lamp = (t) => { let u = -1, on = 0; for (const c of C.lamp) { if (t < c.t)
 const speaking = (who, t) => C.meeting.some((m) => m.who === who && t > m.at && t < m.end);
 const PANES = [["Ben", -1], ["Sam", 0], ["Chloe", 1]].map(([who, u]) => ({ who, u, shade: $("p" + who).querySelector(".shade"), rim: $("p" + who).querySelector(".rim"), bars: [...$("b" + who).children] }));
 const paint = (t) => {
-  const [u, on] = lamp(t), hers = t > C.swing - .1;                // before Turnlight the lamp only ever passes over Sam
+  const [u, on] = lamp(t), hers = t > C.swing - .1, hum = t > S.n2.at && t < S.n2.end;                // before Turnlight the lamp only ever passes over Sam
   for (const p of PANES) {
-    const lit = on * Math.max(0, 1 - Math.abs(u - p.u) / .5) ** .7, talks = speaking(p.who, t);
-    const gets = p.who !== "Sam" || hers; p.shade.style.opacity = (p.who === "Sam" ? .8 : .72) * (1 - (gets ? lit : .16 * lit)) + .02; p.rim.style.opacity = gets ? lit : 0;
+    const lit = on * Math.max(0, 1 - Math.abs(u - p.u) / .5) ** .7, talks = speaking(p.who, t) || (hum && p.who !== "Sam" && lit > .8);
+    const gets = p.who !== "Sam" || hers; p.shade.style.opacity = (p.who === "Sam" ? .76 : .72) * (1 - (gets ? lit : .16 * lit)) + .02; p.rim.style.opacity = gets ? lit : 0;
     p.bars.forEach((b, i) => { const v = talks ? .22 + .78 * Math.abs(Math.sin(t * 9.7 + i * 1.9) * Math.sin(t * 4.3 + i * .7)) : .1; b.style.transform = `scaleY(${v.toFixed(3)})`; b.style.opacity = talks ? 1 : .35; });
   }
 };
@@ -34,8 +34,9 @@ tl.to(cam, { scale: 1.0, duration: C.swing - C.s2 - .9, ease: "sine.inOut" }, C.
 tl.to(cam, { scale: 1.1, duration: C.s3 - C.swing + .4, ease: "power2.out" }, C.swing);
 tl.set(cam, { scale: 1.0 }, C.s8 - .5); tl.to(cam, { scale: 1.055, duration: S.n11.at - C.s8 + .1, ease: "sine.inOut" }, C.s8 - .48);
 tl.to(cam, { scale: 1.3, x: -284, duration: 1.3, ease: MOVE }, S.n11.at - .36); tl.to(cam, { scale: 1.335, x: -306, duration: C.end - S.n11.at - .96, ease: "sine.out" }, S.n11.at + .95);
-tl.to(["#pBen", "#pChloe"], { opacity: 0, duration: .5 }, S.n11.at - .36);
-for (const [id, at] of [["#signs", C.sign], ["#signs2", C.sign2]]) { gsap.set(id, { opacity: 0 }); tl.to(id, { opacity: 1, duration: .25 }, at); tl.to(id, { opacity: 0, duration: .25 }, at + 3.22); }
+tl.to(["#pBen", "#pChloe", "#bSam"], { opacity: 0, duration: .5 }, S.n11.at - .36);
+SIGNS.forEach(([, at, d], i) => { const id = "#signs" + i; gsap.set(id, { opacity: 0 }); tl.to(id, { opacity: 1, duration: .2 }, at); tl.to(id, { opacity: 0, duration: .2 }, at + d - .22); });
+tl.to(["#pBen .name", "#pChloe .name"], { opacity: 0, duration: .3 }, S.n1.at - .25); tl.to(["#pBen .name", "#pChloe .name"], { opacity: 1, duration: .3 }, C.s2 + .3);   // the close-up would cut them in half
 // what Sam signed: hardly visible while it happens, then the only thing left in the light
 gsap.set("#unheard", { opacity: 0 }); tl.to("#unheard", { opacity: .42, duration: .4 }, C.sign + .2);
 tl.to("#unheard", { opacity: .16, duration: 1.2 }, C.sign + 4.4); tl.to("#unheard", { opacity: 1, duration: .5 }, S.n1.at + .1);
@@ -70,7 +71,7 @@ show("#tag", take(16.35), take(20.0), .15); from("#tag", take(16.35), { scale: .
 show("#compare", take(26.15), take(32.35), .2); from("#compare", take(26.15), { y: 60 }, .5); from("#compare p", take(27.3), { opacity: 0, x: -24 }, .4);
 
 // ---- 4. how it works
-show("#how", C.s4 - .05, C.s5 + .1, .2);
+show("#how", C.s4 - .05, C.s5, .14);
 tl.fromTo("#hp", { rotationY: 34, x: -170, opacity: 0 }, { rotationY: 7, x: 0, opacity: 1, duration: .9, ease: IN }, C.s4 - .02); tl.to("#hp", { rotationY: 2, duration: C.s5 - C.s4 - 1.6, ease: "sine.inOut" }, C.s4 + .95);
 const deck = (list) => list.forEach(([id, t], i) => { gsap.set(id, { opacity: i ? 0 : 1 }); if (i) tl.to(id, { opacity: 1, duration: .16 }, t); });
 deck([["#hFloor", 0], ["#hWait", T.st[1]], ["#hAbout", T.st[2]], ["#hSaid", T.st[3]], ["#hMoment", N.n6[1].a]]);
@@ -90,7 +91,8 @@ tl.fromTo("#wp", { rotationY: 34, x: -170, opacity: 0 }, { rotationY: 6, x: 0, o
 deck([["#wask", 0], ["#wfix", T.fix], ["#wsaid", T.fixed]]);
 tl.fromTo("#wp", { scale: 1 }, { scale: 1.045, duration: .5, ease: MOVE, immediateRender: false }, T.ask);
 from("#wh", C.s5 + .2, { opacity: 0 }, .4); from("#turned .sent:nth-of-type(1)", C.s5 + .25, { y: 34, opacity: 0 }, .5); from("#s2a .w", C.s5 + .5, { y: 34, opacity: 0 }, .45, IN, { stagger: .05 });
-tl.to("#q1", { y: 330, rotation: 38, opacity: 0, duration: .8, ease: "power2.in" }, T.fall); { let k = 1; const gap = { get k() { return k; }, set k(v) { k = v; $("hole").style.gridTemplateColumns = v.toFixed(4) + "fr"; $("hole").style.marginRight = (.22 * v).toFixed(4) + "em"; } }; tl.fromTo(gap, { k: 1 }, { k: 0, duration: .5, ease: MOVE }, T.fall + .4); }
+tl.to("#q1", { y: 330, rotation: 38, opacity: 0, duration: .8, ease: "power2.in" }, T.fall); gsap.set("#slot", { opacity: 0 }); tl.to("#slot", { opacity: 1, duration: .3 }, T.fall + .15);        // its place stays open, so nobody reads the wrong sentence as the signed one
+tl.fromTo("#q1", { y: -80, rotation: 0, opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: .5, ease: "back.out(1.8)", immediateRender: false }, T.fix + .25); tl.to("#slot", { opacity: 0, duration: .25 }, T.fix + .5); tl.to("#s2b", { opacity: .38, duration: .4 }, T.fix + .3);
 from("#wh2", T.heardAs, { opacity: 0 }, .4); from("#s2b", T.heardAs, { y: 40, opacity: 0 }, .55); from("#wf1", T.heardAs + .9, { opacity: 0 }, .5); from("#wf2", T.ask + .2, { opacity: 0 }, .5);
 
 // ---- 6. Google Meet

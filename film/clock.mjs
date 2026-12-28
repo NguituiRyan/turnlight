@@ -30,11 +30,12 @@ const s8 = r(s7 + take2.to - take2.from); t = at("n10", s8 + .5); t = at("n11", 
 const end = Math.ceil((t + 3.6) * 30) / 30;
 
 // Where the lamp points: u = -1 Ben, 0 Sam, 1 Chloe; on = how bright. Each cue is reached after "d" seconds.
-const lamp = [{ t: 0, u: -1, on: .5, d: 0 }, { t: .1, u: -1, on: 1, d: .12 }, { t: 5.72, u: 1, d: .5 }, { t: 8.5, u: -1, d: .52 },
+const lamp = [{ t: 0, u: -1, on: 1, d: 0 }, { t: 5.72, u: 1, d: .5 }, { t: 8.5, u: -1, d: .52 },
   { t: say.n1.at - .15, on: .3, d: .5 }, { t: s2, on: 1, d: .3 }, { t: say.n2.end - 1.35, u: 1, d: .8 }, { t: say.n2.end + .1, on: .12, d: .35 },
   { t: swing, u: 0, d: .95 }, { t: swing + .1, on: 1, d: .5 }, { t: s8 - .5, u: 0, on: 1, d: 0 }].map(c => ({ ...c, t: r(c.t) }));
 
+const sign2 = r(say.n2.at + (measured.n2?.captions[1].at ?? 2.8) - .3);      // Sam signs while the film says that signing makes no sound, and goes on as the lamp turns
 const cuts = [0, s2, s3, s4, s5, s6, s7, s8, end];
-fs.writeFileSync(path.join(H, "clock.json"), JSON.stringify({ measured: Object.keys(measured).length > 0, meet: L.meet, n9, end: r(end), s2, s3, s4, s5, s6, s7, s8, sign, swing, sign2: r(swing + .1), take1, take2, meeting, say, lamp, cuts }, null, 1) + "\n");
+fs.writeFileSync(path.join(H, "clock.json"), JSON.stringify({ measured: Object.keys(measured).length > 0, meet: L.meet, n9, end: r(end), s2, s3, s4, s5, s6, s7, s8, sign, swing, sign2, sign3: r(sign2 + 3.3), sign4: r(say.n10.end - 2.1), take1, take2, meeting, say, lamp, cuts }, null, 1) + "\n");
 console.log(`${Object.keys(measured).length ? "measured" : "ESTIMATED"} narration, film ${end.toFixed(2)} s, cuts ${cuts.map(x => x.toFixed(1)).join(" ")}`);
 if (end > 175) throw new Error("Over 2:55. The contest allows 3:00.");

@@ -52,6 +52,7 @@ def motor(seconds, up=1):                                     # the lamp turning
     x = sum(np.sin(2 * np.pi * np.cumsum(f * h) / SR) / h ** 1.3 for h in (1, 2, 3, 5, 8))
     air = low(high(rng.normal(size=len(t)), 350), 2600)
     return (x * .12 + air * .22) * e
+put(fx, clack(), .03, db(-14), pan=-.4)                        # the film opens as the lamp strikes
 last = {"u": -1, "on": 0}
 for c in C["lamp"]:
     u, on, d = c.get("u", last["u"]), c.get("on", last["on"]), c["d"]
