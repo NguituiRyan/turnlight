@@ -103,11 +103,11 @@ so only Sam sees them.
 Turnlight speaks a phrase once it can no longer change.
 
 27
-00:01:07,977 --> 00:01:09,797
+00:01:07,977 --> 00:01:09,817
 And when Chloe talks into the wait,
 
 28
-00:01:09,797 --> 00:01:11,599
+00:01:09,817 --> 00:01:11,599
 it asks her to let Sam finish.
 
 29
@@ -127,11 +127,11 @@ The signer was an avatar, not a person.
 It can be wrong.
 
 33
-00:01:22,508 --> 00:01:23,788
+00:01:22,508 --> 00:01:23,808
 Here it lost one small word,
 
 34
-00:01:23,788 --> 00:01:25,668
+00:01:23,808 --> 00:01:25,668
 and the sentence turned around.
 
 35
@@ -139,19 +139,19 @@ and the sentence turned around.
 So you stay in charge.
 
 36
-00:01:27,768 --> 00:01:29,488
+00:01:27,768 --> 00:01:29,468
 When two readings disagree,
 
 37
-00:01:29,488 --> 00:01:31,722
+00:01:29,468 --> 00:01:31,722
 Turnlight shows you both and asks.
 
 38
-00:01:31,722 --> 00:01:34,168
+00:01:31,722 --> 00:01:34,188
 Any time, you can stop a phrase, fix it,
 
 39
-00:01:34,168 --> 00:01:35,262
+00:01:34,188 --> 00:01:35,262
 or take it back.
 
 40
@@ -183,11 +183,11 @@ Ben: I'm free. I'll help you put them up.
 It reads ASL only,
 
 47
-00:01:57,237 --> 00:01:58,537
+00:01:57,237 --> 00:01:58,517
 it makes mistakes,
 
 48
-00:01:58,537 --> 00:02:00,737
+00:01:58,517 --> 00:02:00,737
 and it does not replace an interpreter.
 
 49
