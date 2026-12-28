@@ -1,1 +1,2 @@
-{"project": "film/hf", "fps": 30, "parts": 5, "crf": 20, "audio": "film/audio/mix.flac", "name": "turnlight", "hyperframes": "0.10.60", "assets": []}
+{"project": "film/hf", "fps": 30, "parts": 5, "crf": 20, "audio": "film/audio/mix.flac", "name": "turnlight", "hyperframes": "0.10.60",
+ "assets": [{"run": 52240526828, "artifact": "sound", "to": "film"}, {"run": 52240546770, "artifact": "captures", "to": "film/hf/assets/cap"}]}
