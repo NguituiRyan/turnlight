@@ -1,14 +1,16 @@
 """Listens to the sound the way a viewer would: an open speech model (Whisper, small.en) writes down each word and when it is said.
   python3 film/audio/listen.py lines   puts the edges between captions in voice.json on the words themselves
   python3 film/audio/listen.py mix     compares every caption of the film with what is heard in mix.flac, and writes listen-report.txt"""
-import difflib, json, pathlib, re, sys
+import difflib, json, pathlib, re, subprocess, sys
+import numpy as np
 from faster_whisper import WhisperModel
 HERE = pathlib.Path(__file__).parent; M = WhisperModel("small.en", device="cpu", compute_type="int8")
 NUM = {"28": "twenty eight", "30": "thirty", "5": "five", "asl": "a s l", "a.s.l.": "a s l"}
 def norm(s): return re.sub(r"[^a-z' ]", " ", " ".join(NUM.get(w.strip(".,?!"), w) for w in s.lower().replace("-", " ").replace("…", " ").split())).split()
 def hear(path):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
     out = []
-    for s in M.transcribe(str(path), word_timestamps=True, vad_filter=False, condition_on_previous_text=False)[0]:
+    for s in M.transcribe(np.frombuffer(raw, np.float32), word_timestamps=True, vad_filter=False, condition_on_previous_text=False)[0]:
         for w in s.words:
             for k in norm(w.word): out.append((k, w.start, w.end))
     return out
