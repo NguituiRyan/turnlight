@@ -81,8 +81,9 @@ light = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "SPOT")); sc.co
 light.data.color = (1, .77, .45); light.data.spot_blend = .16; light.data.shadow_soft_size = .05
 
 # the glow on the curtain behind whoever has the floor
-halo = bpy.data.objects.new("halo", bpy.data.lights.new("halo", "SPOT")); sc.collection.objects.link(halo); halo.location = (0, 1.3, 5.6); halo.rotation_mode = "QUATERNION"
-halo.data.color = (1, .72, .38); halo.data.spot_blend = 1; halo.data.shadow_soft_size = .3; halo.data.spot_size = math.radians(62)
+halo = bpy.data.objects.new("halo", bpy.data.lights.new("halo", "AREA")); sc.collection.objects.link(halo); halo.rotation_euler = (math.pi / 2, 0, 0)      # faces the curtain
+halo.data.color = (1, .58, .20); halo.data.shape = "RECTANGLE"; halo.data.size = 2.6; halo.data.size_y = 1.8
+for part in list(head.children) + list(yoke.children): part.visible_shadow = False                    # the light starts inside the lamp, so the lamp must not block it
 # the beam itself is drawn by film/hf/prep.py, on a layer of its own, so that it can fall across the pictures on the screens
 
 # a little cold light, so the dark screens can still be made out
@@ -96,8 +97,8 @@ for f in list(range(1, 50)) + [OUT]:
     u = 0 if f == OUT else (f - 25) / 24; on = f != OUT
     d = Vector((4.7 * u, -.9, 0)) - LAMP; q = d.to_track_quat("-Z", "Y"); half = math.radians(27.5 - 10 * abs(u) ** 1.2)      # on the floor in front of the screen
     for x in (light, head): x.rotation_quaternion = q; x.keyframe_insert("rotation_quaternion", frame=f)
-    halo.rotation_quaternion = (Vector((5.78 * u, 3.2, 2.1)) - halo.location).to_track_quat("-Z", "Y"); halo.keyframe_insert("rotation_quaternion", frame=f)
-    light.data.spot_size = 2 * half; light.data.energy = (8300 + 6500 * abs(u)) * on; halo.data.energy = (3000 + 2600 * abs(u)) * on
+    halo.location = (4.9 * u, .35, 2.0 - .35 * abs(u)); halo.keyframe_insert("location", frame=f)
+    light.data.spot_size = 2 * half; light.data.energy = (8300 + 6500 * abs(u)) * on; halo.data.energy = 330 * on
     light.data.keyframe_insert("spot_size", frame=f); light.data.keyframe_insert("energy", frame=f); halo.data.keyframe_insert("energy", frame=f)
     lens.hide_render = not on; lens.keyframe_insert("hide_render", frame=f)
 
