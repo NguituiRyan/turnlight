@@ -36,7 +36,7 @@ const pic = (id, src, label) => src && has(src) ? `<img id="${id}" class="shot" 
 const P = { floor: state("run", /^You have the floor/), reading: state("run", /I can bring them tomorrow\.[^|\/]*Still reading/), moment: state("run", /One moment, please/), about: state("run", /I can bring\s[^|\/]*About to be said/), said: state("run", /I can bring\s[^|\/]*Said/) };
 for (const k of ["ask", "fix", "said"]) need(`assets/cap/mistake-${k}.png`);
 const A = C.meet === "A"; for (const f of A ? ["assets/meet/meet.mp4"] : ["assets/cap/addon-form.png", "assets/cap/addon-floor.png"]) need(f);
-for (const f of ["cut/room-a.mp4", "cut/room-b.mp4", "cut/plate.jpg", "cut/take1.mp4", "cut/take2.mp4", "cut/sam.mp4", "rest.jpg"]) need("assets/" + f);
+for (const f of ["cut/room-a.mp4", "cut/room-b.mp4", "cut/beam-a.mp4", "cut/beam-b.mp4", "cut/plate.jpg", "cut/take1.mp4", "cut/take2.mp4", "cut/sam.mp4", "rest.jpg"]) need("assets/" + f);
 
 // ---- moments shared with the sound
 const T = { fall: r(N.n7[1].a + .45), heardAs: r(N.n7[2].a - .1), ask: r(N.n8[1].a), doubt: r(N.n8[2].a), fix: r(N.n8[3].a + .5), fixed: r(N.n8[4].a + .1),
@@ -57,6 +57,7 @@ const body = `
   ${video("roomB", "assets/cut/room-b.mp4", C.s8 - .5, C.end - C.s8 + .5, "", 0)}
   ${person("Ben", "B")}${person("Chloe", "C")}
   <div class="pane" id="pSam"><div class="face paper"><img src="assets/rest.jpg" alt=""><div id="signs">${video("sam1", "assets/cut/sam.mp4", C.sign, 3.5)}</div><div id="signs2">${video("sam2", "assets/cut/sam.mp4", C.sign2, 3.5)}</div></div><div class="shade"></div><div class="name">Sam</div><div class="bars" id="bSam">${"<i></i>".repeat(15)}</div><div class="rim"></div></div>
+ <div id="air">${video("beamA", "assets/cut/beam-a.mp4", 0, C.s3 + .9, "", 3)}${video("beamB", "assets/cut/beam-b.mp4", C.s8 - .5, C.end - C.s8 + .5, "", 3)}</div>
  </div>
  <div id="unheard"><div class="small">Signed, without a sound</div><div class="line">They arrived this morning.</div><div class="line">I have them here.</div></div>
 </div>

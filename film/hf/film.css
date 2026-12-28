@@ -11,7 +11,8 @@ em{font-style:normal}
 
 /* the room */
 #cam{position:absolute;inset:0;transform-origin:960px 600px}
-#cam>video{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+#cam>video,#air video{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover}
+#air{position:absolute;inset:0;mix-blend-mode:screen}
 .pane{position:absolute;top:493px;width:427px;height:320px;-webkit-box-reflect:below 94px linear-gradient(transparent 62%,rgba(0,0,0,.17))}
 #pBen{left:120px}#pChloe{left:1373px}#pSam{left:667px;top:373px;width:587px;height:440px}
 .face{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 110% at 50% 20%,#33445a,#1c2735)}

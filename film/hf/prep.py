@@ -53,8 +53,26 @@ def room(name, a, b):
         last = s
         p.stdin.write(data)
     p.stdin.close(); assert p.wait() == 0; print(name, f"{b - a:.2f} s")
-room("room-a.mp4", 0, C["s3"] + 1.0)
-room("room-b.mp4", C["s8"] - .5, C["end"])
+def beam(name, a, b):
+    """The light in the air: a cone from the lamp to the floor, seen from the side, with haze that drifts through it. Laid over the room and the screens as light."""
+    W, Hh = 960, 540; yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32) * 2; lx, ly = 960, 114
+    rng = np.random.default_rng(11); cloud = []
+    for size in (6, 13, 27):                                # soft noise that wraps round, so it can drift for ever
+        n = rng.random((size, size * 2)).astype(np.float32); cloud.append(np.asarray(Image.fromarray(np.tile(n, (3, 3))).resize((W * 3, Hh * 3), Image.BICUBIC))[Hh:2 * Hh, W:2 * W])
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{Hh}", "-r", str(FPS), "-i", "-", "-vf", "scale=1920:1080:flags=bicubic:out_color_matrix=bt709",
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", "15", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(CUT / name)], stdin=subprocess.PIPE)
+    dx, dy = xx - lx, yy - ly; r = np.hypot(dx, dy); ang = np.arctan2(dx, dy + 1e-3)
+    for i in range(round((b - a) * FPS)):
+        t = a + (i + .5) / FPS; u, on = lamp(t); axis = np.arctan2(670 * u, 768); half = np.radians(26.6 - 9.6 * abs(u) ** 1.2)
+        k = np.clip((1 - np.abs(ang - axis) / half) * 1.6, 0, 1); body = k * k * (3 - 2 * k)
+        haze = sum(g * np.roll(c, (int(t * v), int(t * h)), (0, 1)) for c, g, v, h in zip(cloud, (.5, .3, .2), (5, -8, 11), (9, 15, -12)))
+        far = np.hypot(670 * u, 768); fall = np.exp(-r / far * 1.55) * np.clip(1.12 - r / far, 0, .25) * 4
+        x = on * body * fall * (.45 + 1.0 * haze) * .74 + on * np.exp(-(r / 26) ** 2) * .9 + on * np.exp(-r / 90) * .22
+        im = np.clip(x[..., None] * np.array([255, 205, 128], np.float32) + rng.normal(0, 1.1, (Hh, W, 1)) * (x[..., None] > .01), 0, 255)
+        p.stdin.write(im.astype(np.uint8).tobytes())
+    p.stdin.close(); assert p.wait() == 0; print(name)
+room("room-a.mp4", 0, C["s3"] + 1.0); beam("beam-a.mp4", 0, C["s3"] + 1.0)
+room("room-b.mp4", C["s8"] - .5, C["end"]); beam("beam-b.mp4", C["s8"] - .5, C["end"])
 
 plate = Image.fromarray(frame(0.0, 1.0)).resize((1920, 1080), Image.LANCZOS).filter(ImageFilter.GaussianBlur(26))
 Image.fromarray(np.clip(np.asarray(plate, np.float32) * .55 + np.random.default_rng(1).normal(0, 1.5, (1080, 1920, 1)), 0, 255).astype(np.uint8)).save(CUT / "plate.jpg", quality=92)
