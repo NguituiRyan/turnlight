@@ -32,6 +32,12 @@ Everything takes its time from `film/clock.json`. A new narration moves every pi
 
 We stop and think at 5. The limit is 10, retries included.
 
+**Used: 2.37 runner-hours in 17 runs** (28 December 2026), the finished film included.
+
+## The finished film
+126.77 s, 1920x1080, 30 frames a second. Made by run 52254331119 (parts 3 and 4) with parts 0 to 2 from run 52252004253.
+Checked on the final file: sound 0 ms from the mix, -15.1 LUFS, no clipping; 330 of 336 caption words heard again by a speech recogniser; no jump where two parts meet; nothing stands still for half a second in scenes 6 and 7. Nobody has listened to it with their ears yet.
+
 `hf.render.json` takes its big files from earlier runs:
 `"assets": [{"run": SOUND, "artifact": "sound", "to": "film"}, {"run": CAPTURE, "artifact": "captures", "to": "film/hf/assets/cap"}, {"run": BLENDER, "artifact": "clip-sweep", "to": "film/hf/assets/3d"}, {"run": BLENDER, "artifact": "clip-held", "to": "film/hf/assets/3d"}]`
 
