@@ -78,7 +78,7 @@ for k in range(4): drum(.2, .2, .1 + k * .045, .118 + k * .045, black)
 hot = mat("lens", (1, .8, .5), .2, 0, (1, .74, .38), 60); lens = drum(.185, .185, -.306, -.3, hot)
 
 light = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "SPOT")); sc.collection.objects.link(light); light.location = LAMP; light.rotation_mode = "QUATERNION"
-light.data.color = (1, .77, .45); light.data.spot_blend = .16; light.data.shadow_soft_size = .05
+light.data.color = (1, .68, .31); light.data.spot_blend = .28; light.data.shadow_soft_size = .05
 
 # the glow on the curtain behind whoever has the floor
 halo = bpy.data.objects.new("halo", bpy.data.lights.new("halo", "AREA")); sc.collection.objects.link(halo); halo.rotation_euler = (math.pi / 2, 0, 0)      # faces the curtain
@@ -98,7 +98,7 @@ for f in list(range(1, 50)) + [OUT]:
     d = Vector((4.7 * u, -.9, 0)) - LAMP; q = d.to_track_quat("-Z", "Y"); half = math.radians(27.5 - 10 * abs(u) ** 1.2)      # on the floor in front of the screen
     for x in (light, head): x.rotation_quaternion = q; x.keyframe_insert("rotation_quaternion", frame=f)
     halo.location = (4.9 * u, .35, 2.0 - .35 * abs(u)); halo.keyframe_insert("location", frame=f)
-    light.data.spot_size = 2 * half; light.data.energy = (8300 + 6500 * abs(u)) * on; halo.data.energy = 330 * on
+    light.data.spot_size = 2 * half; light.data.energy = (6600 + 5200 * abs(u)) * on; halo.data.energy = 260 * on
     light.data.keyframe_insert("spot_size", frame=f); light.data.keyframe_insert("energy", frame=f); halo.data.keyframe_insert("energy", frame=f)
     lens.hide_render = not on; lens.keyframe_insert("hide_render", frame=f)
 
