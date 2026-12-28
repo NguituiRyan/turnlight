@@ -53,30 +53,35 @@ def room(name, a, b):
         last = s
         p.stdin.write(data)
     p.stdin.close(); assert p.wait() == 0; print(name, f"{b - a:.2f} s")
+W, HH, LX, LY = 960, 540, 960, 114                              # the light in the air is worked out at half size; the lamp's glass is at 960, 114
+yy, xx = np.mgrid[0:HH, 0:W].astype(np.float32) * 2; DX, DY = xx - LX, yy - LY; FAR, ANG = np.hypot(DX, DY), np.arctan2(DX, DY + 1e-3)
+rng = np.random.default_rng(11); CLOUD = []
+for size in (6, 13, 27):                                        # soft noise that wraps round, so it can drift for ever
+    CLOUD.append(np.asarray(Image.fromarray(np.tile(rng.random((size, size * 2)).astype(np.float32), (3, 3))).resize((W * 3, HH * 3), Image.BICUBIC))[HH:2 * HH, W:2 * W])
+def light(u, on, t):
+    """The light in the air: a cone from the lamp to the floor, seen from the side, with haze that drifts through it."""
+    axis = np.arctan2(670 * u, 768); half = np.radians(26.6 - 9.6 * abs(u) ** 1.2); far = np.hypot(670 * u, 768)
+    k = np.clip((1 - np.abs(ANG - axis) / half) * 1.6, 0, 1); body = k * k * (3 - 2 * k)
+    haze = sum(g * np.roll(c, (int(t * v), int(t * h)), (0, 1)) for c, g, v, h in zip(CLOUD, (.5, .3, .2), (5, -8, 11), (9, 15, -12)))
+    fall = np.exp(-FAR / far * 1.55) * np.clip(1.12 - FAR / far, 0, .25) * 4
+    x = on * body * fall * (.45 + 1.0 * haze) * .74 + on * np.exp(-(FAR / 26) ** 2) * .9 + on * np.exp(-FAR / 90) * .22
+    return np.clip(x[..., None] * np.array([255, 205, 128], np.float32) + rng.normal(0, 1.1, (HH, W, 1)) * (x[..., None] > .01), 0, 255).astype(np.uint8)
 def beam(name, a, b):
-    """The light in the air: a cone from the lamp to the floor, seen from the side, with haze that drifts through it. Laid over the room and the screens as light."""
-    W, Hh = 960, 540; yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32) * 2; lx, ly = 960, 114
-    rng = np.random.default_rng(11); cloud = []
-    for size in (6, 13, 27):                                # soft noise that wraps round, so it can drift for ever
-        n = rng.random((size, size * 2)).astype(np.float32); cloud.append(np.asarray(Image.fromarray(np.tile(n, (3, 3))).resize((W * 3, Hh * 3), Image.BICUBIC))[Hh:2 * Hh, W:2 * W])
-    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{Hh}", "-r", str(FPS), "-i", "-", "-vf", "scale=1920:1080:flags=bicubic:out_color_matrix=bt709",
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{HH}", "-r", str(FPS), "-i", "-", "-vf", "scale=1920:1080:flags=bicubic:out_color_matrix=bt709",
                           "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-g", "15", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(CUT / name)], stdin=subprocess.PIPE)
-    dx, dy = xx - lx, yy - ly; r = np.hypot(dx, dy); ang = np.arctan2(dx, dy + 1e-3)
     for i in range(round((b - a) * FPS)):
-        t = a + (i + .5) / FPS; u, on = lamp(t); axis = np.arctan2(670 * u, 768); half = np.radians(26.6 - 9.6 * abs(u) ** 1.2)
-        k = np.clip((1 - np.abs(ang - axis) / half) * 1.6, 0, 1); body = k * k * (3 - 2 * k)
-        haze = sum(g * np.roll(c, (int(t * v), int(t * h)), (0, 1)) for c, g, v, h in zip(cloud, (.5, .3, .2), (5, -8, 11), (9, 15, -12)))
-        far = np.hypot(670 * u, 768); fall = np.exp(-r / far * 1.55) * np.clip(1.12 - r / far, 0, .25) * 4
-        x = on * body * fall * (.45 + 1.0 * haze) * .74 + on * np.exp(-(r / 26) ** 2) * .9 + on * np.exp(-r / 90) * .22
-        im = np.clip(x[..., None] * np.array([255, 205, 128], np.float32) + rng.normal(0, 1.1, (Hh, W, 1)) * (x[..., None] > .01), 0, 255)
-        p.stdin.write(im.astype(np.uint8).tobytes())
-        if i == 0: Image.fromarray(im.astype(np.uint8)).resize((1920, 1080), Image.BICUBIC).save(CUT / name.replace(".mp4", ".jpg"), quality=92)     # for the thumbnail
+        t = a + (i + .5) / FPS; im = light(*lamp(t), t); p.stdin.write(im.tobytes())
+        if i == 0: Image.fromarray(im).resize(SIZE, Image.BICUBIC).save(CUT / name.replace(".mp4", ".jpg"), quality=92)     # for the thumbnail
     p.stdin.close(); assert p.wait() == 0; print(name)
 room("room-a.mp4", 0, C["s3"] + 1.0); beam("beam-a.mp4", 0, C["s3"] + 1.0)
 room("room-b.mp4", C["s8"] - .5, C["end"]); beam("beam-b.mp4", C["s8"] - .5, C["end"])
 
-plate = Image.fromarray(frame(0.0, 1.0)).resize((1920, 1080), Image.LANCZOS).filter(ImageFilter.GaussianBlur(26))
-Image.fromarray(np.clip(np.asarray(plate, np.float32) * .64 + np.random.default_rng(1).normal(0, 1.5, (1080, 1920, 1)), 0, 255).astype(np.uint8)).save(CUT / "plate.jpg", quality=92)
+# the same room, out of focus, behind the page and the panels: "plate" with the lamp on the middle, "side" with it on the left
+for name, u, blur, gain in (("plate", 0.0, 13, .62), ("side", -1.0, 8, .74)):
+    glow = np.asarray(Image.fromarray(light(u, 1.0, 4.0)).resize(SIZE, Image.BICUBIC), np.float32); base = frame(u, 1.0).astype(np.float32)
+    both = Image.fromarray((255 - (255 - base) * (255 - glow) / 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
+    shade = np.ones((1, SIZE[0], 1), np.float32) if u == 0 else np.interp(np.arange(SIZE[0]), (0, 760, 1150, 1920), (1, 1, .55, .5)).astype(np.float32)[None, :, None]     # darker where the words stand
+    Image.fromarray(np.clip(np.asarray(both, np.float32) * gain * shade + np.random.default_rng(1).normal(0, 1.5, (SIZE[1], SIZE[0], 1)), 0, 255).astype(np.uint8)).save(CUT / f"{name}.jpg", quality=92)
 
 # take 1: only the meeting itself, without the rest of the page around it. Same speed, nothing taken out.
 for name in ("take1", "take2"):

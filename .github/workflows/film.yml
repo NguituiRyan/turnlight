@@ -216,6 +216,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: film, path: out/*, compression-level: 0, retention-days: 14 }
       - name: The upload copy, 1080p, under 9.8 MB
+        if: contains(inputs.note, 'final')          # costs up to 0.3 runner-hours, so only for a film that is good enough
         continue-on-error: true
         run: mkdir -p small && timeout 1080 bash film/tools/small_av1.sh "$(ls out/*.mp4 | head -1)" small/turnlight-1080p-av1.mp4 900 "12 40 80"
       - uses: actions/upload-artifact@v4

@@ -36,7 +36,7 @@ const pic = (id, src, label) => src && has(src) ? `<img id="${id}" class="shot" 
 const P = { floor: state("run", /^You have the floor/), reading: state("run", /I can bring them tomorrow\.[^|\/]*Still reading/), moment: state("run", /One moment, please/), about: state("run", /I can bring\s[^|\/]*About to be said/), said: state("run", /I can bring\s[^|\/]*Said/) };
 for (const k of ["ask", "fix", "said"]) need(`assets/cap/mistake-${k}.png`);
 const A = C.meet === "A"; for (const f of A ? ["assets/meet/meet.mp4"] : ["assets/cap/addon-form.png", "assets/cap/addon-floor.png"]) need(f);
-for (const f of ["cut/room-a.mp4", "cut/room-b.mp4", "cut/beam-a.mp4", "cut/beam-b.mp4", "cut/plate.jpg", "cut/take1.mp4", "cut/take2.mp4", "cut/sam.mp4", "rest.jpg"]) need("assets/" + f);
+for (const f of ["cut/room-a.mp4", "cut/room-b.mp4", "cut/beam-a.mp4", "cut/beam-b.mp4", "cut/plate.jpg", "cut/side.jpg", "cut/take1.mp4", "cut/take2.mp4", "cut/sam.mp4", "rest.jpg"]) need("assets/" + f);
 
 // ---- moments shared with the sound
 const T = { fall: r(N.n7[1].a + .45), heardAs: r(N.n7[2].a - .1), ask: r(N.n8[1].a), doubt: r(N.n8[2].a), fix: r(N.n8[3].a + .5), fixed: r(N.n8[4].a + .1),
@@ -67,7 +67,7 @@ const body = `
  <div id="ruleC" class="mark"><span id="thisis">This is</span>${icon("logo")}<b id="word">Turnlight</b></div>
  <div id="ruleD" class="huge">${words("When you sign,")} <span class="amber">${words("the meeting turns to you.")}</span></div></div>
 
-<div id="desk" class="layer"><img class="plate" src="assets/cut/plate.jpg" alt=""><div id="glow"></div></div>
+<div id="desk" class="layer"><img class="plate" id="plC" src="assets/cut/plate.jpg" alt=""><img class="plate" id="plS" src="assets/cut/side.jpg" alt=""><div id="glow"></div></div>
 <div id="stage3" class="layer three">
  <div id="win">${video("t1", "assets/cut/take1.mp4", C.take1.at, C.take1.to - C.take1.from, "", 2)}${video("t2", "assets/cut/take2.mp4", C.take2.at, C.take2.to - C.take2.from + .4, "", 2)}
   <div id="compare"><div class="row"><em>Signed</em><span>They arrived this morning. <mark>I have them here.</mark></span></div><div class="row"><em>Heard</em><span>They arrived this morning.</span></div><p>One sentence was lost. The point still got across.</p></div></div>

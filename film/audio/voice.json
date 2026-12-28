@@ -1,0 +1,252 @@
+{
+ "n1": {
+  "seconds": 4.992,
+  "captions": [
+   {
+    "text": "Sam just gave them the answer, in American Sign Language.",
+    "at": 0.0,
+    "end": 3.56
+   },
+   {
+    "text": "The meeting never noticed.",
+    "at": 3.56,
+    "end": 4.992
+   }
+  ]
+ },
+ "n2": {
+  "seconds": 3.943,
+  "captions": [
+   {
+    "text": "Meeting apps give the floor to whoever makes sound.",
+    "at": 0.0,
+    "end": 2.9
+   },
+   {
+    "text": "Signing makes none.",
+    "at": 2.9,
+    "end": 3.943
+   }
+  ]
+ },
+ "n3": {
+  "seconds": 1.079,
+  "captions": [
+   {
+    "text": "This is Turnlight.",
+    "at": 0.0,
+    "end": 1.079
+   }
+  ]
+ },
+ "n3b": {
+  "seconds": 2.031,
+  "captions": [
+   {
+    "text": "When you sign, the meeting turns to you.",
+    "at": 0.0,
+    "end": 2.031
+   }
+  ]
+ },
+ "n4": {
+  "seconds": 7.93,
+  "captions": [
+   {
+    "text": "The first sound comes before any words are read.",
+    "at": 0.0,
+    "end": 3.18
+   },
+   {
+    "text": "IRIS 5 notices that signing has started,",
+    "at": 3.18,
+    "end": 6.02
+   },
+   {
+    "text": "and that is enough to take the floor.",
+    "at": 6.02,
+    "end": 7.93
+   }
+  ]
+ },
+ "n5": {
+  "seconds": 7.702,
+  "captions": [
+   {
+    "text": "While Sam signs, the words are still changing,",
+    "at": 0.0,
+    "end": 2.68
+   },
+   {
+    "text": "so only Sam sees them.",
+    "at": 2.68,
+    "end": 4.722
+   },
+   {
+    "text": "Turnlight speaks a phrase once it can no longer change.",
+    "at": 4.722,
+    "end": 7.702
+   }
+  ]
+ },
+ "n6": {
+  "seconds": 3.502,
+  "captions": [
+   {
+    "text": "And when Chloe talks into the wait,",
+    "at": 0.0,
+    "end": 1.84
+   },
+   {
+    "text": "it asks her to let Sam finish.",
+    "at": 1.84,
+    "end": 3.502
+   }
+  ]
+ },
+ "n6b": {
+  "seconds": 7.759,
+  "captions": [
+   {
+    "text": "In thirty live readings of each line,",
+    "at": 0.0,
+    "end": 2.22
+   },
+   {
+    "text": "both sentences got across twenty-eight times.",
+    "at": 2.22,
+    "end": 5.18
+   },
+   {
+    "text": "The signer was an avatar, not a person.",
+    "at": 5.18,
+    "end": 7.759
+   }
+  ]
+ },
+ "n7": {
+  "seconds": 4.06,
+  "captions": [
+   {
+    "text": "It can be wrong.",
+    "at": 0.0,
+    "end": 1.02
+   },
+   {
+    "text": "Here it lost one small word,",
+    "at": 1.02,
+    "end": 2.32
+   },
+   {
+    "text": "and the sentence turned around.",
+    "at": 2.32,
+    "end": 4.06
+   }
+  ]
+ },
+ "n8": {
+  "seconds": 8.994,
+  "captions": [
+   {
+    "text": "So you stay in charge.",
+    "at": 0.0,
+    "end": 1.62
+   },
+   {
+    "text": "When two readings disagree,",
+    "at": 1.62,
+    "end": 3.174
+   },
+   {
+    "text": "Turnlight shows you both and asks.",
+    "at": 3.174,
+    "end": 5.574
+   },
+   {
+    "text": "Any time, you can stop a phrase, fix it,",
+    "at": 5.574,
+    "end": 8.04
+   },
+   {
+    "text": "or take it back.",
+    "at": 8.04,
+    "end": 8.994
+   }
+  ]
+ },
+ "n9A": {
+  "seconds": 6.928,
+  "captions": [
+   {
+    "text": "The Chrome add-on does the same in Google Meet.",
+    "at": 0.0,
+    "end": 3.02
+   },
+   {
+    "text": "It works at your microphone,",
+    "at": 3.02,
+    "end": 4.5
+   },
+   {
+    "text": "so nobody else has to install a thing.",
+    "at": 4.5,
+    "end": 6.928
+   }
+  ]
+ },
+ "n9B": {
+  "seconds": 6.565,
+  "captions": [
+   {
+    "text": "The Chrome add-on is built for Google Meet.",
+    "at": 0.0,
+    "end": 2.78
+   },
+   {
+    "text": "It works at your microphone,",
+    "at": 2.78,
+    "end": 4.24
+   },
+   {
+    "text": "so nobody else has to install a thing.",
+    "at": 4.24,
+    "end": 6.565
+   }
+  ]
+ },
+ "n10": {
+  "seconds": 6.113,
+  "captions": [
+   {
+    "text": "It reads A.S.L. only,",
+    "at": 0.0,
+    "end": 1.48
+   },
+   {
+    "text": "it makes mistakes,",
+    "at": 1.48,
+    "end": 2.76
+   },
+   {
+    "text": "and it does not replace an interpreter.",
+    "at": 2.76,
+    "end": 4.98
+   },
+   {
+    "text": "It gets you your turn.",
+    "at": 4.98,
+    "end": 6.113
+   }
+  ]
+ },
+ "n11": {
+  "seconds": 0.833,
+  "captions": [
+   {
+    "text": "Try it now.",
+    "at": 0.0,
+    "end": 0.833
+   }
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 // The edit. Everything is a function of the film's own time, so any second can be drawn on its own.
 const $ = (s) => document.getElementById(s), all = (s) => [...document.querySelectorAll(s)], tl = gsap.timeline({ paused: true });
 const S = C.say, IN = "power3.out", MOVE = "power3.inOut";
-const show = (el, a, b, fade = 0) => { gsap.set(el, { autoAlpha: 0 }); tl.to(el, { autoAlpha: 1, duration: fade || .001 }, a); if (b < C.end) tl.to(el, { autoAlpha: 0, duration: fade || .001 }, b - (fade || .001)); };
+const show = (el, a, b, fade = 0) => { gsap.set(el, { autoAlpha: a > 0 ? 0 : 1 }); if (a > 0) tl.to(el, { autoAlpha: 1, duration: fade || .001 }, a); if (b < C.end) tl.to(el, { autoAlpha: 0, duration: fade || .001 }, b - (fade || .001)); };
 const from = (el, t, v, d = .6, ease = IN, more = {}) => { const to = {}; for (const k in v) to[k] = /scale|opacity/.test(k) ? 1 : 0; tl.fromTo(el, v, { ...to, duration: d, ease, ...more }, t); };
 const take = (t) => (t < 40 ? C.take1.at + t - C.take1.from : C.take2.at + t - C.take2.from);
 
@@ -51,6 +51,8 @@ show("#ruleD", N.n3b[0].a - .05, C.s3 + .1, .1); from("#ruleD .w", N.n3b[0].a, {
 
 // ---- 3 and 7. the real take in its window; the glow behind it goes to whoever has the floor
 show("#desk", C.s3 - .05, C.s8 + .05, .5);
+show("#plS", C.s4 - .2, C.s7 - .1, .5);
+for (const [id, a, b] of [["#plC", C.s3 - .1, C.s4 + .3], ["#plS", C.s4 - .2, C.s7]]) tl.fromTo(id, { scale: 1.03 }, { scale: 1.11, duration: b - a, ease: "none", transformOrigin: id === "#plS" ? "17% 60%" : "50% 40%" }, a);
 show("#stage3", C.s3 - .1, C.s4 + .2, .2); tl.to("#stage3", { autoAlpha: 1, duration: .25 }, C.s7 - .05); tl.to("#stage3", { autoAlpha: 0, duration: .12 }, C.s8 + .2);
 tl.fromTo("#win", { rotationX: 26, y: 190, scale: .86, transformOrigin: "50% 100%" }, { rotationX: 0, y: 0, scale: 1, duration: .95, ease: "power3.out" }, C.s3 - .1);
 tl.fromTo("#win", { rotationY: 0 }, { rotationY: -1.6, duration: 9, ease: "sine.inOut" }, C.s3 + .85); tl.to("#win", { rotationY: 1.2, duration: 8, ease: "sine.inOut" }, C.s3 + 9.85);
@@ -62,8 +64,8 @@ const SPOT = { Ben: [1026, 223], Chloe: [1026, 473], Sam: [545, 348], none: [960
 const glow = (who, t, d = .3) => tl.to("#glow", { x: SPOT[who][0], y: SPOT[who][1], duration: d, ease: MOVE }, t);
 gsap.set("#glow", { x: SPOT.Ben[0], y: SPOT.Ben[1] });
 for (const [t, who] of [[16.2, "Sam"], [20.6, "Chloe"], [22.55, "Sam"], [28.8, "Chloe"]]) glow(who, take(t));
-tl.set("#glow", { x: SPOT.Sam[0], y: SPOT.Sam[1] }, C.s7 - .1); glow("Ben", take(51.65));
-tl.to("#glow", { x: 446, y: 500, duration: .6, ease: MOVE }, C.s4 - .2); tl.to("#glow", { x: 1550, y: 350, duration: .9, ease: MOVE }, C.s6 - .2);
+tl.set("#glow", { x: SPOT.Sam[0], y: SPOT.Sam[1], opacity: 1 }, C.s7 - .1); glow("Ben", take(51.65));
+tl.to("#glow", { x: 446, y: 560, opacity: .55, duration: .6, ease: MOVE }, C.s4 - .2); tl.to("#glow", { x: 1550, y: 350, opacity: .8, duration: .9, ease: MOVE }, C.s6 - .2);
 show("#tag", take(16.35), take(20.0), .15); from("#tag", take(16.35), { scale: .7 }, .4, "back.out(1.7)");
 show("#compare", take(26.15), take(32.35), .2); from("#compare", take(26.15), { y: 60 }, .5); from("#compare p", take(27.3), { opacity: 0, x: -24 }, .4);
 
@@ -88,7 +90,7 @@ tl.fromTo("#wp", { rotationY: 34, x: -170, opacity: 0 }, { rotationY: 6, x: 0, o
 deck([["#wask", 0], ["#wfix", T.fix], ["#wsaid", T.fixed]]);
 tl.fromTo("#wp", { scale: 1 }, { scale: 1.045, duration: .5, ease: MOVE, immediateRender: false }, T.ask);
 from("#wh", C.s5 + .2, { opacity: 0 }, .4); from("#turned .sent:nth-of-type(1)", C.s5 + .25, { y: 34, opacity: 0 }, .5); from("#s2a .w", C.s5 + .5, { y: 34, opacity: 0 }, .45, IN, { stagger: .05 });
-tl.to("#q1", { y: 330, rotation: 38, opacity: 0, duration: .8, ease: "power2.in" }, T.fall); { let k = 1; const gap = { get k() { return k; }, set k(v) { k = v; $("hole").style.gridTemplateColumns = v.toFixed(4) + "fr"; } }; tl.fromTo(gap, { k: 1 }, { k: 0, duration: .5, ease: MOVE }, T.fall + .4); }
+tl.to("#q1", { y: 330, rotation: 38, opacity: 0, duration: .8, ease: "power2.in" }, T.fall); { let k = 1; const gap = { get k() { return k; }, set k(v) { k = v; $("hole").style.gridTemplateColumns = v.toFixed(4) + "fr"; $("hole").style.marginRight = (.22 * v).toFixed(4) + "em"; } }; tl.fromTo(gap, { k: 1 }, { k: 0, duration: .5, ease: MOVE }, T.fall + .4); }
 from("#wh2", T.heardAs, { opacity: 0 }, .4); from("#s2b", T.heardAs, { y: 40, opacity: 0 }, .55); from("#wf1", T.heardAs + .9, { opacity: 0 }, .5); from("#wf2", T.ask + .2, { opacity: 0 }, .5);
 
 // ---- 6. Google Meet
@@ -101,7 +103,7 @@ if ($("mnote")) { from("#mnote", M[0].a + .8, { opacity: 0 }, .5); gsap.set("#mp
 // ---- 8. the end
 show("#endcard", C.s8 - .1, C.end + 1);
 ["#e0", "#e1", "#e2", "#e3"].forEach((id, i) => { const c = N.n10[i], next = N.n10[i + 1]; show(id, c.a - .04, next ? next.a - .04 : S.n11.at - .05, .08); from(id, c.a, { y: 46, scale: .96 }, .45); });
-show("#e4", S.n11.at - .05, C.end + 1, .2); from("#e4 .mark", S.n11.at + .05, { x: 90, opacity: 0 }, .7); from("#e4 .try", S.n11.at + .2, { x: 90, opacity: 0 }, .7); from("#e4 .url", S.n11.at + .3, { x: 90, opacity: 0 }, .7); from("#e4 p", S.n11.at + .45, { opacity: 0 }, .5);
+show("#scrim", S.n11.at - .3, C.end + 1, .6); show("#e4", S.n11.at - .05, C.end + 1, .2); from("#e4 .mark", S.n11.at + .05, { x: 90, opacity: 0 }, .7); from("#e4 .try", S.n11.at + .2, { x: 90, opacity: 0 }, .7); from("#e4 .url", S.n11.at + .3, { x: 90, opacity: 0 }, .7); from("#e4 p", S.n11.at + .45, { opacity: 0 }, .5);
 
 // ---- labels and captions
 for (const [id, a, b] of [["#lb1", .5, C.s2 - .1], ["#lb3", C.s3 + .5, C.s4 - .15], ["#lb4", C.s4 + .2, C.s5 - .1], ["#lb5", C.s5 + .15, C.s6 - .1], ["#lb6", C.s6 + .15, C.s7 - .1], ["#lb7", C.s7 + .2, C.s8 - .2]]) show(id, a, b, .2);

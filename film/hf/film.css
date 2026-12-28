@@ -47,7 +47,7 @@ em{font-style:normal}
 
 /* scenes 3 to 7 */
 .plate{position:absolute;inset:0;width:1920px;height:1080px}
-#glow{position:absolute;left:-800px;top:-800px;width:1600px;height:1600px;background:radial-gradient(closest-side,rgba(255,190,70,.62),rgba(255,176,40,.22) 45%,transparent)}
+#glow{position:absolute;left:-800px;top:-800px;width:1600px;height:1600px;background:radial-gradient(closest-side,rgba(255,190,70,.5),rgba(255,176,40,.17) 45%,transparent)}
 #win{position:absolute;left:210px;top:98px;width:1500px;height:766px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 40px 90px rgba(0,0,0,.55)}
 #win video{position:absolute;inset:0;width:1500px;height:766px;object-fit:cover}
 #compare{position:absolute;left:8px;top:508px;width:960px;height:252px;padding:22px 28px;border-radius:14px;background:#14202e;color:#f3f5f1;font-size:33px;font-weight:600}
@@ -92,8 +92,8 @@ em{font-style:normal}
 #turned{top:-20px}
 #turned h2{margin:0 0 8px}#turned #wh2{margin-top:34px}
 #turned p{margin-top:26px}#turned #wf2{margin-top:14px}
-#s2a .w{margin-right:.22em}#s2a .w.hole{display:inline-grid;grid-template-columns:1fr;margin-right:0}
-#q1{color:#ffb81c;min-width:0;white-space:nowrap;padding-right:.22em}
+#s2a .w{margin-right:.22em}#s2a .w.hole{display:inline-grid;grid-template-columns:1fr}
+#q1{color:#ffb81c;min-width:0;white-space:nowrap}
 .red{color:#ff8a7a}
 .browser{position:absolute;left:110px;top:130px;width:1090px;height:725px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.55)}
 .browser .bar{height:44px;display:flex;align-items:center;gap:9px;padding:0 18px;background:#dfe5ea;color:#14202e;font-size:27px;font-weight:650}
@@ -115,7 +115,7 @@ em{font-style:normal}
 /* the end */
 #endcard{position:absolute;inset:0}
 .lim{top:900px}#e3{top:900px}
-#endcard #scrim{left:0;top:0;width:1920px;height:1080px;background:linear-gradient(90deg,transparent 52%,rgba(5,9,15,.86) 66%)}
+#endcard #scrim{left:0;top:0;width:1920px;height:1080px;background:linear-gradient(90deg,transparent 55%,rgba(5,9,15,.86) 68%)}
 #endcard #e4{left:1130px;top:0;width:750px;height:1000px;display:flex;flex-direction:column;justify-content:center;text-align:left}
 #e4 .mark{justify-content:flex-start;gap:26px}#e4 .mark b{font-size:128px;line-height:1;font-weight:800;letter-spacing:-.045em}#e4 .icon{width:112px;height:112px}
 #e4 .try{margin-top:54px;font-size:40px;font-weight:650;color:#dfe6ec}#e4 .url{margin-top:2px;font-size:67px;font-weight:780;letter-spacing:-.025em;line-height:1.15;color:#ffb81c}

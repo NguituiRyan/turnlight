@@ -5,7 +5,7 @@ import difflib, json, pathlib, re, subprocess, sys
 import numpy as np
 from faster_whisper import WhisperModel
 HERE = pathlib.Path(__file__).parent; M = WhisperModel("small.en", device="cpu", compute_type="int8")
-NUM = {"28": "twenty eight", "30": "thirty", "5": "five", "asl": "a s l", "a.s.l.": "a s l"}
+NUM = {"28": "twenty eight", "30": "thirty", "5": "five", "turnlight": "turn light", "asl": "a s l", "a.s.l.": "a s l"}
 def norm(s): return re.sub(r"[^a-z' ]", " ", " ".join(NUM.get(w.strip(".,?!"), w) for w in s.lower().replace("-", " ").replace("…", " ").split())).split()
 def hear(path, a=0, d=None):
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(max(0, a)), *(["-t", str(d)] if d else []), "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
@@ -38,10 +38,11 @@ else:
     m = match(want, heard); L = [f"{len(m)} of {len(want)} caption words were heard in the finished mix"]; far = 0
     for i, c in enumerate(caps):
         mine = [k for k in range(len(want)) if own[k] == i]; got = [k for k in mine if k in m]
-        if len(got) < len(mine) * .7:                           # the long listen skipped it: listen to this moment on its own
+        k = got[0] if got else 0; early = heard[m[k]][1] - c[0] if got else 9; late = heard[m[got[-1]]][2] - c[1] if got else 9; ok = bool(got) and k == mine[0]
+        bad = len(got) < len(mine) * .7 or (ok and not -.25 < early < .45) or late > .35
+        if bad:                                                 # the long listen skipped it or blurred its start: listen to this moment on its own
             near = hear(HERE / "mix.flac", c[0] - .4, c[1] - c[0] + .8); n = match(norm(c[2]), near)
-            L.append(f"{c[0]:7.2f}  on its own: {len(n)}/{len(mine)} words, from {near[0][1] - min(.4, c[0]):+.2f} s  {c[2]}" if near else f"{c[0]:7.2f}  NOT HEARD  {c[2]}"); far += len(n) < len(mine) * .7; continue
-        k = got[0]; early = heard[m[k]][1] - c[0]; late = heard[m[got[-1]]][2] - c[1]; ok = k == mine[0]
-        bad = (ok and not -.25 < early < .45) or late > .35; far += bad
-        L.append(f"{c[0]:7.2f}  first word {early:+.2f} s{'' if ok else ' (not the first)'}, last word ends {late:+.2f} s, {len(got)}/{len(mine)} words{'  <-- LOOK' if bad else ''}  {c[2]}")
+            far += len(n) < len(mine) * .7 or not -.3 < near[0][1] - min(.4, c[0]) < .5 if near else 1
+            L.append(f"{c[0]:7.2f}  on its own: {len(n)}/{len(mine)} words, from {near[0][1] - min(.4, c[0]):+.2f} s  {c[2]}" if near else f"{c[0]:7.2f}  NOT HEARD  {c[2]}"); continue
+        L.append(f"{c[0]:7.2f}  first word {early:+.2f} s{'' if ok else ' (not the first)'}, last word ends {late:+.2f} s, {len(got)}/{len(mine)} words  {c[2]}")
     L.append(f"{far} captions to look at"); (HERE / "listen-report.txt").write_text("\n".join(L) + "\n", encoding="utf8"); print("\n".join(L))
