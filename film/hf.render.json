@@ -1,6 +1,6 @@
 {"project": "film/hf", "fps": 30, "parts": 5, "crf": 20, "audio": "film/audio/mix.flac", "name": "turnlight", "hyperframes": "0.10.60",
  "assets": [
-  {"run": 52240526828, "artifact": "sound", "to": "film"},
+  {"run": 52247385411, "artifact": "sound", "to": "film"},
   {"run": 52240546770, "artifact": "captures", "to": "film/hf/assets/cap"},
   {"run": 52243700365, "artifact": "clip-sweep", "to": "film/hf/assets/3d"},
   {"run": 52243700365, "artifact": "clip-held", "to": "film/hf/assets/3d"}
