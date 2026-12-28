@@ -59,6 +59,7 @@ tl.fromTo("#win", { rotationX: 26, y: 190, scale: .86, transformOrigin: "50% 100
 tl.fromTo("#win", { rotationY: 0 }, { rotationY: -1.6, duration: 9, ease: "sine.inOut" }, C.s3 + .85); tl.to("#win", { rotationY: 1.2, duration: 8, ease: "sine.inOut" }, C.s3 + 9.85);
 tl.to("#win", { rotationX: 14, y: -60, scale: .94, duration: .45, ease: "power2.in" }, C.s4 - .28);
 tl.fromTo("#win", { rotationX: 0, rotationY: 1.2, y: 120, scale: .92 }, { rotationX: 0, rotationY: -1.2, y: 0, scale: 1, duration: .8, ease: IN, immediateRender: false }, C.s7 - .1);
+tl.fromTo("#win", { scale: 1, rotationY: -1.2 }, { scale: 1.02, rotationY: .8, duration: C.s8 - .44 - (C.s7 + .72), ease: "sine.inOut", immediateRender: false }, C.s7 + .72);      // the real pauses stay, but the camera never stops
 // the page closes round Sam's picture, and that picture lands on Sam's screen in the room
 tl.fromTo("#win", { clipPath: "inset(0px 0px 0px 0px round 20px)" }, { clipPath: "inset(15px 849px 279px 18px round 2px)", x: 385.8, y: 206.6, scale: .9273, rotationY: 0, duration: .62, ease: MOVE, immediateRender: false }, C.s8 - .42);
 const SPOT = { Ben: [1026, 223], Chloe: [1026, 473], Sam: [545, 348], none: [960, 480] };
@@ -97,6 +98,7 @@ from("#wh2", T.heardAs, { opacity: 0 }, .4); from("#s2b", T.heardAs, { y: 40, op
 
 // ---- 6. Google Meet
 show("#meet", C.s6 - .05, C.s7 + .1, .2); tl.fromTo("#mb", { rotationY: -24, x: 150, opacity: 0 }, { rotationY: 5, x: 0, opacity: 1, duration: .9, ease: IN }, C.s6);
+tl.fromTo("#mb", { rotationY: 5, scale: 1 }, { rotationY: .5, scale: 1.015, duration: C.s7 - C.s6 - .85, ease: "sine.inOut", immediateRender: false }, C.s6 + .92);
 const M = N[C.n9]; ["#c0", "#c1", "#c2", "#c3"].forEach((id, i) => from(id, C.s6 + .35 + i * .16, { x: 70, opacity: 0 }, .5));
 gsap.set("#pulse", { opacity: 0 }); [0, 174, 348].forEach((y, i) => { const t = M[1].a + i * .55; tl.fromTo("#pulse", { y, opacity: 1, scaleY: 0, transformOrigin: "50% 0" }, { scaleY: 1, duration: .4, ease: "power2.inOut", immediateRender: false }, t); });
 if ($("mnote")) { from("#mnote", M[0].a + .8, { opacity: 0 }, .5); gsap.set("#mpic", { opacity: 0 }); tl.to("#mpic", { opacity: 1, duration: .2 }, M[1].a - .1); tl.to("#mform", { opacity: 0, duration: .2 }, M[1].a - .1);
