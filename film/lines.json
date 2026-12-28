@@ -1,0 +1,20 @@
+{
+ "voice": "af_heart",
+ "speed": 0.98,
+ "meet": "B",
+ "lines": {
+  "n1": {"text": "Sam just gave them the answer, in American Sign Language. | The meeting never noticed.", "est": 5.2},
+  "n2": {"text": "Meeting apps give the floor to whoever makes sound. | Signing makes none.", "est": 4.9},
+  "n3": {"text": "This is Turnlight. | When you sign, the meeting turns to you.", "est": 4.2},
+  "n4": {"text": "The first sound comes before any words are read. | IRIS 5 notices that signing has started, | and that is enough to take the floor.", "say": "The first sound comes before any words are read. Iris five notices that signing has started, and that is enough to take the floor.", "est": 7.9},
+  "n5": {"text": "While Sam signs, the words are still changing, | so only Sam sees them. | Turnlight speaks a phrase once it can no longer change.", "est": 7.6},
+  "n6": {"text": "And when Chloe talks into the wait, | it asks her to let Sam finish.", "est": 4.1},
+  "n6b": {"text": "In thirty live readings of each line, | both sentences got across twenty-eight times. | The signer was an avatar, not a person.", "est": 7.0},
+  "n7": {"text": "It can be wrong. | Here it lost one small word, | and the sentence turned around.", "est": 5.0},
+  "n8": {"text": "So you stay in charge. | When two readings disagree, | Turnlight shows you both and asks. | Any time, you can stop a phrase, fix it, | or take it back.", "est": 9.4},
+  "n9A": {"text": "The Chrome add-on does the same in Google Meet. | It works at your microphone, | so nobody else has to install a thing.", "est": 6.8},
+  "n9B": {"text": "The Chrome add-on is built for Google Meet. | It works at your microphone, | so nobody else has to install a thing.", "est": 6.6},
+  "n10": {"text": "It reads A.S.L. only, | it makes mistakes, | and it does not replace an interpreter. | It gets you your turn.", "say": "It reads A S L only, it makes mistakes, and it does not replace an interpreter. It gets you your turn.", "est": 7.6},
+  "n11": {"text": "Try it now.", "est": 1.0}
+ }
+}

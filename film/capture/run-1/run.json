@@ -1,0 +1,254 @@
+{
+ "source": "sign-speak",
+ "when": "2026-12-23T08:14:27.314Z",
+ "name": "Sam",
+ "lines": [
+  [
+   {
+    "at": 1000,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_46b281b023964efabf247d667cdc2e75",
+     "state": "signing",
+     "type": "sign_activity_detection.activity"
+    }
+   },
+   {
+    "at": 5252,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_e012512a71244484b6ebfefbc9234c66",
+     "state": "idle",
+     "type": "sign_activity_detection.activity"
+    }
+   },
+   {
+    "at": 7224,
+    "event": {
+     "client_event_id": null,
+     "confidence": 0.997004495503373,
+     "event_id": "evt_ef29b08e017b49ffba893874ff1c011e",
+     "item_id": "item_af981089cbe94a849958bf121674aef3",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 4.133,
+       "id": "seg_4cc1f305c66647a9a28b1fea6c8388b2",
+       "start": 0,
+       "status": "final",
+       "text": "They arrived this morning."
+      }
+     ],
+     "text": "They arrived this morning.",
+     "type": "slr.transcript.done"
+    }
+   },
+   {
+    "at": 7251,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_50cc8f80b58c4786b8e9933cadd46130",
+     "type": "usage.update",
+     "usage": {
+      "input_seconds": 4.967
+     }
+    }
+   }
+  ],
+  [
+   {
+    "at": 2024,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_26916eb36c8b4e76b222fe46ff290796",
+     "state": "signing",
+     "type": "sign_activity_detection.activity"
+    }
+   },
+   {
+    "at": 6830,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_78af009f1db3461893d9a74dcf8aafd9",
+     "item_id": "item_877c091e7f0644749ae72e8bb484325e",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 3.4,
+       "id": "seg_fe4711bf4c7049dfa4e08960bb647d57",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can do this."
+      }
+     ],
+     "text": "I can do this.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 6834,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_0339d78108ae4c689b265479146b54dd",
+     "item_id": "item_877c091e7f0644749ae72e8bb484325e",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 3.967,
+       "id": "seg_1e89bf84c29c4f17872629f1668022ac",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 6836,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_e4ce31bd541c4acc85b98bd0597109d3",
+     "item_id": "item_877c091e7f0644749ae72e8bb484325e",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 3.967,
+       "id": "seg_1e89bf84c29c4f17872629f1668022ac",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 6836,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_7dabe6bc1efd41eb9e6c030c156ee6ec",
+     "item_id": "item_877c091e7f0644749ae72e8bb484325e",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 5.2,
+       "id": "seg_f8de379818c4472d9007be2996eec596",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 7241,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_e2797fea4f224aed89f17fc414106bcf",
+     "item_id": "item_877c091e7f0644749ae72e8bb484325e",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 5.6,
+       "id": "seg_7248206a026741409dc55f9e38e789ee",
+       "start": 0,
+       "status": "tentative",
+       "text": "I can bring them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 7915,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_33d0da0813004515b13ee2993f2ded45",
+     "item_id": "item_877c091e7f0644749ae72e8bb484325e",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 2.533,
+       "id": "seg_c6b26ae15d294759b4a73938bfd1b7c1",
+       "start": 0,
+       "status": "final",
+       "text": "I can bring"
+      },
+      {
+       "end": 5.967,
+       "id": "seg_99bef98b445045719e9eff39c0c5a3f7",
+       "start": 2.533,
+       "status": "tentative",
+       "text": "them tomorrow."
+      }
+     ],
+     "text": "I can bring them tomorrow.",
+     "type": "slr.transcript.delta"
+    }
+   },
+   {
+    "at": 8186,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_6d07b2c185e848188599e35d14c0fe9a",
+     "state": "idle",
+     "type": "sign_activity_detection.activity"
+    }
+   },
+   {
+    "at": 9868,
+    "event": {
+     "client_event_id": null,
+     "confidence": 0.9980019986673331,
+     "event_id": "evt_4f7d0a266d9b44e79e6582ee83bed9f1",
+     "item_id": "item_877c091e7f0644749ae72e8bb484325e",
+     "model": "iris.5.view",
+     "segments": [
+      {
+       "end": 2.533,
+       "id": "seg_c6b26ae15d294759b4a73938bfd1b7c1",
+       "start": 0,
+       "status": "final",
+       "text": "I can bring"
+      },
+      {
+       "end": 6.867,
+       "id": "seg_558e0bd7a4b54949946d191a50c664f8",
+       "start": 2.533,
+       "status": "final",
+       "text": "them tomorrow. Who's free to help me put them up?"
+      }
+     ],
+     "text": "I can bring them tomorrow. Who's free to help me put them up?",
+     "type": "slr.transcript.done"
+    }
+   },
+   {
+    "at": 9882,
+    "event": {
+     "client_event_id": null,
+     "event_id": "evt_f6fbfa98cda14651b7bad727ef3d1ec2",
+     "type": "usage.update",
+     "usage": {
+      "input_seconds": 12.667
+     }
+    }
+   }
+  ]
+ ],
+ "speech": {
+  "Sam is signing.": "/recording/1.mp3",
+  "Sam is signing. You will hear an AI translation. It can make mistakes.": "/recording/2.mp3",
+  "Correction. Please ignore that last part.": "/recording/3.mp3",
+  "One moment, please. Sam hasn't finished.": "/recording/4.mp3",
+  "They arrived this morning.": "/recording/5.mp3",
+  "I can bring": "/recording/6.mp3",
+  "them tomorrow. Who's free to help me put them up?": "/recording/7.mp3"
+ }
+}

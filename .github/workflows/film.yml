@@ -1,0 +1,198 @@
+# Makes Turnlight's demo film on GitHub's own machines. Started by hand, one step at a time, never by a push:
+#   gh workflow run film.yml --ref film -f step=sound
+# Limits we keep: 5 jobs at a time, one run at a time, 10 runner-hours for the whole film. No keys are used in any step.
+name: Film
+run-name: "Film: ${{ inputs.step }} ${{ inputs.scenes }} ${{ inputs.only }}"
+on:
+  workflow_dispatch:
+    inputs:
+      step: { description: "sound, capture, blender or render", required: true, type: choice, options: [sound, capture, blender, render] }
+      scenes: { description: "blender: which scenes", default: "check" }
+      only: { description: "render: parts to make again, e.g. 1,3 (needs reuse)", default: "" }
+      reuse: { description: "render: the run the other parts come from", default: "" }
+      note: { description: "why", default: "" }
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: film
+  cancel-in-progress: false
+jobs:
+  sound:
+    if: inputs.step == 'sound'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: bash film/tools/ffmpeg.sh && pip install -q numpy scipy soundfile pyloudnorm kokoro-onnx
+      - uses: actions/cache@v4
+        with: { path: ~/kokoro, key: kokoro-v1.0 }
+      - name: The open Kokoro-82M voice model, checked against the copy we know
+        run: |
+          mkdir -p ~/kokoro && cd ~/kokoro; B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          [ -f m.onnx ] || curl -fsSL --retry 3 -o m.onnx $B/kokoro-v1.0.onnx; [ -f v.bin ] || curl -fsSL --retry 3 -o v.bin $B/voices-v1.0.bin
+          echo "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5  m.onnx" | sha256sum -c
+          echo "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  v.bin" | sha256sum -c
+      - run: python film/audio/voice.py ~/kokoro/m.onnx ~/kokoro/v.bin
+      - run: node film/clock.mjs && node film/hf/build.mjs && python film/audio/mix.py
+      - uses: actions/upload-artifact@v4
+        with: { name: sound, path: "film/audio/voice.json\nfilm/audio/mix.flac\nfilm/audio/mix-report.txt\nfilm/clock.json\nfilm/cues.json\nfilm/turnlight.srt", retention-days: 14 }
+  capture:
+    if: inputs.step == 'capture'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: cd app && npm ci --no-audit --no-fund && npx playwright-core install --with-deps chromium
+      - name: The real page, at three times normal size
+        run: |
+          cp film/capture/shots.ts app/tests/e2e/filmshots.ts; python3 film/capture/patch_addon.py app/tests/e2e/addon.ts "$PWD/cap"; mkdir -p cap
+          cd app && node tests/e2e/filmshots.ts ../film/capture/run-1 ../cap
+      - name: The add-on on the stand-in meeting page
+        if: always()
+        run: cd app && node tests/e2e/addon.ts || true
+      - run: ls -l cap
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures, path: cap, retention-days: 14 }
+  plan:
+    if: inputs.step == 'blender' || inputs.step == 'render'
+    runs-on: ubuntu-24.04
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+      scenes: ${{ steps.p.outputs.scenes }}
+      cfg: ${{ steps.p.outputs.cfg }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: { STEP: "${{ inputs.step }}", SCENES: "${{ inputs.scenes }}", ONLY: "${{ inputs.only }}", REUSE: "${{ inputs.reuse }}" }
+        run: |
+          if [ "$STEP" = blender ]; then python3 film/tools/plan.py blender film/stage.blender.json >> "$GITHUB_OUTPUT"
+          else python3 film/tools/with_inputs.py && python3 film/tools/plan.py hf /tmp/render.json >> "$GITHUB_OUTPUT"; fi
+          cut -c1-600 "$GITHUB_OUTPUT"
+  blender:                                   # downloads Blender once, checks it, and keeps it for the others
+    needs: plan
+    if: inputs.step == 'blender'
+    runs-on: ubuntu-24.04
+    steps:
+      - id: c
+        uses: actions/cache@v4
+        with: { path: ~/blender, key: "blender-${{ fromJSON(needs.plan.outputs.cfg).blender }}-linux-x64", lookup-only: true }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          V=${{ fromJSON(needs.plan.outputs.cfg).blender }}; F=blender-$V-linux-x64.tar.xz
+          for M in https://mirrors.dotsrc.org/blender https://ftp.nluug.nl/pub/graphics/blender https://mirror.clarkson.edu/blender; do
+            curl -fsSL --retry 3 -o "$F" "$M/release/Blender${V%.*}/$F" && break
+          done
+          echo "${{ fromJSON(needs.plan.outputs.cfg).sha256 }}  $F" | sha256sum -c -
+          mkdir -p ~/blender && tar -xJf "$F" --strip-components=1 -C ~/blender && rm "$F"
+  frames:
+    needs: [plan, blender]
+    name: ${{ matrix.part.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: { part: "${{ fromJSON(needs.plan.outputs.parts) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: ~/blender, key: "blender-${{ fromJSON(needs.plan.outputs.cfg).blender }}-linux-x64", fail-on-cache-miss: true }
+      - run: bash film/tools/apt.sh libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+      - env: { PART: "${{ toJSON(matrix.part) }}" }
+        run: python3 film/tools/run_blender.py | grep -v -E "^(Fra|Saved| Time)" ; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.part.scene }}-${{ matrix.part.k }}", path: frames, compression-level: 0, retention-days: 2 }
+  clip:
+    needs: [plan, frames]
+    name: clip-${{ matrix.scene.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: { scene: "${{ fromJSON(needs.plan.outputs.scenes) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash film/tools/ffmpeg.sh
+      - uses: actions/download-artifact@v4
+        with: { pattern: "frames-${{ matrix.scene.name }}-[0-9][0-9]", path: frames, merge-multiple: true }
+      - env: { SCENE: "${{ toJSON(matrix.scene) }}" }
+        run: python3 film/tools/join_blender.py
+      - uses: actions/upload-artifact@v4
+        with: { name: "clip-${{ matrix.scene.name }}", path: out/*, compression-level: 0, retention-days: 14 }
+  prep:                                      # turns the 3D frames and take 1 into the clips the film plays
+    needs: plan
+    if: inputs.step == 'render'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: { CFG: "${{ needs.plan.outputs.cfg }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash film/tools/ffmpeg.sh numpy pillow
+      - run: python3 film/tools/fetch_assets.py "$CFG"
+      - run: python3 film/hf/prep.py
+      - run: node film/clock.mjs && node film/hf/build.mjs --strict && node film/hf/check.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: prepped, path: film/hf, compression-level: 0, retention-days: 3 }
+  part:
+    needs: [plan, prep]
+    name: part-${{ matrix.part.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: { part: "${{ fromJSON(needs.plan.outputs.parts) }}" }
+    env: { HYPERFRAMES_NO_TELEMETRY: "1", HF: "${{ fromJSON(needs.plan.outputs.cfg).hyperframes }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: "~/.npm\n~/.cache/hyperframes\n~/.cache/puppeteer", key: "hf-${{ fromJSON(needs.plan.outputs.cfg).hyperframes }}-v1" }
+      - run: bash film/tools/ffmpeg.sh && npx --yes hyperframes@$HF browser ensure
+      - uses: actions/download-artifact@v4
+        with: { name: prepped, path: film/hf }
+      - if: matrix.part.i == 0
+        run: npx --yes hyperframes@$HF lint film/hf
+      - run: |
+          npx --yes hyperframes@$HF render film/hf --start ${{ matrix.part.start }} --end ${{ matrix.part.end }} --fps 30 --crf ${{ fromJSON(needs.plan.outputs.cfg).crf }} \
+            --workers 3 --no-browser-gpu --video-frame-format png --player-ready-timeout 180000 --protocol-timeout 900000 -o "part-${{ matrix.part.id }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with: { name: "hfpart-${{ matrix.part.id }}", path: "part-${{ matrix.part.id }}.mp4", compression-level: 0, retention-days: 3 }
+  join:
+    needs: [plan, prep, part]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env: { CFG: "${{ needs.plan.outputs.cfg }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash film/tools/ffmpeg.sh
+      - uses: actions/download-artifact@v4
+        with: { pattern: "hfpart-*", path: parts, merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: prepped, path: film/hf }
+      - run: python3 film/tools/fetch_assets.py "$CFG" && bash film/tools/join_hf.sh "$CFG"      # the first part brings the sound mix
+      - name: Thumbnail
+        continue-on-error: true
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --allow-file-access-from-files --virtual-time-budget=5000 --window-size=1280,900 --screenshot=/tmp/t.png "file://$PWD/film/hf/thumbnail.html"
+          ffmpeg -y -loglevel error -i /tmp/t.png -vf crop=1280:720:0:0 look/thumbnail.png
+      - uses: actions/upload-artifact@v4
+        with: { name: look, path: look/*, compression-level: 0, retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: out/*, compression-level: 0, retention-days: 14 }
+      - name: The upload copy, 1080p, under 9.8 MB
+        continue-on-error: true
+        run: mkdir -p small && timeout 1080 bash film/tools/small_av1.sh "$(ls out/*.mp4 | head -1)" small/turnlight-1080p-av1.mp4 900 "12 40 80"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: small, path: small, compression-level: 0, retention-days: 14 }

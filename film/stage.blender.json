@@ -1,0 +1,9 @@
+{
+ "engine": "CYCLES",
+ "jobs": 4,
+ "scenes": [
+  {"name": "check", "file": "film/blender/stage.py", "stills": [1, 13, 25, 60], "width": 960, "height": 540, "samples": 16, "jobs": 1},
+  {"name": "sweep", "file": "film/blender/stage.py", "frames": [1, 49], "width": 1440, "height": 810, "samples": 24, "jobs": 5},
+  {"name": "held", "file": "film/blender/stage.py", "stills": [1, 25, 49, 60], "width": 1920, "height": 1080, "samples": 64}
+ ]
+}

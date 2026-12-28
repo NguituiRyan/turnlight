@@ -1,0 +1,15 @@
+node_modules/
+.env*
+*.log
+__pycache__/
+/out/
+/frames/
+/dl/
+/app/
+film/audio/*.wav
+film/audio/voice/
+film/hf/assets/3d/
+film/hf/assets/cut/
+film/audio/mix.flac
+film/hf/index.html
+film/hf/assets/cap/
