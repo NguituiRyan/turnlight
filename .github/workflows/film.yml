@@ -1,0 +1,17 @@
+# Turnlight's demo film is made on the `film` branch: https://github.com/NguituiRyan/turnlight/tree/film
+# This copy is only here because GitHub starts a workflow by hand when its name is known on main. Start it with --ref film.
+name: Film
+on:
+  workflow_dispatch:
+    inputs:
+      step: { description: "sound, capture, blender or render", required: true, type: choice, options: [sound, capture, blender, render] }
+      scenes: { description: "blender: which scenes", default: "check" }
+      only: { description: "render: parts to make again, e.g. 1,3 (needs reuse)", default: "" }
+      reuse: { description: "render: the run the other parts come from", default: "" }
+      note: { description: "why", default: "" }
+permissions: {}
+jobs:
+  elsewhere:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "Start this with --ref film." && exit 1
