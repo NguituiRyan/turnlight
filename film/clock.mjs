@@ -13,7 +13,7 @@ const meeting = [["ben-1", "Ben", .5, 5.352], ["chloe-1", "Chloe", 5.98, 2.592],
 const sign = 9.35;                                          // Sam starts signing, 3.525 s, under Ben's second line
 let t = at("n1", 18.3);
 // 2. The rule, and the turn
-const s2 = r(t + .35); t = at("n2", s2 + .1); t = at("n3", t + .6);
+const s2 = r(t + .35); t = at("n2", s2 + .1); t = at("n3", t + .6); t = at("n3b", t + .6);
 const swing = r(say.n3.at - .1);                            // the lamp leaves for Sam as the name is said
 // 3. Take 1, not cut: from Ben's "Then I think we move it to March" to the end of Chloe's "So we keep the February date"
 const s3 = r(t + .75), take1 = { at: s3, from: 14.7, to: 32.7 };
@@ -27,14 +27,14 @@ const s6 = r(t + .8); t = at(n9, s6 + .45);
 const s7 = r(t + .9), take2 = { at: s7, from: 42.35, to: 53.75 };
 // 8. The end
 const s8 = r(s7 + take2.to - take2.from); t = at("n10", s8 + .5); t = at("n11", t + .45);
-const end = Math.ceil((t + 2.9) * 30) / 30;
+const end = Math.ceil((t + 3.6) * 30) / 30;
 
 // Where the lamp points: u = -1 Ben, 0 Sam, 1 Chloe; on = how bright. Each cue is reached after "d" seconds.
-const lamp = [{ t: 0, u: -1, on: 0, d: 0 }, { t: .22, u: -1, on: 1, d: .1 }, { t: 5.72, u: 1, d: .5 }, { t: 8.5, u: -1, d: .52 },
+const lamp = [{ t: 0, u: -1, on: .5, d: 0 }, { t: .1, u: -1, on: 1, d: .12 }, { t: 5.72, u: 1, d: .5 }, { t: 8.5, u: -1, d: .52 },
   { t: say.n1.at - .15, on: .3, d: .5 }, { t: s2, on: 1, d: .3 }, { t: say.n2.end - 1.35, u: 1, d: .8 }, { t: say.n2.end + .1, on: .12, d: .35 },
   { t: swing, u: 0, d: .95 }, { t: swing + .1, on: 1, d: .5 }, { t: s8 - .5, u: 0, on: 1, d: 0 }].map(c => ({ ...c, t: r(c.t) }));
 
 const cuts = [0, s2, s3, s4, s5, s6, s7, s8, end];
-fs.writeFileSync(path.join(H, "clock.json"), JSON.stringify({ measured: Object.keys(measured).length > 0, meet: L.meet, n9, end: r(end), s2, s3, s4, s5, s6, s7, s8, sign, swing, sign2: r(swing - .3), take1, take2, meeting, say, lamp, cuts }, null, 1) + "\n");
+fs.writeFileSync(path.join(H, "clock.json"), JSON.stringify({ measured: Object.keys(measured).length > 0, meet: L.meet, n9, end: r(end), s2, s3, s4, s5, s6, s7, s8, sign, swing, sign2: r(swing + .1), take1, take2, meeting, say, lamp, cuts }, null, 1) + "\n");
 console.log(`${Object.keys(measured).length ? "measured" : "ESTIMATED"} narration, film ${end.toFixed(2)} s, cuts ${cuts.map(x => x.toFixed(1)).join(" ")}`);
 if (end > 175) throw new Error("Over 2:55. The contest allows 3:00.");

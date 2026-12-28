@@ -11,7 +11,7 @@ const NAMES = ["Ben", "Chloe", "Turnlight", "Sam, by Turnlight"], caps = [];
 const spread = (parts, a, b) => { const n = parts.map(p => p.length + 6), all = n.reduce((x, y) => x + y); let t = a; return parts.map((text, i) => ({ text, a: r(t), b: r(t += (b - a) * n[i] / all) })); };
 const narr = id => (measured[id]?.captions?.map(c => ({ text: c.text, a: r(S[id].at + c.at), b: r(S[id].at + c.end) })) ?? spread(L.lines[id].text.split("|").map(x => x.trim()), S[id].at, S[id].end));
 const N = Object.fromEntries(Object.keys(S).map(id => [id, narr(id)]));
-const BIG = new Set(["n2", "n3", "n10", "n11"]);              // these lines are the picture itself, in large type
+const BIG = new Set(["n2", "n3", "n3b", "n10", "n11"]);              // these lines are the picture itself, in large type
 for (const id in N) for (const c of N[id]) caps.push({ ...c, who: "", big: BIG.has(id) });
 const talk = { "ben-1": ["So, the open day. The print shop is two weeks behind,", "and we still have no posters."], "chloe-1": ["Right. Without posters nobody will know about it."],
   "ben-2": ["Then I think we move it to March.", "It's a pain, but I don't see another way."], "ben-3": ["Nobody has said anything, so that's decided.", "I'll tell everyone tonight."] };
@@ -47,7 +47,7 @@ const video = (id, src, at, d, extra = "", track = 1) => `<video id="${id}" clas
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const words = (s, cls = "") => s.split(" ").map(w => `<span class="w ${cls}">${esc(w)}</span>`).join(" ");
 const icon = (id = "") => `<svg ${id && `id="${id}"`} class="icon" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#14202e"/><rect x="11" y="16" width="42" height="32" rx="7" fill="none" stroke="#ffb81c" stroke-width="7"/></svg>`;
-const person = (n, i) => `<div class="pane" id="p${n}"><div class="face"><div class="disc ${n}">${i}</div></div><div class="shade"></div><div class="name">${n}</div><div class="bars" id="b${n}">${"<i></i>".repeat(15)}</div><div class="rim"></div></div>`;
+const person = (n, i) => `<div class="pane" id="p${n}"><div class="glass"><div class="face"><div class="disc ${n}">${i}</div></div><div class="shade"></div></div><div class="name">${n}</div><div class="bars" id="b${n}">${"<i></i>".repeat(15)}</div><div class="rim"></div></div>`;
 const dots = id => `<div class="dots" id="${id}">${Array.from({ length: 30 }, (_, i) => `<i class="${i < 28 ? "yes" : "no"}"></i>`).join("")}</div>`;
 
 const body = `
@@ -56,7 +56,7 @@ const body = `
   ${video("roomA", "assets/cut/room-a.mp4", 0, C.s3 + .9, "", 0)}
   ${video("roomB", "assets/cut/room-b.mp4", C.s8 - .5, C.end - C.s8 + .5, "", 0)}
   ${person("Ben", "B")}${person("Chloe", "C")}
-  <div class="pane" id="pSam"><div class="face paper"><img src="assets/rest.jpg" alt=""><div id="signs">${video("sam1", "assets/cut/sam.mp4", C.sign, 3.5)}</div><div id="signs2">${video("sam2", "assets/cut/sam.mp4", C.sign2, 3.5)}</div></div><div class="shade"></div><div class="name">Sam</div><div class="bars" id="bSam">${"<i></i>".repeat(15)}</div><div class="rim"></div></div>
+  <div class="pane" id="pSam"><div class="glass"><div class="face paper"><img src="assets/rest.jpg" alt=""><div id="signs">${video("sam1", "assets/cut/sam.mp4", C.sign, 3.5)}</div><div id="signs2">${video("sam2", "assets/cut/sam.mp4", C.sign2, 3.5)}</div></div><div class="shade"></div></div><div class="name">Sam</div><div class="bars" id="bSam">${"<i></i>".repeat(15)}</div><div class="rim"></div></div>
  <div id="air">${video("beamA", "assets/cut/beam-a.mp4", 0, C.s3 + .9, "", 3)}${video("beamB", "assets/cut/beam-b.mp4", C.s8 - .5, C.end - C.s8 + .5, "", 3)}</div>
  </div>
  <div id="unheard"><div class="small">Signed, without a sound</div><div class="line">They arrived this morning.</div><div class="line">I have them here.</div></div>
@@ -69,9 +69,9 @@ const body = `
 
 <div id="desk" class="layer"><img class="plate" src="assets/cut/plate.jpg" alt=""><div id="glow"></div></div>
 <div id="stage3" class="layer three">
- <div id="win">${video("t1", "assets/cut/take1.mp4", C.take1.at, C.take1.to - C.take1.from, "", 2)}${video("t2", "assets/cut/take2.mp4", C.take2.at, C.take2.to - C.take2.from, "", 2)}
+ <div id="win">${video("t1", "assets/cut/take1.mp4", C.take1.at, C.take1.to - C.take1.from, "", 2)}${video("t2", "assets/cut/take2.mp4", C.take2.at, C.take2.to - C.take2.from + .4, "", 2)}
   <div id="compare"><div class="row"><em>Signed</em><span>They arrived this morning. <mark>I have them here.</mark></span></div><div class="row"><em>Heard</em><span>They arrived this morning.</span></div><p>One sentence was lost. The point still got across.</p></div></div>
- <div id="tag" class="tag"><b>0.3 s</b> after signing was noticed</div>
+ <div id="tag" class="tag"><b>0.3 s</b>after signing<br>was noticed</div>
 </div>
 
 <div id="how" class="layer three">
@@ -85,26 +85,26 @@ const body = `
   <div class="who" id="eyes"><i class="lock"></i>Only Sam sees this</div><div class="who amber" id="ears"><i class="wave"></i>Now the meeting hears it</div></div>
  <div class="side" id="wait"><h2>Chloe starts talking before the words are ready</h2><div class="say chloe" id="w1"><em>Chloe</em>March is busy for everyone, but okay. If there's …</div><div class="say light" id="w2"><em>Turnlight</em>One moment, please. Sam hasn't finished.</div></div>
  <div class="side" id="count"><h2>30 live readings of each sample line</h2>
-  <div class="num"><b class="amber">28 of 30</b><span>They arrived this morning. I have them here.</span></div>${dots("dotsA")}
-  <div class="num"><b class="amber">28 of 30</b><span>I can bring them tomorrow. Who is free to help me put them up?</span></div>${dots("dotsB")}<p>Both sentences got across. Real API, 23 December, signed by Sign-Speak's avatar.</p></div>
+  <div class="num"><b class="amber">28 of 30</b><span>They arrived this morning.<br>I have them here.</span></div>${dots("dotsA")}
+  <div class="num"><b class="amber">28 of 30</b><span>I can bring them tomorrow.<br>Who is free to help me put them up?</span></div>${dots("dotsB")}<p>Both sentences got across. Real API, 23 December.<br>Signed by <span class="one">Sign-Speak's</span> avatar.</p></div>
 </div>
 
 <div id="wrong" class="layer three">
  <div class="card" id="wp">${["ask", "fix", "said"].map(k => pic("w" + k, `assets/cap/mistake-${k}.png`, "panel: mistake, " + k)).join("")}</div>
- <div class="side" id="turned"><h2 id="wh">Signed</h2><div class="sent">They arrived this morning.</div><div class="sent" id="s2a">${["We", "don't", "need", "to", "change", "the", "date."].map((w, i) => `<span class="w" id="q${i}">${w}</span>`).join(" ")}</div>
+ <div class="side" id="turned"><h2 id="wh">Signed</h2><div class="sent">They arrived this morning.</div><div class="sent" id="s2a">${["We", "don't", "need", "to", "change", "the", "date."].map((w, i) => i === 1 ? `<span class="w hole" id="hole"><span id="q1">${w}</span></span>` : `<span class="w" id="q${i}">${w}</span>`).join("")}</div>
   <h2 id="wh2">IRIS 5 read</h2><div class="sent" id="s2b">They arrived this morning, <span class="red">so we need to change the date.</span></div>
   <p id="wf1">The “not” was lost in 5 of 19 live readings of this sentence.</p><p id="wf2">That day the wrong sentence was spoken, so we built this check. It would have stopped 2 of the 4 wrong readings we had logged in full.</p></div>
 </div>
 
 <div id="meet" class="layer three">
- <div class="browser" id="mb"><div class="bar"><i></i><i></i><i></i><span>${A ? "Google Meet, seen from the second device" : "Stand-in meeting, drawn for this film"}</span></div><div class="view">${A ? video("mv", "assets/meet/meet.mp4", C.s6, C.s7 - C.s6, "", 2) : `<div class="tile sam"><img src="assets/rest.jpg" alt=""><span>Sam</span></div><div class="tile ben"><div class="disc Ben">B</div><span>Ben</span></div><div class="tile chloe"><div class="disc Chloe">C</div><span>Chloe</span></div>${pic("mform", "assets/cap/addon-form.png", "add-on: start")}${pic("mpic", "assets/cap/addon-floor.png", "add-on: You have the floor")}`}</div></div>
+ <div class="browser" id="mb"><div class="bar"><i></i><i></i><i></i><span>${A ? "Google Meet, seen from the second device" : "Stand-in meeting, drawn for this film"}</span></div><div class="view">${A ? video("mv", "assets/meet/meet.mp4", C.s6, C.s7 - C.s6, "", 2) : `<div class="tile sam"><img src="assets/rest.jpg" alt=""><span>Sam (avatar)</span></div><div class="tile ben"><div class="disc Ben">B</div><span>Ben</span></div><div class="tile chloe"><div class="disc Chloe">C</div><span>Chloe</span></div>${pic("mform", "assets/cap/addon-form.png", "add-on: start")}${pic("mpic", "assets/cap/addon-floor.png", "add-on: You have the floor")}`}</div></div>
  <div id="chain"><div class="node" id="c0">Your camera</div><div class="node lit" id="c1">${icon()}Turnlight</div><div class="node" id="c2">Your microphone</div><div class="node" id="c3">Everyone in the meeting</div><i id="pulse"></i></div>
  ${A ? "" : `<p id="mnote">Not tested in a real Google Meet yet.</p>`}
 </div>
 
 <div id="endcard"><div class="huge lim" id="e0">Reads ASL only.</div><div class="huge lim" id="e1">Makes mistakes.</div><div class="huge lim" id="e2">Not an interpreter.</div>
  <div id="e3" class="huge amber">It gets you your turn.</div>
- <div id="e4"><div class="mark">${icon()}<b>Turnlight</b></div><div class="url">turnlight-asl.vercel.app</div><p>Built with IRIS 5 by Sign-Speak. Written with Claude Code, reviewed with OpenAI Codex.</p><p>No Deaf person has tested it yet.</p></div></div>
+ <div id="scrim"></div><div id="e4"><div class="mark">${icon()}<b>Turnlight</b></div><div class="try">Try it now</div><div class="url">turnlight-asl.vercel.app</div><p>Built with IRIS 5 by <span class="one">Sign-Speak.</span><br>Written with Claude Code, reviewed with OpenAI Codex.<br>No Deaf person has tested it yet.</p></div></div>
 
 <div id="vig"></div>
 <div id="labels">${[["lb1", "Practice meeting, without Turnlight. Shortened.", "Sam: Sign-Speak's avatar. Ben and Chloe: recorded voices."], ["lb3", "Practice meeting, with Turnlight. Real run of 23 December, take 1, not cut.", "Sam: Sign-Speak's avatar. Ben and Chloe: recorded voices."],

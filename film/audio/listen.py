@@ -7,8 +7,8 @@ from faster_whisper import WhisperModel
 HERE = pathlib.Path(__file__).parent; M = WhisperModel("small.en", device="cpu", compute_type="int8")
 NUM = {"28": "twenty eight", "30": "thirty", "5": "five", "asl": "a s l", "a.s.l.": "a s l"}
 def norm(s): return re.sub(r"[^a-z' ]", " ", " ".join(NUM.get(w.strip(".,?!"), w) for w in s.lower().replace("-", " ").replace("…", " ").split())).split()
-def hear(path):
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+def hear(path, a=0, d=None):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(max(0, a)), *(["-t", str(d)] if d else []), "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
     out = []
     for s in M.transcribe(np.frombuffer(raw, np.float32), word_timestamps=True, vad_filter=False, condition_on_previous_text=False)[0]:
         for w in s.words:
@@ -38,7 +38,9 @@ else:
     m = match(want, heard); L = [f"{len(m)} of {len(want)} caption words were heard in the finished mix"]; far = 0
     for i, c in enumerate(caps):
         mine = [k for k in range(len(want)) if own[k] == i]; got = [k for k in mine if k in m]
-        if not got: L.append(f"{c[0]:7.2f}  NOT HEARD  {c[2]}"); far += 1; continue
+        if len(got) < len(mine) * .7:                           # the long listen skipped it: listen to this moment on its own
+            near = hear(HERE / "mix.flac", c[0] - .4, c[1] - c[0] + .8); n = match(norm(c[2]), near)
+            L.append(f"{c[0]:7.2f}  on its own: {len(n)}/{len(mine)} words, from {near[0][1] - min(.4, c[0]):+.2f} s  {c[2]}" if near else f"{c[0]:7.2f}  NOT HEARD  {c[2]}"); far += len(n) < len(mine) * .7; continue
         k = got[0]; early = heard[m[k]][1] - c[0]; late = heard[m[got[-1]]][2] - c[1]; ok = k == mine[0]
         bad = (ok and not -.25 < early < .45) or late > .35; far += bad
         L.append(f"{c[0]:7.2f}  first word {early:+.2f} s{'' if ok else ' (not the first)'}, last word ends {late:+.2f} s, {len(got)}/{len(mine)} words{'  <-- LOOK' if bad else ''}  {c[2]}")

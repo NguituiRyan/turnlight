@@ -7,17 +7,17 @@ from PIL import Image, ImageDraw, ImageFilter
 H = pathlib.Path(__file__).parent; A = H / "assets"; D3 = A / "3d"; CUT = A / "cut"; CUT.mkdir(parents=True, exist_ok=True)
 C = json.loads((H.parent / "clock.json").read_text(encoding="utf8")); FPS = 30
 run = lambda *a: subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *map(str, a)], check=True)
-SIZE = (1440, 810)
+SIZE = (1920, 1080)
 
 def rough(u, on):
-    im = Image.new("RGB", SIZE, (9, 13, 20)); x, y = 720 + 470 * u, 445 + 40 * abs(u)
+    small = (1440, 810); im = Image.new("RGB", small, (9, 13, 20)); x, y = 720 + 470 * u, 445 + 40 * abs(u)
     if on:
-        a = Image.new("L", SIZE, 0); d = ImageDraw.Draw(a); d.polygon([(710, 105), (730, 105), (x + 250, 640), (x - 250, 640)], fill=70); d.ellipse((x - 300, y - 250, x + 300, y + 250), fill=130)
+        a = Image.new("L", small, 0); d = ImageDraw.Draw(a); d.polygon([(710, 105), (730, 105), (x + 250, 640), (x - 250, 640)], fill=70); d.ellipse((x - 300, y - 250, x + 300, y + 250), fill=130)
         im.paste((255, 200, 120), mask=a.filter(ImageFilter.GaussianBlur(26)))
-    return np.asarray(im, np.float32)
+    return np.asarray(im.resize(SIZE), np.float32)
 if (D3 / "sweep.mp4").exists():
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(D3 / "sweep.mp4"), "-vf", "scale=in_color_matrix=bt709:in_range=tv", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
-    lit = np.frombuffer(raw, np.uint8).reshape(-1, SIZE[1], SIZE[0], 3).astype(np.float32); assert len(lit) == 49, len(lit)
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(D3 / "sweep.mp4"), "-vf", "scale=1920:1080:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    lit = np.frombuffer(raw, np.uint8).reshape(-1, SIZE[1], SIZE[0], 3); assert len(lit) == 49, len(lit)
     still = lambda k: np.asarray(Image.open(D3 / f"held-{k:03d}.png").convert("RGB").resize(SIZE, Image.LANCZOS), np.float32)
     dark = still(3); held = {-1.0: still(0), 0.0: still(1), 1.0: still(2)}
 elif "--rough" in sys.argv:
@@ -37,12 +37,12 @@ def lamp(t):
 def frame(u, on):
     if round(u, 3) in held: im = held[round(u, 3)]
     else:
-        p = (u + 1) * 24; i = min(47, int(p)); im = lit[i] * (1 - p + i) + lit[i + 1] * (p - i)
+        p = (u + 1) * 24; i = min(47, int(p)); im = lit[i].astype(np.float32) * (1 - p + i) + lit[i + 1].astype(np.float32) * (p - i)
     return np.clip(dark + (im - dark) * on, 0, 255).astype(np.uint8)
 
 GRAIN = [np.random.default_rng(k).normal(0, 1.7, (SIZE[1], SIZE[0], 1)).astype(np.float32) for k in range(6)]     # keeps the dark gradients from breaking into bands
 def room(name, a, b):
-    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1440x810", "-r", str(FPS), "-i", "-", "-vf", "scale=1920:1080:flags=lanczos:out_color_matrix=bt709",
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709",
                           "-c:v", "libx264", "-preset", "veryfast", "-crf", "13", "-g", "15", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(CUT / name)], stdin=subprocess.PIPE)
     seen = last = None; data = b""
     for i in range(round((b - a) * FPS)):
@@ -70,12 +70,13 @@ def beam(name, a, b):
         x = on * body * fall * (.45 + 1.0 * haze) * .74 + on * np.exp(-(r / 26) ** 2) * .9 + on * np.exp(-r / 90) * .22
         im = np.clip(x[..., None] * np.array([255, 205, 128], np.float32) + rng.normal(0, 1.1, (Hh, W, 1)) * (x[..., None] > .01), 0, 255)
         p.stdin.write(im.astype(np.uint8).tobytes())
+        if i == 0: Image.fromarray(im.astype(np.uint8)).resize((1920, 1080), Image.BICUBIC).save(CUT / name.replace(".mp4", ".jpg"), quality=92)     # for the thumbnail
     p.stdin.close(); assert p.wait() == 0; print(name)
 room("room-a.mp4", 0, C["s3"] + 1.0); beam("beam-a.mp4", 0, C["s3"] + 1.0)
 room("room-b.mp4", C["s8"] - .5, C["end"]); beam("beam-b.mp4", C["s8"] - .5, C["end"])
 
 plate = Image.fromarray(frame(0.0, 1.0)).resize((1920, 1080), Image.LANCZOS).filter(ImageFilter.GaussianBlur(26))
-Image.fromarray(np.clip(np.asarray(plate, np.float32) * .55 + np.random.default_rng(1).normal(0, 1.5, (1080, 1920, 1)), 0, 255).astype(np.uint8)).save(CUT / "plate.jpg", quality=92)
+Image.fromarray(np.clip(np.asarray(plate, np.float32) * .64 + np.random.default_rng(1).normal(0, 1.5, (1080, 1920, 1)), 0, 255).astype(np.uint8)).save(CUT / "plate.jpg", quality=92)
 
 # take 1: only the meeting itself, without the rest of the page around it. Same speed, nothing taken out.
 for name in ("take1", "take2"):

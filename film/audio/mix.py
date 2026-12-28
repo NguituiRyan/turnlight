@@ -92,6 +92,7 @@ def section(a, b, keys=True, soft=1.0):
 t = tt(C["s2"] + 2.2); drone = sum(np.sin(2 * np.pi * f * t + p) * g for f, p, g in ((73.4, 0, .5), (110.2, 1, .28), (146.6, 2, .16), (220.6, 3, .05)))
 put(score, drone * np.minimum(1, t / 2.5) * np.minimum(1, (t[-1] - t) / 2.2) * .22 * (1 + .2 * np.sin(2 * np.pi * .11 * t)), 0)   # under scene 1: nearly nothing
 section(HOME, C["s3"] + .4)
+put(score, pad((50, 57, 62, 69), C["s4"] - C["s3"] - .6, .34), C["s3"] + .3); put(score, pad((47, 54, 62, 66), C["s8"] - C["s7"] - .4, .34), C["s7"] + .2)     # a held chord, far back
 section(C["s4"] + .1, C["s5"] - .2)
 section(C["s5"] + 1.4 + BAR * 0, C["s6"] - .1, soft=.85)
 section(C["s6"] + .1, C["s7"] - .3)
@@ -112,17 +113,14 @@ ir = low(high(ir, 220), 5200); ir /= np.sqrt((ir ** 2).sum(0))
 wet = lambda x, g: x + g * np.stack([fftconvolve(x[:, i], ir[:, i])[:N] for i in (0, 1)], 1)
 score, fx = wet(score, .55), wet(fx, .3)
 
-# ---- levels: the music gives way to every voice, and stays out of the take
+# ---- levels: the music gives way to every voice. Under the takes there is only a far-off held chord, so their pauses are quiet, not dead
 def talk(x, hold=.28):                                         # 0..1, whether somebody is speaking
     e = np.abs(x).max(1); k = int(.02 * SR); e = e[:len(e) // k * k].reshape(-1, k).max(1) > .012
     on = np.convolve(e, np.ones(int(2 * hold / .02) + 1), "same") > 0; y = np.repeat(on.astype(float), k); y = np.pad(y, (0, N - len(y)), "edge")
     n = int(.16 * SR); return np.convolve(y, np.hanning(n) / np.hanning(n).sum(), "same")
 body = score[int(HOME * SR):int((C["s3"]) * SR)]
 score *= db(-20 - METER.integrated_loudness(body))
-duck = db(-9.5 * np.maximum(talk(voice), talk(meeting)))
-for s in (C["take1"], C["take2"]):                             # real sound only
-    a, b = int(s["at"] * SR), int((s["at"] + s["to"] - s["from"]) * SR); r = int(.35 * SR)
-    duck[a:b] = 0; duck[max(0, a - r):a] *= np.linspace(1, 0, r)[-min(r, a):]; n = min(r, N - b); duck[b:b + n] *= np.linspace(0, 1, r)[:n]
+duck = db(-9.5 * np.maximum(np.maximum(talk(voice), talk(meeting)), talk(take)))
 mix = voice + meeting + take + fx + score * duck[:, None]
 mix *= db(-15 - METER.integrated_loudness(mix))
 peak = np.abs(mix).max(1); k = int(.004 * SR); need = np.minimum(1, .84 / np.maximum(peak, 1e-9))     # look-ahead limiter at -1.5 dB

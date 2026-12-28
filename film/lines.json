@@ -5,7 +5,8 @@
  "lines": {
   "n1": {"text": "Sam just gave them the answer, in American Sign Language. | The meeting never noticed.", "est": 5.2},
   "n2": {"text": "Meeting apps give the floor to whoever makes sound. | Signing makes none.", "est": 4.9},
-  "n3": {"text": "This is Turnlight. | When you sign, the meeting turns to you.", "est": 4.2},
+  "n3": {"text": "This is Turnlight.", "est": 1.1},
+  "n3b": {"text": "When you sign, the meeting turns to you.", "est": 2.1},
   "n4": {"text": "The first sound comes before any words are read. | IRIS 5 notices that signing has started, | and that is enough to take the floor.", "say": "The first sound comes before any words are read. Iris five notices that signing has started, and that is enough to take the floor.", "est": 7.9},
   "n5": {"text": "While Sam signs, the words are still changing, | so only Sam sees them. | Turnlight speaks a phrase once it can no longer change.", "est": 7.6},
   "n6": {"text": "And when Chloe talks into the wait, | it asks her to let Sam finish.", "est": 4.1},
